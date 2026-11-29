@@ -3,7 +3,7 @@ import "server-only";
 import { mongoose } from "@/lib/db";
 import { User } from "@/models";
 import { getSettings } from "@/models/settings.model";
-import { EsimNumber } from "@/models/esim-number.model";
+import { EsimNumber, type IEsimNumber } from "@/models/esim-number.model";
 import { NotificationType } from "@/models/notification.model";
 import { sendEmail } from "@/lib/email/email";
 import { escapeHtml } from "@/lib/email/escape-html";
@@ -12,7 +12,7 @@ import { credentialsOf, findProvider } from "@/lib/esim/provider-service";
 import { withProviderLog } from "@/lib/esim/provider-log";
 import { topConnectClient } from "@/lib/esim/providers/registry";
 import { formatAmount } from "@/lib/esim/numbers/line";
-import { alertDay, balanceAlertOf, type BalanceAlert } from "@/lib/esim/numbers/balance-policy";
+import { alertDay, balanceAlertOf, spellNoticeDue, spellSent, spellsEndedBy, type AlertSpell, type BalanceAlert } from "@/lib/esim/numbers/balance-policy";
 
 /**
  * The `esim-number-balance` cron, daily at 12:00 Singapore time: reads every
@@ -21,8 +21,10 @@ import { alertDay, balanceAlertOf, type BalanceAlert } from "@/lib/esim/numbers/
  * in under two minutes) — and tells its owner when it is low (≤ 0.02) or gone
  * (≤ 0, the line is cut off), with a link to recharge. Only the card's
  * balance, currency and blocked flag are saved; the packages kept from the
- * number page stay as they were. Each kind goes out at most once a day per
- * number: the day is claimed on the number before the email is sent. A
+ * number page stay as they were. A spell of low (or empty) balance gets two
+ * notices, on its first day and on day 3, and no more until it ends (the
+ * balance is read above the limit): daily mail got numbers blocked and
+ * reported as spam. Each notice is claimed on the number before it is sent. A
  * number whose card could not be read is counted and skipped, never guessed.
  */
 
@@ -39,14 +41,28 @@ export interface BalanceAlertResult {
   left: number;
 }
 
-type Owned = { _id: mongoose.Types.ObjectId; msisdn: string; dialCode: string; nationalNumber: string; customer: mongoose.Types.ObjectId };
+type Alerts = NonNullable<IEsimNumber["balanceAlerts"]>;
+type Owned = {
+  _id: mongoose.Types.ObjectId;
+  msisdn: string;
+  dialCode: string;
+  nationalNumber: string;
+  customer: mongoose.Types.ObjectId;
+  balanceAlerts?: Alerts | null;
+};
+
+const spellOf = (alerts: Alerts | null | undefined, kind: BalanceAlert): AlertSpell => ({
+  startedOn: alerts?.[`${kind}StartedOn`] ?? null,
+  sent: alerts?.[`${kind}Sent`] ?? null,
+  lastOn: alerts?.[`${kind}On`] ?? null,
+});
 
 export async function runNumberBalanceAlerts(options: { budgetMs?: number; now?: Date } = {}): Promise<BalanceAlertResult> {
   const now = options.now ?? new Date();
   const day = alertDay(now);
   const deadline = Date.now() + (options.budgetMs ?? 840_000);
   const numbers = await EsimNumber.find({ status: "sold", customer: { $ne: null } })
-    .select({ msisdn: 1, dialCode: 1, nationalNumber: 1, customer: 1 })
+    .select({ msisdn: 1, dialCode: 1, nationalNumber: 1, customer: 1, balanceAlerts: 1 })
     .lean<Owned[]>();
   const result: BalanceAlertResult = { total: numbers.length, checked: 0, unread: 0, sent: { low: 0, empty: 0 }, left: 0 };
   const provider = await findProvider("topconnect");
@@ -84,6 +100,7 @@ export async function runNumberBalanceAlerts(options: { budgetMs?: number; now?:
         { $set: { card: { checkedAt: new Date(), balanceMinor: card.balanceMinor, currency: card.currency, blocked: card.blocked, lastUsedAt: null, packages: [] } } },
       );
       const kind = balanceAlertOf(card.balanceMinor);
+      await endSpells(row, kind);
       if (!kind) continue;
       if (await notify(row, kind, card, day, storeName, settings)) result.sent[kind] += 1;
     }
@@ -92,6 +109,23 @@ export async function runNumberBalanceAlerts(options: { budgetMs?: number; now?:
   result.left = numbers.length - next;
   if (result.left) console.error(`Number balance check ran out of time with ${result.left} numbers left`);
   return result;
+}
+
+/** Forgets the spells this reading ends, so the next one starts from its first notice. */
+async function endSpells(row: Owned, kind: BalanceAlert | null): Promise<void> {
+  const ended = spellsEndedBy(kind).filter((other) => {
+    const spell = spellOf(row.balanceAlerts, other);
+    return spell.startedOn || spell.sent || spell.lastOn;
+  });
+  if (!ended.length) return;
+  const alerts: Alerts = { ...(row.balanceAlerts ?? {}) };
+  for (const other of ended) {
+    alerts[`${other}On`] = null;
+    alerts[`${other}StartedOn`] = null;
+    alerts[`${other}Sent`] = null;
+  }
+  await EsimNumber.updateOne({ _id: row._id }, { $set: { balanceAlerts: alerts } });
+  row.balanceAlerts = alerts;
 }
 
 async function notify(
@@ -103,22 +137,37 @@ async function notify(
   settings: Awaited<ReturnType<typeof getSettings>>,
 ): Promise<boolean> {
   const _id = row._id;
-  const field = kind === "low" ? "balanceAlerts.lowOn" : "balanceAlerts.emptyOn";
-  const won = await EsimNumber.updateOne({ _id, [field]: { $ne: day } }, { $set: { [field]: day } });
+  const spell = spellOf(row.balanceAlerts, kind);
+  if (!spellNoticeDue(spell, day)) return false;
+  const sent = spellSent(spell) + 1;
+  // The whole object is set: a number never alerted holds `balanceAlerts: null`, which a dotted $set cannot fill.
+  const alerts: Alerts = {
+    ...(row.balanceAlerts ?? {}),
+    [`${kind}On`]: day,
+    [`${kind}StartedOn`]: sent === 1 ? day : spell.startedOn,
+    [`${kind}Sent`]: sent,
+  };
+  // Claimed against what was read, so two runs never send the same notice.
+  const won = await EsimNumber.updateOne(
+    { _id, [`balanceAlerts.${kind}Sent`]: spell.sent ?? null, [`balanceAlerts.${kind}On`]: spell.lastOn ?? null },
+    { $set: { balanceAlerts: alerts } },
+  );
   if (!won.modifiedCount) return false;
+  row.balanceAlerts = alerts;
+  const reminder = sent > 1;
   const number = `+${row.dialCode} ${row.nationalNumber}`;
   const balance = formatAmount(card.balanceMinor ?? 0, card.currency || "EUR");
   const link = `${base()}/account/esims/numbers/${_id}`;
   const copy =
     kind === "low"
       ? {
-          subject: `Low balance on ${number}`,
+          subject: `${reminder ? "Reminder: " : ""}Low balance on ${number}`,
           title: "Your number's balance is low",
           message: `${number} has ${balance} left. Recharge now to keep your line working: ${link}`,
           body: `<p>Your number <b>${escapeHtml(number)}</b> has only <b>${escapeHtml(balance)}</b> left. Recharge now so the line is not cut off.</p>`,
         }
       : {
-          subject: `${number} is out of credit: recharge to restore service`,
+          subject: `${reminder ? "Reminder: " : ""}${number} is out of credit: recharge to restore service`,
           title: "Out of credit: service stopped",
           message: `${number} has no credit left and its service is stopped. Recharge now to restore the signal: ${link}`,
           body: `<p>Your number <b>${escapeHtml(number)}</b> has no credit left (${escapeHtml(balance)}) and its service is stopped. Recharge now to restore the signal.</p>`,
@@ -130,7 +179,7 @@ async function notify(
       <p style="margin:20px 0"><a href="${escapeHtml(link)}" style="background:#111;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">Recharge now</a></p>
       <p style="font-size:13px;color:#666">${escapeHtml(link)}<br>${escapeHtml(storeName)}</p>
     </div>`;
-  const key = `esim-number-balance:${kind}:${_id}:${day}`;
+  const key = `esim-number-balance:${kind}:${_id}:${day}:${sent}`;
   const user = await User.findById(row.customer).select({ email: 1 }).lean<{ email?: string } | null>();
   if (user?.email) {
     await sendEmail({ to: user.email, subject: copy.subject, html, category: "esim-reminder", dedupeKey: key, settings }).catch((error) =>

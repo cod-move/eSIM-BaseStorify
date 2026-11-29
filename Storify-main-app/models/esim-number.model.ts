@@ -67,8 +67,15 @@ export interface IEsimNumber extends mongoose.Document {
     lastUsedAt: Date | null;
     packages?: NumberCardPackage[];
   } | null;
-  /** The day (YYYY-MM-DD, UTC) each balance notice last went out: one of each kind a day. */
-  balanceAlerts?: { lowOn?: string | null; emptyOn?: string | null } | null;
+  /** Each kind's notices in its current low or empty spell (lib/esim/numbers/balance-policy.ts): days are YYYY-MM-DD, UTC. */
+  balanceAlerts?: {
+    lowOn?: string | null;
+    lowStartedOn?: string | null;
+    lowSent?: number | null;
+    emptyOn?: string | null;
+    emptyStartedOn?: string | null;
+    emptySent?: number | null;
+  } | null;
   legacyId?: number | null;
   createdAt: Date;
   updatedAt: Date;
@@ -149,7 +156,17 @@ const EsimNumberSchema = new Schema<IEsimNumber>(
       default: null,
     },
     balanceAlerts: {
-      type: new Schema({ lowOn: { type: String, default: null }, emptyOn: { type: String, default: null } }, { _id: false }),
+      type: new Schema(
+        {
+          lowOn: { type: String, default: null },
+          lowStartedOn: { type: String, default: null },
+          lowSent: { type: Number, default: null },
+          emptyOn: { type: String, default: null },
+          emptyStartedOn: { type: String, default: null },
+          emptySent: { type: Number, default: null },
+        },
+        { _id: false },
+      ),
       default: null,
     },
     legacyId: { type: Number, default: null, sparse: true },
