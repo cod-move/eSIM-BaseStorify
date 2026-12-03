@@ -7,12 +7,13 @@ import { EsimNumberOp } from "@/models/esim-number-op.model";
 import { EsimNumberTransfer } from "@/models/esim-number-transfer.model";
 import { EsimNumberRequest, type IEsimNumberRequest } from "@/models/esim-number-request.model";
 import { formatAmount } from "@/lib/esim/numbers/line";
-import { parseReplacementCard, sameIccid } from "@/lib/esim/numbers/import";
+import { parseReplacementCard, sameIccid, type ReplacementCard } from "@/lib/esim/numbers/import";
 import { credentialsOf, findProvider } from "@/lib/esim/provider-service";
 import { withProviderLog } from "@/lib/esim/provider-log";
 import { topConnectClient } from "@/lib/esim/providers/registry";
 import { refreshNumberCard } from "@/lib/esim/numbers/account";
 import { noticeQrAnswered } from "@/lib/esim/numbers/request-notices";
+import { availableBlankCard, returnBlankCard, useBlankCard } from "@/lib/esim/numbers/blank-cards";
 import { getNumberSettings } from "@/lib/esim/numbers/settings";
 import { moveMoney, underTopConnectLock, type MoneyLeg, type TopConnectContext } from "@/lib/esim/numbers/ops";
 import { afterQrLeg, afterReleaseLeg, canAffordQr, creditToClear, type QrLeg } from "@/lib/esim/numbers/request-policy";
@@ -289,12 +290,27 @@ const REPLACEMENT_PROBLEMS = {
  * code and PIN/PUK codes, and the request is done. The number must already
  * be on that ICCID at TopConnect (`card_stat` is asked, nothing is changed
  * there); the ICCID may not belong to another number here.
+ *
+ * The card is either the pasted line or a blank card picked from the stock
+ * entered ahead (`blankCardId`). Either way a stock card with that ICCID is
+ * marked used by the number, and put back if the move does not go through.
  */
-export async function completeQrRequest(adminId: string, requestId: string, input: { card: string; note?: string | null }): Promise<AdminAnswer> {
+export async function completeQrRequest(
+  adminId: string,
+  requestId: string,
+  input: { card?: string | null; blankCardId?: string | null; note?: string | null },
+): Promise<AdminAnswer> {
   if (!valid(requestId)) return { ok: false, message: "Request not found" };
-  const parsed = parseReplacementCard(input.card);
-  if (!parsed.ok) return { ok: false, message: REPLACEMENT_PROBLEMS[parsed.reason] };
-  const next = parsed.card;
+  let next: ReplacementCard;
+  if (input.blankCardId) {
+    const stock = await availableBlankCard(input.blankCardId);
+    if (!stock) return { ok: false, message: "This blank card is no longer in stock; pick another" };
+    next = stock;
+  } else {
+    const parsed = parseReplacementCard(input.card ?? "");
+    if (!parsed.ok) return { ok: false, message: REPLACEMENT_PROBLEMS[parsed.reason] };
+    next = parsed.card;
+  }
   const request = await EsimNumberRequest.findOne({ _id: requestId, kind: "qr" });
   if (!request) return { ok: false, message: "Request not found" };
   if (request.state !== "pending" && request.state !== "manual") return { ok: false, message: "This request is not waiting for a new code" };
@@ -314,22 +330,29 @@ export async function completeQrRequest(adminId: string, requestId: string, inpu
   const masked = (code: string) => `…${code.slice(-6)}`;
   const before = { iccid: number.iccid, lpa: masked(number.install.lpa) };
   const previous = number.iccid;
+  const stocked = await useBlankCard(next.iccid, { number: number._id as mongoose.Types.ObjectId, msisdn: number.msisdn, request: request._id as mongoose.Types.ObjectId });
+  if (input.blankCardId && !stocked) return { ok: false, message: "This blank card was just used for another number; pick another" };
   number.set("iccid", next.iccid);
   number.set("install", { lpa: next.lpa, pin1: next.pin1, puk1: next.puk1, pin2: next.pin2, puk2: next.puk2 });
   // Read the card again below (it is the new card now), rather than show the old one's state.
   number.set("card", null);
-  await number.save();
+  try {
+    await number.save();
+  } catch (error) {
+    if (stocked) await returnBlankCard(stocked.id).catch(() => undefined);
+    throw error;
+  }
   const now = new Date();
   await EsimNumberRequest.updateOne(
     { _id: request._id },
     {
       $set: { state: "completed", completedAt: now, resolution: { by: mongoose.isValidObjectId(adminId) ? new mongoose.Types.ObjectId(adminId) : null, at: now, note: input.note?.trim() || null } },
-      $push: { history: { at: now, event: "completed", detail: `moved to ICCID ${next.iccid} (was ${previous}); new activation code saved` } },
+      $push: { history: { at: now, event: "completed", detail: `moved to ICCID ${next.iccid} (was ${previous}); new activation code saved${stocked ? "; blank card from stock" : ""}` } },
     },
   );
   await refreshNumberCard(String(number._id), { force: true }).catch(() => false);
   await noticeQrAnswered(requestId);
-  return { ok: true, before: { request: requestId, ...before }, after: { request: requestId, iccid: next.iccid, lpa: masked(next.lpa), pinsGiven: [next.pin1, next.puk1, next.pin2, next.puk2].filter(Boolean).length } };
+  return { ok: true, before: { request: requestId, ...before }, after: { request: requestId, iccid: next.iccid, lpa: masked(next.lpa), fromStock: Boolean(stocked), pinsGiven: [next.pin1, next.puk1, next.pin2, next.puk2].filter(Boolean).length } };
 }
 
 /** The ICCID TopConnect has the number on now (null when its answer names none). */

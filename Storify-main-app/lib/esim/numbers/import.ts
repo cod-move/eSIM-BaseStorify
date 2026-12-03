@@ -179,3 +179,38 @@ export function parseReplacementCard(input: string): { ok: true; card: Replaceme
 /** The same card whatever the trailing "F" TopConnect sometimes adds. */
 export const sameIccid = (a: string | null | undefined, b: string | null | undefined) =>
   !!a && !!b && a.toUpperCase().replace(/F$/, "") === b.toUpperCase().replace(/F$/, "");
+
+/** The ICCID a card is known by, whatever the trailing "F": blank-card stock keys on it. */
+export const iccidKey = (iccid: string) => iccid.trim().toUpperCase().replace(/F$/, "");
+
+export interface BlankCardImportProblem {
+  line: number;
+  reason: "fields" | "iccid" | "lpa" | "pin" | "duplicate";
+  text: string;
+}
+
+/**
+ * Blank cards for number replacements, entered ahead of time: one card a
+ * line, `ICCID LPA PIN1 PUK1 PIN2 PUK2` as a new QR code request takes it
+ * (`parseReplacementCard`). A header line (holding "ICCID" and "LPA") is
+ * skipped; a card listed twice is kept once.
+ */
+export function parseBlankCards(input: string): { cards: Array<ReplacementCard & { line: number }>; problems: BlankCardImportProblem[] } {
+  const cards: Array<ReplacementCard & { line: number }> = [];
+  const problems: BlankCardImportProblem[] = [];
+  const seen = new Set<string>();
+  input.split(/\r\n|\n|\r/).slice(0, MAX_IMPORT_LINES).forEach((raw, index) => {
+    const line = index + 1;
+    const text = raw.trim();
+    if (!text) return;
+    const upper = text.toUpperCase();
+    if (upper.includes("ICCID") && upper.includes("LPA")) return;
+    const parsed = parseReplacementCard(text);
+    if (!parsed.ok) return problems.push({ line, reason: parsed.reason, text: text.slice(0, 120) });
+    const key = iccidKey(parsed.card.iccid);
+    if (seen.has(key)) return problems.push({ line, reason: "duplicate", text: text.slice(0, 120) });
+    seen.add(key);
+    cards.push({ ...parsed.card, line });
+  });
+  return { cards, problems };
+}

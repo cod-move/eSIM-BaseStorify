@@ -6,6 +6,7 @@ import { EsimNumberSettingsCard } from "@/components/esim/admin/number-settings-
 import { getNumberSettingsView } from "@/lib/esim/numbers/settings";
 import { listQrRequests } from "@/lib/esim/numbers/requests";
 import { EsimNumberQrRequests } from "@/components/esim/admin/number-qr-requests";
+import { EsimBlankCardsCard } from "@/components/esim/admin/blank-cards-card";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -33,6 +34,7 @@ export default async function AdminEsimNumbersPage({ params, searchParams }: Pag
     <div className="space-y-6">
       {qrRequests.length ? <EsimNumberQrRequests requests={qrRequests} canManage={canManage} /> : null}
       <EsimNumbersAdmin list={list} filters={filters} canManage={canManage} />
+      <EsimBlankCardsCard canManage={canManage} />
       <EsimNumberSettingsCard settings={settings} canManage={canManage} />
     </div>
   );

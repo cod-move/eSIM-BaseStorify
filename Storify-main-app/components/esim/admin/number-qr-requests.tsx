@@ -15,6 +15,8 @@ import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { apiClient } from "@/lib/api/client";
 import { formatAmount } from "@/lib/esim/numbers/line";
 import { parseReplacementCard } from "@/lib/esim/numbers/import";
+import type { AdminBlankCard } from "@/lib/esim/numbers/blank-cards";
+import { useBlankCards } from "@/components/esim/admin/blank-cards-card";
 
 export interface AdminQrRequest {
   id: string;
@@ -32,26 +34,31 @@ export interface AdminQrRequest {
  * New-QR-code requests on Admin → eSIM → Numbers. TopConnect has no command
  * for a new profile: a person orders it from TopConnect, moves the number to
  * the new card there, then pastes the card's line here — ICCID LPA PIN1 PUK1
- * PIN2 PUK2, split by spaces — and the number moves to that ICCID with its
- * codes; or declines (the fee goes back on the number).
+ * PIN2 PUK2, split by spaces — or picks a blank card entered ahead by its
+ * ICCID, and the number moves to that ICCID with its codes; or declines (the
+ * fee goes back on the number).
  */
 export function EsimNumberQrRequests({ requests, canManage }: { requests: AdminQrRequest[]; canManage: boolean }) {
   const t = useFallbackTranslator(useTranslations());
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
   const [card, setCard] = useState("");
+  // Where the new card comes from: a blank card in stock, or a pasted line.
+  const [source, setSource] = useState<"stock" | "paste">("stock");
+  const [picked, setPicked] = useState<AdminBlankCard | null>(null);
   const { confirm } = useConfirmation();
   const parsed = card.trim() ? parseReplacementCard(card) : null;
+  const newIccid = source === "stock" ? (picked?.iccid ?? null) : parsed?.ok ? parsed.card.iccid : null;
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function answer(request: AdminQrRequest, action: "complete" | "reject") {
     const id = request.id;
     if (action === "complete") {
-      if (!parsed?.ok) return;
+      if (!newIccid) return;
       const ok = await confirm({
         type: "warning",
-        title: t("admin.esim.qrConfirmTitle", "Move +{number} to ICCID {iccid}?", { number: request.msisdn, iccid: parsed.card.iccid }),
+        title: t("admin.esim.qrConfirmTitle", "Move +{number} to ICCID {iccid}?", { number: request.msisdn, iccid: newIccid }),
         description: t(
           "admin.esim.qrConfirmText",
           "The number takes the new ICCID, activation code and PIN/PUK codes, and the customer sees the new QR code. The old eSIM stops working once TopConnect has moved the number.",
@@ -62,10 +69,12 @@ export function EsimNumberQrRequests({ requests, canManage }: { requests: AdminQ
     }
     setBusy(true);
     try {
-      await apiClient.post(`/api/esim/admin/number-requests/${id}`, action === "complete" ? { action, card, note: note || undefined } : { action, note });
+      const newCard = source === "stock" ? { blankCardId: picked?.id } : { card };
+      await apiClient.post(`/api/esim/admin/number-requests/${id}`, action === "complete" ? { action, ...newCard, note: note || undefined } : { action, note });
       toast.success(t("admin.esim.saved", "Saved"));
       setOpen(null);
       setCard("");
+      setPicked(null);
       setNote("");
       router.refresh();
     } catch (error) {
@@ -82,7 +91,7 @@ export function EsimNumberQrRequests({ requests, canManage }: { requests: AdminQ
         <p className="text-sm text-muted-foreground">
           {t(
             "admin.esim.qrRequestsHint",
-            "Order the new eSIM profile from TopConnect and move the number to it there, then paste the new card's line: ICCID LPA PIN1 PUK1 PIN2 PUK2, split by spaces. The number moves to that ICCID with its codes. Declining puts the fee back on the number.",
+            "Order the new eSIM profile from TopConnect and move the number to it there, then pick that blank card from stock by its ICCID, or paste the new card's line: ICCID LPA PIN1 PUK1 PIN2 PUK2, split by spaces. The number moves to that ICCID with its codes. Declining puts the fee back on the number.",
           )}
         </p>
       </CardHeader>
@@ -108,17 +117,31 @@ export function EsimNumberQrRequests({ requests, canManage }: { requests: AdminQ
                 {request.lastError ? <p className="text-xs text-destructive">{request.lastError}</p> : null}
                 {open === request.id ? (
                   <div className="space-y-2 rounded-lg border p-3">
-                    <Textarea
-                      rows={2}
-                      className="font-mono text-xs"
-                      placeholder="8937204017170000000 LPA:1$smdp.example.com$ACTIVATIONCODE 1234 12345678 5678 87654321"
-                      value={card}
-                      onChange={(event) => setCard(event.target.value)}
-                    />
-                    {parsed ? <CardPreview parsed={parsed} /> : null}
+                    <div className="flex gap-2">
+                      <Button size="sm" variant={source === "stock" ? "default" : "outline"} onClick={() => setSource("stock")}>
+                        {t("admin.esim.qrFromStock", "Pick from blank cards")}
+                      </Button>
+                      <Button size="sm" variant={source === "paste" ? "default" : "outline"} onClick={() => setSource("paste")}>
+                        {t("admin.esim.qrPaste", "Paste the card's line")}
+                      </Button>
+                    </div>
+                    {source === "stock" ? (
+                      <StockPicker picked={picked} onPick={setPicked} />
+                    ) : (
+                      <>
+                        <Textarea
+                          rows={2}
+                          className="font-mono text-xs"
+                          placeholder="8937204017170000000 LPA:1$smdp.example.com$ACTIVATIONCODE 1234 12345678 5678 87654321"
+                          value={card}
+                          onChange={(event) => setCard(event.target.value)}
+                        />
+                        {parsed ? <CardPreview parsed={parsed} /> : null}
+                      </>
+                    )}
                     <Input placeholder={t("admin.esim.qrNote", "Note for the customer (needed to decline)")} value={note} maxLength={500} onChange={(event) => setNote(event.target.value)} />
                     <div className="flex flex-wrap gap-2">
-                      <Button size="sm" disabled={busy || !parsed?.ok} onClick={() => void answer(request, "complete")}>
+                      <Button size="sm" disabled={busy || !newIccid} onClick={() => void answer(request, "complete")}>
                         {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
                         {t("admin.esim.qrSave", "Move the number to the new card")}
                       </Button>
@@ -136,6 +159,62 @@ export function EsimNumberQrRequests({ requests, canManage }: { requests: AdminQ
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/** Blank cards in stock, searched by ICCID digits: the one the number moves to is picked here. */
+function StockPicker({ picked, onPick }: { picked: AdminBlankCard | null; onPick: (card: AdminBlankCard | null) => void }) {
+  const t = useFallbackTranslator(useTranslations());
+  const [search, setSearch] = useState("");
+  const { list, loading } = useBlankCards(search, "available");
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <Input
+          className="max-w-xs font-mono"
+          inputMode="numeric"
+          placeholder={t("admin.esim.blankSearch", "Search ICCID digits")}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        {loading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> : null}
+        {list ? (
+          <span className="text-xs text-muted-foreground">{t("admin.esim.blankInStock", "{count} in stock", { count: list.available })}</span>
+        ) : null}
+      </div>
+      {list && list.cards.length === 0 ? (
+        <p className="text-xs text-muted-foreground">
+          {t("admin.esim.blankNoneMatch", "No blank card in stock matches. Enter cards under Blank cards below, or paste the line.")}
+        </p>
+      ) : (
+        <ul className="max-h-56 divide-y overflow-y-auto rounded-md border text-xs" role="radiogroup">
+          {list?.cards.map((card) => {
+            const chosen = picked?.id === card.id;
+            return (
+              <li key={card.id}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={chosen}
+                  className={`flex w-full flex-wrap items-center gap-2 px-2 py-1.5 text-start hover:bg-muted/60 ${chosen ? "bg-primary/10" : ""}`}
+                  onClick={() => onPick(chosen ? null : card)}
+                >
+                  <span className="font-mono">{card.iccid}</span>
+                  <span className="font-mono text-muted-foreground">{card.lpaEnd}</span>
+                  <span className="text-muted-foreground">PIN/PUK {card.pins}/4</span>
+                  {card.batch ? <Badge variant="outline">{card.batch}</Badge> : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {picked ? (
+        <p className="text-xs">
+          {t("admin.esim.blankPicked", "Moves to ICCID {iccid}", { iccid: picked.iccid })}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
