@@ -29,6 +29,7 @@ describe("number stock import", () => {
       puk2: "87654321",
       priceMinor: 1500,
       premiumMinor: 0,
+      salePriceMinor: null,
     });
   });
 
@@ -69,6 +70,33 @@ describe("number stock import", () => {
       [6, "duplicate"],
       [7, "fields"],
     ]);
+  });
+
+  it("takes a discount price from the batch or the line, below the price", () => {
+    const text = [
+      `37255501234 ${ICCID} ${LPA} 1 2 3 4`,
+      `37255501235 8937204017000000002 ${LPA} 1 2 3 4 20 0 15`,
+      `37255501236 8937204017000000003 ${LPA} 1 2 3 4 20 0 qr.png`,
+      `37255501237 8937204017000000004 ${LPA} 1 2 3 4 5 0`,
+      `37255501238 8937204017000000005 ${LPA} 1 2 3 4 20 0 25`,
+    ].join("\n");
+    const { rows, problems } = parseNumberImport(text, { priceMinor: 1000, premiumMinor: 0, salePriceMinor: 800 });
+    assert.deepEqual(
+      rows.map((row) => [row.priceMinor, row.salePriceMinor]),
+      [
+        [1000, 800],
+        [2000, 1500],
+        [2000, 800],
+      ],
+    );
+    assert.deepEqual(
+      problems.map((problem) => [problem.line, problem.reason]),
+      [
+        [4, "sale"],
+        [5, "sale"],
+      ],
+    );
+    assert.equal(parseNumberImport(`37255501234 ${ICCID} ${LPA}`, { priceMinor: 1000, premiumMinor: 0 }).rows[0]?.salePriceMinor, null);
   });
 
   it("refuses a number without a country code when the batch names none", () => {

@@ -195,6 +195,7 @@ export async function importNumbers(
         iccid: row.iccid,
         install: { lpa: row.lpa, pin1: row.pin1, puk1: row.puk1, pin2: row.pin2, puk2: row.puk2 },
         priceMinor: row.priceMinor,
+        salePriceMinor: row.salePriceMinor,
         premiumMinor: row.premiumMinor,
         status: "available",
         batch,

@@ -8,11 +8,13 @@ import { parsePhoneNumberFromString } from "libphonenumber-js/min";
  * spaces when the line has none, as in the supplier's sheet), in the order
  * the supplier's sheet and the old store use:
  *
- *   MSISDN ICCID LPA PIN1 PUK1 PIN2 PUK2 [PRICE PREMIUM]
+ *   MSISDN ICCID LPA PIN1 PUK1 PIN2 PUK2 [PRICE PREMIUM [SALE]]
  *
- * A header line (holding both "MSISDN" and "ICCID") is skipped. PRICE and
- * PREMIUM, in the card currency (TopConnect's), override the batch's; the old CSV's tenth column (a QR
- * image file name) is ignored, as the QR is drawn from the LPA. A number may
+ * A header line (holding both "MSISDN" and "ICCID") is skipped. PRICE,
+ * PREMIUM and SALE (the discount price, below PRICE), in the card currency
+ * (TopConnect's), override the batch's. The old CSV's tenth column, a QR
+ * image file name rather than an amount, is ignored, as the QR is drawn from
+ * the LPA. A number may
  * come with or without its country code: with a batch dial code the code is
  * added when missing; without one the number must carry it.
  */
@@ -23,6 +25,8 @@ export interface NumberImportOptions {
   /** Per-number price and premium, cents of the card currency, unless a line sets its own. */
   priceMinor: number;
   premiumMinor: number;
+  /** Discount price below the price, unless a line sets its own; null or left out for none. */
+  salePriceMinor?: number | null;
 }
 
 export interface NumberImportRow {
@@ -41,11 +45,12 @@ export interface NumberImportRow {
   puk2: string | null;
   priceMinor: number;
   premiumMinor: number;
+  salePriceMinor: number | null;
 }
 
 export interface NumberImportProblem {
   line: number;
-  reason: "fields" | "msisdn" | "iccid" | "lpa" | "price" | "duplicate";
+  reason: "fields" | "msisdn" | "iccid" | "lpa" | "price" | "sale" | "duplicate";
   text: string;
 }
 
@@ -71,7 +76,7 @@ export function parseNumberImport(
 
     const fields = text.split(/[,;\t]/.test(text) ? /\s*[,;\t]\s*/ : /\s+/).map((field) => field.replace(/^"|"$/g, "").trim());
     if (fields.length < 3) return problem("fields");
-    const [msisdnField, iccidField, lpaField, pin1, puk1, pin2, puk2, priceField, premiumField] = fields;
+    const [msisdnField, iccidField, lpaField, pin1, puk1, pin2, puk2, priceField, premiumField, saleField] = fields;
 
     const number = phoneNumber(msisdnField!, dial);
     if (!number) return problem("msisdn");
@@ -82,6 +87,10 @@ export function parseNumberImport(
     const priceMinor = priceField ? dollarsToCents(priceField) : options.priceMinor;
     const premiumMinor = premiumField ? dollarsToCents(premiumField) : options.premiumMinor;
     if (priceMinor === null || premiumMinor === null) return problem("price");
+    // A tenth field that is no amount is the old CSV's QR file name.
+    const lineSale = saleField ? dollarsToCents(saleField) : null;
+    const salePriceMinor = lineSale ?? options.salePriceMinor ?? null;
+    if (salePriceMinor !== null && salePriceMinor >= priceMinor) return problem("sale");
     if (seenMsisdn.has(number.msisdn) || seenIccid.has(iccid)) return problem("duplicate");
     seenMsisdn.add(number.msisdn);
     seenIccid.add(iccid);
@@ -97,6 +106,7 @@ export function parseNumberImport(
       puk2: secretCode(puk2),
       priceMinor,
       premiumMinor,
+      salePriceMinor,
     });
   });
   return { rows, problems };

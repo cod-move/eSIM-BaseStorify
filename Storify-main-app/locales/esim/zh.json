@@ -1797,7 +1797,7 @@
       "numberTakenOff": "已下架",
       "putOnSale": "重新上架",
       "takeOffSale": "下架",
-      "importNumbersHint": "每行一张卡，按 TopConnect 给的格式：MSISDN ICCID LPA PIN1 PUK1 PIN2 PUK2，用空格、制表符或逗号分隔。行末可以再写这张卡自己的价格和靓号费。已在库存里的号码会跳过。",
+      "importNumbersHint": "每行一张卡，按 TopConnect 发来的格式：MSISDN ICCID LPA PIN1 PUK1 PIN2 PUK2，用空格、Tab 或逗号分隔。行尾可以再写这张卡自己的售价、靓号加价和折扣价。库存里已有的号码会跳过。",
       "dialCodeHint": "如果每个号码都已带国家码，国家码可以留空。",
       "numbersCheckResult": "可导入 {imported} 个 · 已在库存 {existing} 个 · 有问题的行 {problems} 行",
       "numbersImportResult": "已导入 {imported} 个 · 已在库存 {existing} 个 · 有问题的行 {problems} 行",
@@ -2098,7 +2098,10 @@
       "qrFromStock": "从空白卡中选择",
       "qrPaste": "粘贴整行",
       "telegramPaidLimit": "限制付费用户",
-      "telegramPaidLimitHelp": "用户有号码卡或已购买的 eSIM 在用时，在一个周期内（按上面的时区）签到最多只能领这么多，领满后机器人提示下个周期再领。关闭则不限。"
+      "telegramPaidLimitHelp": "用户有号码卡或已购买的 eSIM 在用时，在一个周期内（按上面的时区）签到最多只能领这么多，领满后机器人提示下个周期再领。关闭则不限。",
+      "numberProblemSale": "折扣价不低于售价",
+      "numberSaleShortIn": "折扣价（{currency}）",
+      "numberSaleNone": "不打折"
     },
     "sidebar": {
       "esim": "eSIM",

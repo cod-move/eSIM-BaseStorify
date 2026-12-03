@@ -44,6 +44,7 @@ const PROBLEM_LABELS: Record<NumberImportReport["problems"][number]["reason"], [
   iccid: ["admin.esim.numberProblemIccid", "ICCID is not 18–22 digits"],
   lpa: ["admin.esim.numberProblemLpa", "no valid LPA"],
   price: ["admin.esim.numberProblemPrice", "price is not an amount"],
+  sale: ["admin.esim.numberProblemSale", "discount price is not below the price"],
   duplicate: ["admin.esim.numberProblemDuplicate", "repeated in this batch"],
 };
 
@@ -475,12 +476,20 @@ function ImportDialog({
   problemLabel: (reason: NumberImportReport["problems"][number]["reason"]) => string;
 }) {
   const t = useFallbackTranslator(useTranslations());
-  const [form, setForm] = useState({ text: "", dialCode: "", price: "", premium: "0", batch: "" });
+  const [form, setForm] = useState({ text: "", dialCode: "", price: "", sale: "", premium: "0", batch: "" });
   const [report, setReport] = useState<{ dryRun: boolean; result: NumberImportReport } | null>(null);
   const [busy, setBusy] = useState(false);
   const price = toCents(form.price);
   const premium = toCents(form.premium || "0");
-  const ready = form.text.trim() && price !== null && premium !== null;
+  const sale = form.sale.trim() ? toCents(form.sale) : null;
+  const saleProblem = !form.sale.trim()
+    ? null
+    : sale === null
+      ? t("admin.esim.numberSaleNotAmount", "The discount price is not an amount")
+      : price !== null && sale >= price
+        ? t("admin.esim.numberSaleTooHigh", "The discount price must be below the price")
+        : null;
+  const ready = form.text.trim() && price !== null && premium !== null && saleProblem === null;
 
   async function run(dryRun: boolean) {
     setBusy(true);
@@ -491,6 +500,7 @@ function ImportDialog({
         dialCode: form.dialCode.trim(),
         priceMinor: price,
         premiumMinor: premium,
+        salePriceMinor: sale,
         batch: form.batch.trim() || undefined,
         dryRun,
       });
@@ -498,7 +508,7 @@ function ImportDialog({
       if (!dryRun) {
         toast.success(t("admin.esim.numbersImported", "{count} numbers imported", { count: result.imported }));
         if (!result.problems.length) {
-          setForm({ text: "", dialCode: form.dialCode, price: form.price, premium: form.premium, batch: "" });
+          setForm({ ...form, text: "", batch: "" });
           setReport(null);
           onImported();
         }
@@ -512,20 +522,20 @@ function ImportDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="flex max-h-[90vh] max-w-2xl flex-col">
         <DialogHeader>
           <DialogTitle>{t("admin.esim.importNumbers", "Import numbers")}</DialogTitle>
           <DialogDescription>
             {t(
               "admin.esim.importNumbersHint",
-              "One card per line, as TopConnect sends them: MSISDN ICCID LPA PIN1 PUK1 PIN2 PUK2, separated by spaces, tabs or commas. A line may end with its own price and premium. Numbers already in stock are skipped.",
+              "One card per line, as TopConnect sends them: MSISDN ICCID LPA PIN1 PUK1 PIN2 PUK2, separated by spaces, tabs or commas. A line may end with its own price, premium and discount price. Numbers already in stock are skipped.",
             )}
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-3">
+        <div className="-mx-1 min-h-0 flex-1 space-y-3 overflow-y-auto px-1">
           <Textarea
             rows={8}
-            className="font-mono text-xs"
+            className="max-h-64 overflow-y-auto font-mono text-xs [field-sizing:fixed]"
             value={form.text}
             placeholder="37255501234 8937204017000000001 LPA:1$rsp.example.com$ABC 1234 12345678 5678 87654321"
             onChange={(event) => {
@@ -533,7 +543,7 @@ function ImportDialog({
               setReport(null);
             }}
           />
-          <div className="grid gap-3 sm:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-5">
             <div className="space-y-1.5">
               <Label htmlFor="import-dial">{t("admin.esim.dialCode", "Country code")}</Label>
               <Input id="import-dial" placeholder="372" value={form.dialCode} onChange={(event) => setForm({ ...form, dialCode: event.target.value })} />
@@ -541,6 +551,17 @@ function ImportDialog({
             <div className="space-y-1.5">
               <Label htmlFor="import-price">{t("admin.esim.priceIn", "Price ({currency})", { currency })}</Label>
               <Input id="import-price" inputMode="decimal" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="import-sale">{t("admin.esim.numberSaleShortIn", "Discount ({currency})", { currency })}</Label>
+              <Input
+                id="import-sale"
+                inputMode="decimal"
+                placeholder={t("admin.esim.numberSaleNone", "None")}
+                value={form.sale}
+                aria-invalid={saleProblem !== null}
+                onChange={(event) => setForm({ ...form, sale: event.target.value })}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="import-premium">{t("admin.esim.numberPremiumShortIn", "Premium ({currency})", { currency })}</Label>
@@ -551,6 +572,7 @@ function ImportDialog({
               <Input id="import-batch" maxLength={80} value={form.batch} onChange={(event) => setForm({ ...form, batch: event.target.value })} />
             </div>
           </div>
+          {saleProblem ? <p className="text-xs text-destructive">{saleProblem}</p> : null}
           <p className="text-xs text-muted-foreground">
             {t("admin.esim.dialCodeHint", "Leave the country code empty when every number already starts with its own.")}
           </p>
@@ -584,7 +606,7 @@ function ImportDialog({
             </div>
           ) : null}
         </div>
-        <DialogFooter className="gap-2">
+        <DialogFooter className="shrink-0 gap-2">
           <Button variant="ghost" disabled={busy} onClick={onClose}>
             {t("admin.esim.cancelEdit", "Cancel")}
           </Button>

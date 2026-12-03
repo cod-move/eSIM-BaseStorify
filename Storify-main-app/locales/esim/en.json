@@ -1797,7 +1797,7 @@
       "numberTakenOff": "Taken off sale",
       "putOnSale": "Put back on sale",
       "takeOffSale": "Take off sale",
-      "importNumbersHint": "One card per line, as TopConnect sends them: MSISDN ICCID LPA PIN1 PUK1 PIN2 PUK2, separated by spaces, tabs or commas. A line may end with its own price and premium. Numbers already in stock are skipped.",
+      "importNumbersHint": "One card per line, as TopConnect sends them: MSISDN ICCID LPA PIN1 PUK1 PIN2 PUK2, separated by spaces, tabs or commas. A line may end with its own price, premium and discount price. Numbers already in stock are skipped.",
       "dialCodeHint": "Leave the country code empty when every number already starts with its own.",
       "numbersCheckResult": "{imported} would be imported · {existing} already in stock · {problems} lines with problems",
       "numbersImportResult": "{imported} imported · {existing} already in stock · {problems} lines with problems",
@@ -2098,7 +2098,10 @@
       "qrFromStock": "Pick from blank cards",
       "qrPaste": "Paste the card's line",
       "telegramPaidLimit": "Limit paying shoppers",
-      "telegramPaidLimitHelp": "A shopper with a number card or a bought eSIM in use gets at most this much from check-ins in the period, in the time zone above; the bot then tells them to come back next period. Off: no limit for them."
+      "telegramPaidLimitHelp": "A shopper with a number card or a bought eSIM in use gets at most this much from check-ins in the period, in the time zone above; the bot then tells them to come back next period. Off: no limit for them.",
+      "numberProblemSale": "discount price is not below the price",
+      "numberSaleShortIn": "Discount ({currency})",
+      "numberSaleNone": "None"
     },
     "sidebar": {
       "esim": "eSIM",

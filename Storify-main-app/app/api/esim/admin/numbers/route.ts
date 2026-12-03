@@ -16,6 +16,7 @@ const NumbersSchema = z.discriminatedUnion("action", [
     dialCode: z.string().trim().regex(/^\+?\d{1,4}$/).optional().or(z.literal("")),
     priceMinor: cents,
     premiumMinor: cents.default(0),
+    salePriceMinor: cents.nullable().optional(),
     batch: z.string().trim().max(80).optional(),
     dryRun: z.boolean().default(false),
   }),
