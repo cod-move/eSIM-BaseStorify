@@ -1026,7 +1026,11 @@
       "limitWeek": "Je hebt geen eSIM in gebruik, dus inchecken levert hoogstens {cap} per week op. Deze week: {used}.",
       "limitMonth": "Je hebt geen eSIM in gebruik, dus inchecken levert hoogstens {cap} per maand op. Deze maand: {used}.",
       "limitFull": "De limiet is bereikt.",
-      "limitBuy": "Koop een eSIM om de limiet op te heffen"
+      "limitBuy": "Koop een eSIM om de limiet op te heffen",
+      "paidLimitDay": "Inchecken geeft hoogstens {cap} per dag. Vandaag: {used}.",
+      "paidLimitWeek": "Inchecken geeft hoogstens {cap} per week. Deze week: {used}.",
+      "paidLimitMonth": "Inchecken geeft hoogstens {cap} per maand. Deze maand: {used}.",
+      "paidLimitFull": "De limiet is bereikt. Kom de volgende periode terug."
     },
     "coupons": {
       "title": "Mijn kortingscodes",

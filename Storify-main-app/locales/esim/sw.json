@@ -1026,7 +1026,11 @@
       "limitWeek": "Huna eSIM inayotumika, kwa hivyo kuingia kunakupa hadi {cap} kwa wiki. Wiki hii: {used}.",
       "limitMonth": "Huna eSIM inayotumika, kwa hivyo kuingia kunakupa hadi {cap} kwa mwezi. Mwezi huu: {used}.",
       "limitFull": "Kikomo kimefikiwa.",
-      "limitBuy": "Nunua eSIM ili kuondoa kikomo"
+      "limitBuy": "Nunua eSIM ili kuondoa kikomo",
+      "paidLimitDay": "Kuingia kunatoa hadi {cap} kwa siku. Leo: {used}.",
+      "paidLimitWeek": "Kuingia kunatoa hadi {cap} kwa wiki. Wiki hii: {used}.",
+      "paidLimitMonth": "Kuingia kunatoa hadi {cap} kwa mwezi. Mwezi huu: {used}.",
+      "paidLimitFull": "Kikomo kimefikiwa. Rudi kipindi kijacho."
     },
     "coupons": {
       "title": "Kuponi zangu",

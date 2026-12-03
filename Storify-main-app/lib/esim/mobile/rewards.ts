@@ -61,7 +61,8 @@ export const esimRewardsRoute = defineRoute({
       items: page.items.map((item) => ({ id: item.id, name: item.name, cost: dataAmount(item.costMb) })),
       history: page.history.items.map(entryOf),
       historyPages: page.history.totalPages,
-      ...(page.limit
+      // The app's notice says buying an eSIM lifts the limit: the paying shoppers' limit is told by the bot only.
+      ...(page.limit && !page.limit.paid
         ? { checkinLimit: { period: page.limit.period, cap: dataAmount(page.limit.capMb), used: dataAmount(Math.min(page.limit.usedMb, page.limit.capMb)) } }
         : {}),
     };

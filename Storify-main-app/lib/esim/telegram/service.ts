@@ -48,6 +48,12 @@ export interface TelegramSender {
 
 // ── Settings ─────────────────────────────────────────────────────────────
 
+const LimitSchema = z.object({
+  enabled: z.boolean(),
+  period: z.enum(["day", "week", "month"]),
+  capMb: z.number().int().min(1).max(100_000_000),
+});
+
 export const TelegramSettingsSchema = z
   .object({
     enabled: z.boolean(),
@@ -64,11 +70,9 @@ export const TelegramSettingsSchema = z
     maxMb: z.number().int().min(1).max(100_000),
     dailyCapMb: z.number().int().min(0).max(100_000_000),
     /** The most a shopper without an eSIM in use gets from check-ins per period. */
-    noEsimLimit: z.object({
-      enabled: z.boolean(),
-      period: z.enum(["day", "week", "month"]),
-      capMb: z.number().int().min(1).max(100_000_000),
-    }),
+    noEsimLimit: LimitSchema,
+    /** The most a shopper with a bought eSIM or number in use gets from check-ins per period. */
+    paidLimit: LimitSchema,
     timezone: z.string().trim().min(1).max(64).refine(isTimezone, "Unknown time zone"),
     items: z
       .array(
@@ -100,11 +104,30 @@ export interface NoEsimLimit {
   capMb: number;
 }
 
+function limitOf(saved: Partial<NoEsimLimit> | null | undefined, defaults: NoEsimLimit): NoEsimLimit {
+  const rule = saved ?? {};
+  const period = rule.period === "day" || rule.period === "week" || rule.period === "month" ? rule.period : defaults.period;
+  return { enabled: rule.enabled ?? defaults.enabled, period, capMb: rule.capMb && rule.capMb > 0 ? rule.capMb : defaults.capMb };
+}
+
 /** The limit as saved, or its defaults (on, 300 MB a month) for settings saved before it existed. */
 export function noEsimLimitOf(settings: { noEsimLimit?: Partial<NoEsimLimit> | null }): NoEsimLimit {
-  const saved = settings.noEsimLimit ?? {};
-  const period = saved.period === "day" || saved.period === "week" ? saved.period : "month";
-  return { enabled: saved.enabled ?? true, period, capMb: saved.capMb && saved.capMb > 0 ? saved.capMb : 300 };
+  return limitOf(settings.noEsimLimit, { enabled: true, period: "month", capMb: 300 });
+}
+
+/** The limit for paying shoppers as saved, or its defaults (off, 3 GB a month) for settings saved before it existed. */
+export function paidLimitOf(settings: { paidLimit?: Partial<NoEsimLimit> | null }): NoEsimLimit {
+  return limitOf(settings.paidLimit, { enabled: false, period: "month", capMb: 3072 });
+}
+
+/** The limit that applies to a shopper: the paying one with an eSIM or number in use, the other without. */
+async function limitFor(
+  settings: { noEsimLimit?: Partial<NoEsimLimit> | null; paidLimit?: Partial<NoEsimLimit> | null },
+  userId: string,
+  now: Date,
+): Promise<{ rule: NoEsimLimit; paid: boolean }> {
+  const paid = await hasLiveEsim(userId, now);
+  return { rule: paid ? paidLimitOf(settings) : noEsimLimitOf(settings), paid };
 }
 
 export interface TelegramSettingsView {
@@ -117,6 +140,7 @@ export interface TelegramSettingsView {
   maxMb: number;
   dailyCapMb: number;
   noEsimLimit: NoEsimLimit;
+  paidLimit: NoEsimLimit;
   timezone: string;
   items: RewardItemView[];
 }
@@ -133,6 +157,7 @@ export async function telegramSettingsView(): Promise<TelegramSettingsView> {
     maxMb: settings.maxMb,
     dailyCapMb: settings.dailyCapMb,
     noEsimLimit: noEsimLimitOf(settings),
+    paidLimit: paidLimitOf(settings),
     timezone: settings.timezone,
     items: settings.items.map((item) => ({
       id: String(item._id),
@@ -191,6 +216,7 @@ export async function saveTelegramSettings(input: TelegramSettingsInput) {
         maxMb: input.maxMb,
         dailyCapMb: input.dailyCapMb,
         noEsimLimit: input.noEsimLimit,
+        paidLimit: input.paidLimit,
         timezone: input.timezone,
         items,
       },
@@ -312,8 +338,10 @@ export async function linkOfTelegramUser(telegramUserId: string) {
 
 // ── Check-in ─────────────────────────────────────────────────────────────
 
-/** Where a shopper without an eSIM in use stands against the limit: given so far this period, of how much. */
+/** Where a shopper stands against their limit: given so far this period, of how much. */
 export interface CheckinLimit {
+  /** The paying shoppers' limit (an eSIM or number in use), which buying more does not lift. */
+  paid: boolean;
   period: LimitPeriod;
   capMb: number;
   usedMb: number;
@@ -344,7 +372,8 @@ async function checkinMbSince(user: mongoose.Types.ObjectId, since: string, sess
 /**
  * A check-in by this Telegram user in this chat. Once a day per Telegram
  * account and per store account. A shopper without an eSIM in use gets at
- * most the limit's amount per period (lifted by buying an eSIM).
+ * most the limit's amount per period (lifted by buying an eSIM or a number);
+ * one with an eSIM or number in use, at most the paying shoppers' limit.
  */
 export async function checkIn(sender: TelegramSender, chatId: string, now = new Date()): Promise<CheckinResult> {
   const settings = await getTelegramSettings();
@@ -362,8 +391,8 @@ export async function checkIn(sender: TelegramSender, chatId: string, now = new 
     ).catch(console.error);
   }
   const rolled = rollMb(settings.minMb, settings.maxMb);
-  const rule = noEsimLimitOf(settings);
-  const limited = rule.enabled && !(await hasLiveEsim(String(user), now));
+  const { rule, paid } = await limitFor(settings, String(user), now);
+  const limited = rule.enabled;
   const since = periodStart(day, rule.period);
 
   // The rows the transaction updates exist first: an upsert inside it could clash with a concurrent insert.
@@ -384,7 +413,7 @@ export async function checkIn(sender: TelegramSender, chatId: string, now = new 
         const before = await EsimRewardAccount.findOne({ user }).session(session).lean();
         if (before?.lastCheckinDay === day) throw new AlreadyCheckedIn();
         const usedMb = await checkinMbSince(user, since, session);
-        limit = { period: rule.period, capMb: rule.capMb, usedMb };
+        limit = { paid, period: rule.period, capMb: rule.capMb, usedMb };
         mb = withinCap(rolled, usedMb, rule.capMb);
         if (mb <= 0) throw new LimitReached();
       }
@@ -411,7 +440,7 @@ export async function checkIn(sender: TelegramSender, chatId: string, now = new 
     if (error instanceof CapReached) return { status: "cap" };
     if (error instanceof LimitReached) {
       const account = await EsimRewardAccount.findOne({ user }).lean();
-      return { status: "limit", balanceMb: account?.balanceMb ?? 0, limit: { period: rule.period, capMb: rule.capMb, usedMb: rule.capMb } };
+      return { status: "limit", balanceMb: account?.balanceMb ?? 0, limit: { paid, period: rule.period, capMb: rule.capMb, usedMb: rule.capMb } };
     }
     if (error instanceof AlreadyCheckedIn || isDuplicate(error)) {
       const account = await EsimRewardAccount.findOne({ user }).lean();
@@ -483,17 +512,17 @@ export async function rewardHistory(userId: string, page = 1, perPage = HISTORY_
   return { items: rows.map(entryView), page: at, totalPages, total };
 }
 
-/** The limit without an eSIM in use as it stands for this shopper now; null when it does not apply to them. */
+/** The check-in limit as it stands for this shopper now; null when theirs is off. */
 export async function checkinLimitOf(userId: string, now = new Date()): Promise<CheckinLimit | null> {
   const settings = await getTelegramSettings();
-  const rule = noEsimLimitOf(settings);
-  if (!rule.enabled || (await hasLiveEsim(userId, now))) return null;
+  const { rule, paid } = await limitFor(settings, userId, now);
+  if (!rule.enabled) return null;
   const since = periodStart(dayKey(now, settings.timezone), rule.period);
   const [row] = await EsimRewardEntry.aggregate<{ mb: number }>([
     { $match: { user: oid(userId), kind: "checkin", day: { $gte: since } } },
     { $group: { _id: null, mb: { $sum: "$mb" } } },
   ]);
-  return { period: rule.period, capMb: rule.capMb, usedMb: row?.mb ?? 0 };
+  return { paid, period: rule.period, capMb: rule.capMb, usedMb: row?.mb ?? 0 };
 }
 
 /** What the account page shows: the link, the balance, the history and what can be bought with it. */

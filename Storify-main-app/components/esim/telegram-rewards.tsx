@@ -23,8 +23,8 @@ type Data = {
     page: number;
     totalPages: number;
   };
-  /** The check-in limit for a shopper without an eSIM in use; null when it does not apply to them. */
-  limit: { period: "day" | "week" | "month"; capMb: number; usedMb: number } | null;
+  /** The shopper's check-in limit once reached (`paid`: they have an eSIM or number in use); null otherwise. */
+  limit: { paid: boolean; period: "day" | "week" | "month"; capMb: number; usedMb: number } | null;
   items: Array<{ id: string; name: string; costMb: number }>;
 };
 
@@ -356,7 +356,13 @@ export function TelegramRewards({ data, tab, receivedTab }: { data: Data; tab: W
 function LimitNotice({ limit }: { limit: NonNullable<Data["limit"]> }) {
   const t = useFallbackTranslator(useTranslations());
   const values = { cap: formatMb(limit.capMb), used: formatMb(Math.min(limit.usedMb, limit.capMb)) };
-  const text = {
+  const text = limit.paid
+    ? {
+        day: t("esim.rewards.paidLimitDay", "Check-ins give at most {cap} a day. Today: {used}.", values),
+        week: t("esim.rewards.paidLimitWeek", "Check-ins give at most {cap} a week. This week: {used}.", values),
+        month: t("esim.rewards.paidLimitMonth", "Check-ins give at most {cap} a month. This month: {used}.", values),
+      }[limit.period]
+    : {
     day: t("esim.rewards.limitDay", "You have no eSIM in use, so check-ins give at most {cap} a day. Today: {used}.", values),
     week: t("esim.rewards.limitWeek", "You have no eSIM in use, so check-ins give at most {cap} a week. This week: {used}.", values),
     month: t("esim.rewards.limitMonth", "You have no eSIM in use, so check-ins give at most {cap} a month. This month: {used}.", values),
@@ -366,12 +372,16 @@ function LimitNotice({ limit }: { limit: NonNullable<Data["limit"]> }) {
       <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <div className="space-y-1">
         <p>{text}</p>
-        <p>
-          {limit.usedMb >= limit.capMb ? t("esim.rewards.limitFull", "The limit is reached.") + " " : ""}
-          <Link href="/esim" className="font-medium underline underline-offset-2">
-            {t("esim.rewards.limitBuy", "Buy an eSIM to lift the limit")}
-          </Link>
-        </p>
+        {limit.paid ? (
+          <p>{t("esim.rewards.paidLimitFull", "The limit is reached. Come back next period.")}</p>
+        ) : (
+          <p>
+            {limit.usedMb >= limit.capMb ? t("esim.rewards.limitFull", "The limit is reached.") + " " : ""}
+            <Link href="/esim" className="font-medium underline underline-offset-2">
+              {t("esim.rewards.limitBuy", "Buy an eSIM to lift the limit")}
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

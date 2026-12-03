@@ -21,6 +21,10 @@ type Words = {
   limitReached: (name: string, period: LimitPeriodWord, cap: string, site: string) => string;
   /** After the check-in that reaches the limit without an eSIM in use (nothing is said before). */
   limitFull: (period: LimitPeriodWord, cap: string, site: string) => string;
+  /** With an eSIM or number in use and the period's check-in data all taken: come back next period. */
+  paidLimitReached: (name: string, period: LimitPeriodWord, cap: string) => string;
+  /** After the check-in that reaches the paying shoppers' limit. */
+  paidLimitFull: (period: LimitPeriodWord, cap: string) => string;
   notLinked: (name: string, bot: string) => string;
   disabled: string;
   groupOnly: string;
@@ -59,6 +63,9 @@ const zh: Words = {
     `${name} ${ZH_THIS[period]}的签到流量已领满 ${cap}。你当前没有使用中的 eSIM，在网站购买一个 eSIM 即可解除限制：${site}/esim ，或${ZH_NEXT[period]}再来领取。`,
   limitFull: (period, cap, site) =>
     `\n${ZH_THIS[period]}的签到流量已领满 ${cap}。你当前没有使用中的 eSIM，在网站购买一个 eSIM 即可解除限制：${site}/esim ，或${ZH_NEXT[period]}再来领取。`,
+  paidLimitReached: (name, period, cap) => `${name} ${ZH_THIS[period]}的签到流量已领满 ${cap}，${ZH_NEXT[period]}再来领取。`,
+  paidLimitFull: (period, cap) => `
+${ZH_THIS[period]}的签到流量已领满 ${cap}，${ZH_NEXT[period]}再来领取。`,
   notLinked: (name, bot) => `${name} 还没有绑定账号。请私聊 @${bot} 发 /start 按提示绑定。`,
   disabled: "签到活动暂未开放。",
   groupOnly: "签到要在活动群里发哦。",
@@ -92,6 +99,10 @@ const en: Words = {
     `${name}, you have had all ${cap} of check-in data for ${EN_THIS[period]}. You have no eSIM in use: buy one on the website to lift the limit (${site}/esim), or come back ${EN_NEXT[period]}.`,
   limitFull: (period, cap, site) =>
     `\nThat is all ${cap} of check-in data for ${EN_THIS[period]}. You have no eSIM in use: buy one on the website to lift the limit (${site}/esim), or come back ${EN_NEXT[period]}.`,
+  paidLimitReached: (name, period, cap) =>
+    `${name}, you have had all ${cap} of check-in data for ${EN_THIS[period]}. Come back ${EN_NEXT[period]}.`,
+  paidLimitFull: (period, cap) => `
+That is all ${cap} of check-in data for ${EN_THIS[period]}. Come back ${EN_NEXT[period]}.`,
   notLinked: (name, bot) => `${name}, your account is not linked yet. Message @${bot} and send /start to link it.`,
   disabled: "Check-in rewards are not open at the moment.",
   groupOnly: "Please check in in the rewards group.",

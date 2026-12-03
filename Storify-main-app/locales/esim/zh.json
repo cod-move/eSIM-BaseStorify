@@ -1037,7 +1037,11 @@
       "limitWeek": "你当前没有使用中的 eSIM，签到每周最多领 {cap}，本周已领 {used}。",
       "limitMonth": "你当前没有使用中的 eSIM，签到每月最多领 {cap}，本月已领 {used}。",
       "limitFull": "已领满。",
-      "limitBuy": "购买一个 eSIM 即可解除限制"
+      "limitBuy": "购买一个 eSIM 即可解除限制",
+      "paidLimitDay": "签到每天最多领 {cap}，今天已领 {used}。",
+      "paidLimitWeek": "签到每周最多领 {cap}，本周已领 {used}。",
+      "paidLimitMonth": "签到每月最多领 {cap}，本月已领 {used}。",
+      "paidLimitFull": "已领满，下个周期再来。"
     },
     "coupons": {
       "title": "我的优惠券",
@@ -2037,7 +2041,7 @@
       "telegramPeriodWeek": "每周（从周一起）",
       "telegramPeriodMonth": "每月",
       "telegramLimitCap": "最多（MB）",
-      "telegramNoEsimLimitHelp": "用户没有待安装、已安装或使用中的 eSIM（用签到流量兑换的不算）时，在一个周期内（按上面的时区）签到最多只能领这么多。领满后机器人会提示用户在网站购买 eSIM 解除限制，或下个周期再领。",
+      "telegramNoEsimLimitHelp": "用户没有号码卡，也没有待安装、已安装或使用中的 eSIM（用签到流量兑换的不算）时，在一个周期内（按上面的时区）签到最多只能领这么多。领满后机器人会提示用户在网站购买 eSIM 解除限制，或下个周期再领。",
       "telegramKindAll": "全部",
       "numbersPicked": "已选 {count} 个",
       "numbersPutOnSale": "批量上架",
@@ -2092,7 +2096,9 @@
       "blankNoneMatch": "库存里没有匹配的空白卡。可以在下方「换卡用的空白卡」录入，或改为粘贴整行。",
       "blankPicked": "号码将转到 ICCID {iccid}",
       "qrFromStock": "从空白卡中选择",
-      "qrPaste": "粘贴整行"
+      "qrPaste": "粘贴整行",
+      "telegramPaidLimit": "限制付费用户",
+      "telegramPaidLimitHelp": "用户有号码卡或已购买的 eSIM 在用时，在一个周期内（按上面的时区）签到最多只能领这么多，领满后机器人提示下个周期再领。关闭则不限。"
     },
     "sidebar": {
       "esim": "eSIM",

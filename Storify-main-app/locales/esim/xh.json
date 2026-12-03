@@ -1026,7 +1026,11 @@
       "limitWeek": "Akunayo i-eSIM esetyenziswayo, ngoko ukungena kukunika ubuninzi be-{cap} ngeveki. Kule veki: {used}.",
       "limitMonth": "Akunayo i-eSIM esetyenziswayo, ngoko ukungena kukunika ubuninzi be-{cap} ngenyanga. Kule nyanga: {used}.",
       "limitFull": "Umda ufikelelwe.",
-      "limitBuy": "Thenga i-eSIM ukususa umda"
+      "limitBuy": "Thenga i-eSIM ukususa umda",
+      "paidLimitDay": "Ukungena kunika ukuya kuthi ga ku-{cap} ngosuku. Namhlanje: {used}.",
+      "paidLimitWeek": "Ukungena kunika ukuya kuthi ga ku-{cap} ngeveki. Kule veki: {used}.",
+      "paidLimitMonth": "Ukungena kunika ukuya kuthi ga ku-{cap} ngenyanga. Kule nyanga: {used}.",
+      "paidLimitFull": "Umda ufikelelwe. Buya kwixesha elizayo."
     },
     "coupons": {
       "title": "Iikhuphoni zam",

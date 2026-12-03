@@ -1026,7 +1026,11 @@
       "limitWeek": "Awunayo i-eSIM esetshenziswayo, ngakho ukungena kukunika okuphezulu kuka-{cap} ngeviki. Kuleli viki: {used}.",
       "limitMonth": "Awunayo i-eSIM esetshenziswayo, ngakho ukungena kukunika okuphezulu kuka-{cap} ngenyanga. Kule nyanga: {used}.",
       "limitFull": "Umkhawulo ufinyelelwe.",
-      "limitBuy": "Thenga i-eSIM ukuze ususe umkhawulo"
+      "limitBuy": "Thenga i-eSIM ukuze ususe umkhawulo",
+      "paidLimitDay": "Ukungena kunikeza okufika ku-{cap} ngosuku. Namuhla: {used}.",
+      "paidLimitWeek": "Ukungena kunikeza okufika ku-{cap} ngeviki. Kuleli viki: {used}.",
+      "paidLimitMonth": "Ukungena kunikeza okufika ku-{cap} ngenyanga. Kule nyanga: {used}.",
+      "paidLimitFull": "Umkhawulo ufinyelelwe. Buya esikhathini esilandelayo."
     },
     "coupons": {
       "title": "Amakhuphoni ami",

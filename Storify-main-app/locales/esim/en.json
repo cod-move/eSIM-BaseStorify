@@ -1037,7 +1037,11 @@
       "limitWeek": "You have no eSIM in use, so check-ins give at most {cap} a week. This week: {used}.",
       "limitMonth": "You have no eSIM in use, so check-ins give at most {cap} a month. This month: {used}.",
       "limitFull": "The limit is reached.",
-      "limitBuy": "Buy an eSIM to lift the limit"
+      "limitBuy": "Buy an eSIM to lift the limit",
+      "paidLimitDay": "Check-ins give at most {cap} a day. Today: {used}.",
+      "paidLimitWeek": "Check-ins give at most {cap} a week. This week: {used}.",
+      "paidLimitMonth": "Check-ins give at most {cap} a month. This month: {used}.",
+      "paidLimitFull": "The limit is reached. Come back next period."
     },
     "coupons": {
       "title": "My coupons",
@@ -2037,7 +2041,7 @@
       "telegramPeriodWeek": "Week (from Monday)",
       "telegramPeriodMonth": "Month",
       "telegramLimitCap": "At most (MB)",
-      "telegramNoEsimLimitHelp": "A shopper with no eSIM ready to install, installed or in use (eSIMs exchanged for data do not count) gets at most this much from check-ins in the period, in the time zone above. The bot then tells them to buy an eSIM on the website to lift the limit, or to come back next period.",
+      "telegramNoEsimLimitHelp": "A shopper with no number card and no eSIM ready to install, installed or in use (eSIMs exchanged for data do not count) gets at most this much from check-ins in the period, in the time zone above. The bot then tells them to buy an eSIM on the website to lift the limit, or to come back next period.",
       "telegramKindAll": "All",
       "numbersPicked": "{count} selected",
       "numbersPutOnSale": "Put on sale",
@@ -2092,7 +2096,9 @@
       "blankNoneMatch": "No blank card in stock matches. Enter cards under Blank cards below, or paste the line.",
       "blankPicked": "Moves to ICCID {iccid}",
       "qrFromStock": "Pick from blank cards",
-      "qrPaste": "Paste the card's line"
+      "qrPaste": "Paste the card's line",
+      "telegramPaidLimit": "Limit paying shoppers",
+      "telegramPaidLimitHelp": "A shopper with a number card or a bought eSIM in use gets at most this much from check-ins in the period, in the time zone above; the bot then tells them to come back next period. Off: no limit for them."
     },
     "sidebar": {
       "esim": "eSIM",

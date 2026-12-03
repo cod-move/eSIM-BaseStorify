@@ -1026,7 +1026,11 @@
       "limitWeek": "利用中の eSIM がないため、チェックインで受け取れるのは1週間 {cap} までです。今週：{used}。",
       "limitMonth": "利用中の eSIM がないため、チェックインで受け取れるのは1か月 {cap} までです。今月：{used}。",
       "limitFull": "上限に達しました。",
-      "limitBuy": "eSIM を購入すると制限が解除されます"
+      "limitBuy": "eSIM を購入すると制限が解除されます",
+      "paidLimitDay": "チェックインで受け取れるのは1日最大 {cap} です。今日：{used}。",
+      "paidLimitWeek": "チェックインで受け取れるのは1週間最大 {cap} です。今週：{used}。",
+      "paidLimitMonth": "チェックインで受け取れるのは1か月最大 {cap} です。今月：{used}。",
+      "paidLimitFull": "上限に達しました。次の期間にまたどうぞ。"
     },
     "coupons": {
       "title": "マイクーポン",

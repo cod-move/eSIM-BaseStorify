@@ -54,6 +54,7 @@ type Draft = {
   maxMb: number;
   dailyCapMb: number;
   noEsimLimit: TelegramSettingsView["noEsimLimit"];
+  paidLimit: TelegramSettingsView["paidLimit"];
   timezone: string;
   items: Array<{ id?: string; variantId: string; costMb: number; enabled: boolean }>;
 };
@@ -67,6 +68,7 @@ const draftOf = (settings: TelegramSettingsView): Draft => ({
   maxMb: settings.maxMb,
   dailyCapMb: settings.dailyCapMb,
   noEsimLimit: { ...settings.noEsimLimit },
+  paidLimit: { ...settings.paidLimit },
   timezone: settings.timezone,
   items: settings.items.map((item) => ({ id: item.id, variantId: item.variantId, costMb: item.costMb, enabled: item.enabled })),
 });
@@ -143,6 +145,7 @@ export function EsimTelegramAdmin({ settings, variants, stats, entries, kind, li
         maxMb: Number(draft.maxMb),
         dailyCapMb: Number(draft.dailyCapMb),
         noEsimLimit: { ...draft.noEsimLimit, capMb: Number(draft.noEsimLimit.capMb) },
+        paidLimit: { ...draft.paidLimit, capMb: Number(draft.paidLimit.capMb) },
         items: draft.items.filter((item) => item.variantId).map((item) => ({ ...item, costMb: Number(item.costMb) })),
       });
       toast.success(t("admin.esim.saved", "Saved"));
@@ -310,46 +313,26 @@ export function EsimTelegramAdmin({ settings, variants, stats, entries, kind, li
               </div>
             </div>
           </div>
-          <div className="space-y-3 rounded-md border p-3">
-            <label className="flex items-center gap-3 text-sm font-medium">
-              <Switch
-                checked={draft.noEsimLimit.enabled}
-                onCheckedChange={(value) => set("noEsimLimit", { ...draft.noEsimLimit, enabled: value })}
-                disabled={!canManage}
-              />
-              {t("admin.esim.telegramNoEsimLimit", "Limit shoppers without an eSIM in use")}
-            </label>
-            <div className="grid max-w-md grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>{t("admin.esim.telegramLimitPeriod", "Per")}</Label>
-                <NativeSelect
-                  value={draft.noEsimLimit.period}
-                  disabled={!canManage || !draft.noEsimLimit.enabled}
-                  onChange={(event) => set("noEsimLimit", { ...draft.noEsimLimit, period: event.target.value as Draft["noEsimLimit"]["period"] })}
-                >
-                  <option value="day">{t("admin.esim.telegramPeriodDay", "Day")}</option>
-                  <option value="week">{t("admin.esim.telegramPeriodWeek", "Week (from Monday)")}</option>
-                  <option value="month">{t("admin.esim.telegramPeriodMonth", "Month")}</option>
-                </NativeSelect>
-              </div>
-              <div className="space-y-1.5">
-                <Label>{t("admin.esim.telegramLimitCap", "At most (MB)")}</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  value={draft.noEsimLimit.capMb}
-                  onChange={(event) => set("noEsimLimit", { ...draft.noEsimLimit, capMb: Number(event.target.value) })}
-                  disabled={!canManage || !draft.noEsimLimit.enabled}
-                />
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {t(
-                "admin.esim.telegramNoEsimLimitHelp",
-                "A shopper with no eSIM ready to install, installed or in use (eSIMs exchanged for data do not count) gets at most this much from check-ins in the period, in the time zone above. The bot then tells them to buy an eSIM on the website to lift the limit, or to come back next period.",
-              )}
-            </p>
-          </div>
+          <LimitEditor
+            value={draft.noEsimLimit}
+            onChange={(value) => set("noEsimLimit", value)}
+            canManage={canManage}
+            title={t("admin.esim.telegramNoEsimLimit", "Limit shoppers without an eSIM in use")}
+            help={t(
+              "admin.esim.telegramNoEsimLimitHelp",
+              "A shopper with no number card and no eSIM ready to install, installed or in use (eSIMs exchanged for data do not count) gets at most this much from check-ins in the period, in the time zone above. The bot then tells them to buy an eSIM on the website to lift the limit, or to come back next period.",
+            )}
+          />
+          <LimitEditor
+            value={draft.paidLimit}
+            onChange={(value) => set("paidLimit", value)}
+            canManage={canManage}
+            title={t("admin.esim.telegramPaidLimit", "Limit paying shoppers")}
+            help={t(
+              "admin.esim.telegramPaidLimitHelp",
+              "A shopper with a number card or a bought eSIM in use gets at most this much from check-ins in the period, in the time zone above; the bot then tells them to come back next period. Off: no limit for them.",
+            )}
+          />
         </CardContent>
       </Card>
 
@@ -521,6 +504,58 @@ export function EsimTelegramAdmin({ settings, variants, stats, entries, kind, li
           ) : null}
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+type LimitValue = TelegramSettingsView["noEsimLimit"];
+
+/** One check-in limit: on or off, per day, week or month, at most so many MB. */
+function LimitEditor({
+  value,
+  onChange,
+  canManage,
+  title,
+  help,
+}: {
+  value: LimitValue;
+  onChange: (value: LimitValue) => void;
+  canManage: boolean;
+  title: string;
+  help: string;
+}) {
+  const t = useFallbackTranslator(useTranslations());
+  return (
+    <div className="space-y-3 rounded-md border p-3">
+      <label className="flex items-center gap-3 text-sm font-medium">
+        <Switch checked={value.enabled} onCheckedChange={(enabled) => onChange({ ...value, enabled })} disabled={!canManage} />
+        {title}
+      </label>
+      <div className="grid max-w-md grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <Label>{t("admin.esim.telegramLimitPeriod", "Per")}</Label>
+          <NativeSelect
+            value={value.period}
+            disabled={!canManage || !value.enabled}
+            onChange={(event) => onChange({ ...value, period: event.target.value as LimitValue["period"] })}
+          >
+            <option value="day">{t("admin.esim.telegramPeriodDay", "Day")}</option>
+            <option value="week">{t("admin.esim.telegramPeriodWeek", "Week (from Monday)")}</option>
+            <option value="month">{t("admin.esim.telegramPeriodMonth", "Month")}</option>
+          </NativeSelect>
+        </div>
+        <div className="space-y-1.5">
+          <Label>{t("admin.esim.telegramLimitCap", "At most (MB)")}</Label>
+          <Input
+            type="number"
+            min={1}
+            value={value.capMb}
+            onChange={(event) => onChange({ ...value, capMb: Number(event.target.value) })}
+            disabled={!canManage || !value.enabled}
+          />
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">{help}</p>
     </div>
   );
 }

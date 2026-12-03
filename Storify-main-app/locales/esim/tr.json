@@ -1026,7 +1026,11 @@
       "limitWeek": "Kullanımda eSIM'iniz olmadığı için check-in ile haftada en fazla {cap} alabilirsiniz. Bu hafta: {used}.",
       "limitMonth": "Kullanımda eSIM'iniz olmadığı için check-in ile ayda en fazla {cap} alabilirsiniz. Bu ay: {used}.",
       "limitFull": "Sınıra ulaşıldı.",
-      "limitBuy": "Sınırı kaldırmak için bir eSIM satın alın"
+      "limitBuy": "Sınırı kaldırmak için bir eSIM satın alın",
+      "paidLimitDay": "Check-in'ler günde en fazla {cap} verir. Bugün: {used}.",
+      "paidLimitWeek": "Check-in'ler haftada en fazla {cap} verir. Bu hafta: {used}.",
+      "paidLimitMonth": "Check-in'ler ayda en fazla {cap} verir. Bu ay: {used}.",
+      "paidLimitFull": "Sınıra ulaşıldı. Sonraki dönemde tekrar gelin."
     },
     "coupons": {
       "title": "Kuponlarım",

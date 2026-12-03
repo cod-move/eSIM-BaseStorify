@@ -1026,7 +1026,11 @@
       "limitWeek": "O kò ní eSIM tí ò ń lò, nítorí náà wíwọlé ń fún ọ ní {cap} jù lọ lọ́sẹ̀. Ọ̀sẹ̀ yìí: {used}.",
       "limitMonth": "O kò ní eSIM tí ò ń lò, nítorí náà wíwọlé ń fún ọ ní {cap} jù lọ lóṣù. Oṣù yìí: {used}.",
       "limitFull": "O ti dé òpin.",
-      "limitBuy": "Ra eSIM kan láti mú òpin náà kúrò"
+      "limitBuy": "Ra eSIM kan láti mú òpin náà kúrò",
+      "paidLimitDay": "Ìforúkọsílẹ̀ ń fúnni ní {cap} jùlọ lójúmọ́. Òní: {used}.",
+      "paidLimitWeek": "Ìforúkọsílẹ̀ ń fúnni ní {cap} jùlọ lọ́sẹ̀. Ọ̀sẹ̀ yìí: {used}.",
+      "paidLimitMonth": "Ìforúkọsílẹ̀ ń fúnni ní {cap} jùlọ lóṣù. Oṣù yìí: {used}.",
+      "paidLimitFull": "Ààlà ti kún. Padà wá ní àsìkò tó ń bọ̀."
     },
     "coupons": {
       "title": "Àwọn kúpọ́nù mi",

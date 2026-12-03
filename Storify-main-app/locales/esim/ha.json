@@ -1026,7 +1026,11 @@
       "limitWeek": "Ba ka da eSIM da ake amfani da ita, don haka shiga yana ba ka har {cap} a mako. Wannan mako: {used}.",
       "limitMonth": "Ba ka da eSIM da ake amfani da ita, don haka shiga yana ba ka har {cap} a wata. Wannan wata: {used}.",
       "limitFull": "An kai iyaka.",
-      "limitBuy": "Sayi eSIM don cire iyakar"
+      "limitBuy": "Sayi eSIM don cire iyakar",
+      "paidLimitDay": "Shiga yana bayar da aƙalla {cap} a rana. Yau: {used}.",
+      "paidLimitWeek": "Shiga yana bayar da aƙalla {cap} a mako. Wannan mako: {used}.",
+      "paidLimitMonth": "Shiga yana bayar da aƙalla {cap} a wata. Wannan wata: {used}.",
+      "paidLimitFull": "An kai iyaka. Dawo a lokaci na gaba."
     },
     "coupons": {
       "title": "Kuponina",

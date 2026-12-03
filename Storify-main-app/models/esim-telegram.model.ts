@@ -34,6 +34,11 @@ export interface IEsimTelegramSettings extends mongoose.Document {
    * check-in time zone. Buying an eSIM lifts it.
    */
   noEsimLimit: { enabled: boolean; period: "day" | "week" | "month"; capMb: number };
+  /**
+   * For a shopper with a bought eSIM or number in use: at most `capMb` from
+   * check-ins per day, week or month, in the check-in time zone. Off by default.
+   */
+  paidLimit: { enabled: boolean; period: "day" | "week" | "month"; capMb: number };
   /** The time zone a check-in day runs in (IANA name). */
   timezone: string;
   /** What the saved-up data can be exchanged for: a published eSIM variant at a price in MB. */
@@ -63,6 +68,11 @@ const EsimTelegramSettingsSchema = new Schema<IEsimTelegramSettings>(
       enabled: { type: Boolean, default: true },
       period: { type: String, enum: ["day", "week", "month"], default: "month" },
       capMb: { type: Number, default: 300, min: 0, max: 100_000_000 },
+    },
+    paidLimit: {
+      enabled: { type: Boolean, default: false },
+      period: { type: String, enum: ["day", "week", "month"], default: "month" },
+      capMb: { type: Number, default: 3072, min: 0, max: 100_000_000 },
     },
     timezone: { type: String, default: "Asia/Shanghai", maxlength: 64 },
     items: {

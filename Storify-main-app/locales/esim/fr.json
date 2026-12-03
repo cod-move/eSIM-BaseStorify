@@ -1026,7 +1026,11 @@
       "limitWeek": "Vous n’avez aucune eSIM en cours d’utilisation : les check-ins donnent au plus {cap} par semaine. Cette semaine : {used}.",
       "limitMonth": "Vous n’avez aucune eSIM en cours d’utilisation : les check-ins donnent au plus {cap} par mois. Ce mois-ci : {used}.",
       "limitFull": "La limite est atteinte.",
-      "limitBuy": "Achetez une eSIM pour lever la limite"
+      "limitBuy": "Achetez une eSIM pour lever la limite",
+      "paidLimitDay": "Les check-ins donnent au plus {cap} par jour. Aujourd'hui : {used}.",
+      "paidLimitWeek": "Les check-ins donnent au plus {cap} par semaine. Cette semaine : {used}.",
+      "paidLimitMonth": "Les check-ins donnent au plus {cap} par mois. Ce mois-ci : {used}.",
+      "paidLimitFull": "La limite est atteinte. Revenez à la prochaine période."
     },
     "coupons": {
       "title": "Mes coupons",

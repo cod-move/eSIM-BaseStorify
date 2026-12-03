@@ -1026,7 +1026,11 @@
       "limitWeek": "Ị nweghị eSIM a na-eji, ya mere ịbanye na-enye gị ruo {cap} kwa izu. Izu a: {used}.",
       "limitMonth": "Ị nweghị eSIM a na-eji, ya mere ịbanye na-enye gị ruo {cap} kwa ọnwa. Ọnwa a: {used}.",
       "limitFull": "Erutela oke.",
-      "limitBuy": "Zụta eSIM iji wepụ oke ahụ"
+      "limitBuy": "Zụta eSIM iji wepụ oke ahụ",
+      "paidLimitDay": "Ịbanye na-enye ihe kacha {cap} kwa ụbọchị. Taa: {used}.",
+      "paidLimitWeek": "Ịbanye na-enye ihe kacha {cap} kwa izu. Izu a: {used}.",
+      "paidLimitMonth": "Ịbanye na-enye ihe kacha {cap} kwa ọnwa. Ọnwa a: {used}.",
+      "paidLimitFull": "Oke ahụ ezuola. Bịaghachi n'oge ọzọ."
     },
     "coupons": {
       "title": "Kupọn m",
