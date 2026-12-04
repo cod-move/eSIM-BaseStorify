@@ -279,6 +279,13 @@ export async function refreshEsimProfile(profile: IEsimProfile): Promise<{ refre
       },
     );
   }
+  // The top-up deadline and the profile's end were the package's expiry at
+  // issue: a top-up or renewal that moved the expiry on moves them too.
+  const expiry = profile.expiresAt;
+  if (expiry) {
+    if (profile.topupDeadline && expiry > profile.topupDeadline) profile.topupDeadline = expiry;
+    if (profile.profileExpiresAt && expiry > profile.profileExpiresAt) profile.profileExpiresAt = expiry;
+  }
   await profile.save();
   // An eSIM that came without an ICCID (Stellar, migrated ones) takes it once its supplier names one.
   if (!profile.iccid && esim?.iccid && (await fillMissingIccid(profile._id, esim.iccid).catch(() => false))) {

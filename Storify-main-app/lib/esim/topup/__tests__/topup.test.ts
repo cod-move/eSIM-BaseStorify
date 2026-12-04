@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { topupEligibility, type EligibilityInput } from "../eligibility";
+import { latestDeadline, topupEligibility, type EligibilityInput } from "../eligibility";
 import { topupLineLabel } from "../label";
 import { LineAttributesError, parseLineAttributes, withLineDays } from "../../cart/line-attributes";
 
@@ -38,14 +38,23 @@ describe("topupEligibility", () => {
   });
 
   it("before_expiry: until the package expires, used up or not", () => {
-    assert.equal(reason(topupEligibility(input({ topupDeadline: earlier }), now)), "expired");
+    assert.equal(reason(topupEligibility(input({ topupDeadline: earlier, expiresAt: earlier }), now)), "expired");
     assert.equal(reason(topupEligibility(input({ topupDeadline: null, expiresAt: earlier }), now)), "expired");
     assert.equal(reason(topupEligibility(input({ lifecycle: "expired" }), now)), "expired");
     assert.equal(reason(topupEligibility(input({ lifecycle: "depleted" }), now)), "ok");
     assert.equal(reason(topupEligibility(input({ lifecycle: "depleted" }, { window: null }), now)), "ok");
-    assert.equal(reason(topupEligibility(input({ lifecycle: "depleted", topupDeadline: earlier }), now)), "expired");
+    assert.equal(reason(topupEligibility(input({ lifecycle: "depleted", topupDeadline: earlier, expiresAt: earlier }), now)), "expired");
     // No window stated is treated as the strict one.
     assert.equal(reason(topupEligibility(input({ lifecycle: "expired" }, { window: null }), now)), "expired");
+  });
+
+  it("before_expiry: a renewal that moved the expiry on moves the deadline with it", () => {
+    // Deadline written at issue, expiry since extended by a top-up at the supplier.
+    assert.equal(reason(topupEligibility(input({ topupDeadline: earlier, expiresAt: later }), now)), "ok");
+    assert.equal(latestDeadline(earlier, later), later);
+    assert.equal(latestDeadline(later, earlier), later);
+    assert.equal(latestDeadline(null, later), later);
+    assert.equal(latestDeadline(earlier, null), earlier);
   });
 
   it("while_profile_exists: any time until the profile goes", () => {

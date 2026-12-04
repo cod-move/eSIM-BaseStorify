@@ -41,6 +41,18 @@ export const REFUSAL_TEXT: Record<TopupRefusal, string> = {
   profile_expired: "This eSIM is no longer valid. Buy a new eSIM instead.",
 };
 
+/**
+ * The top-up deadline as it stands: the one written when the eSIM was issued,
+ * or its expiry, whichever is later. The deadline is the package's expiry at
+ * issue; a top-up or renewal at the supplier moves the expiry on, and the
+ * deadline with it.
+ */
+export function latestDeadline(topupDeadline: Date | null, expiresAt: Date | null): Date | null {
+  if (!topupDeadline) return expiresAt;
+  if (!expiresAt) return topupDeadline;
+  return expiresAt > topupDeadline ? expiresAt : topupDeadline;
+}
+
 export function topupEligibility(input: EligibilityInput, now: Date = new Date()): Eligibility {
   const refuse = (reason: TopupRefusal): Eligibility => ({ ok: false, reason });
   if (!input.rule.supported || input.rule.mode === "none" || !input.supplierSellsTopups) return refuse("not_supported");
@@ -51,7 +63,7 @@ export function topupEligibility(input: EligibilityInput, now: Date = new Date()
     if (input.profileExpiresAt && input.profileExpiresAt <= now) return refuse("profile_expired");
     return { ok: true };
   }
-  const deadline = input.topupDeadline ?? input.expiresAt;
+  const deadline = latestDeadline(input.topupDeadline, input.expiresAt);
   if (input.lifecycle === "expired" || (deadline && deadline <= now)) return refuse("expired");
   return { ok: true };
 }
