@@ -127,6 +127,13 @@ export interface SheetCapability {
   /** Whether the settings let the app take it in the sheet (its public key is in). */
   ready(credentials: Credentials): boolean;
   start(request: PayRequest, credentials: Credentials, fetcher: FetchLike): Promise<SheetStart>;
+  /**
+   * How a sheet payment stands, asked of the gateway (`id` is its payment
+   * id): as its notice would say it, so a payment whose notice never came
+   * (an event the webhook was not set up for) is settled all the same.
+   * IGNORED_NOTICE while nothing has happened yet; null when it could not be asked.
+   */
+  lookup(id: string, credentials: Credentials, fetcher: FetchLike): Promise<PayNotice | typeof IGNORED_NOTICE | null>;
 }
 
 export interface PaymentPlugin {

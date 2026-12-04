@@ -12,7 +12,7 @@ import { amountDueNow, type SettingsDocument } from "@/lib/payments/finalize-ord
 import { CHECKOUT_CLOSED_BEFORE_PAYMENT, finalizeCapturedAttempt, findAttemptByGatewayRef } from "@/lib/payments/finalize-attempt";
 import { closeCheckoutAttempt } from "@/lib/checkout/checkout-attempt-store";
 import { paymentMethodDefinition, PAYMENT_METHOD_DEFINITIONS, type PaymentMethodDefinition } from "./registry";
-import { IGNORED_NOTICE, PaymentPluginError, type Credentials, type NoticeContext, type PayRequest } from "./plugins/types";
+import { IGNORED_NOTICE, PaymentPluginError, type Credentials, type NoticeContext, type PayNotice, type PayRequest } from "./plugins/types";
 import { noticeMatch } from "./notice-match";
 
 /**
@@ -349,12 +349,21 @@ export async function receiveNotice(methodCode: string, body: Record<string, unk
   if (!notice) return { accepted: false, text: rejected };
   const payment = await EsimPayment.findOneAndUpdate({ reference: notice.reference, method: methodCode }, { $inc: { notices: 1 } }, { returnDocument: "after" });
   if (!payment) return { accepted: false, text: rejected };
+  return (await applyNotice(methodCode, definition, payment, notice)) ? { accepted: true, text: accepted } : { accepted: false, text: rejected };
+}
 
+/**
+ * What a notice says, recorded on its payment: a state on the way, or the
+ * money in (checked against what was asked, then settled). False when the
+ * amount is wrong and it was not accepted. From the gateway's notification,
+ * or from asking the gateway (a sheet payment, `checkSheetPayments`).
+ */
+async function applyNotice(methodCode: string, definition: PaymentMethodDefinition, payment: IEsimPayment, notice: PayNotice): Promise<boolean> {
   if (notice.state !== "paid") {
     if (payment.state === "started" || payment.state === "pending") {
       await EsimPayment.updateOne({ _id: payment._id, state: { $in: ["started", "pending"] } }, { $set: { state: notice.state } });
     }
-    return { accepted: true, text: accepted };
+    return true;
   }
 
   const match = noticeMatch(payment, notice, Boolean(definition.plugin.convertsCurrency));
@@ -364,7 +373,7 @@ export async function receiveNotice(methodCode: string, body: Record<string, unk
       await EsimPayment.updateOne({ _id: payment._id }, { $set: { error: message } });
       await anomaly(`${methodName(methodCode)} payment for the wrong amount`, `Payment ${payment.reference}: ${message}. It was not accepted; check the gateway and settle or refund it by hand.`);
     }
-    return { accepted: false, text: rejected };
+    return false;
   }
 
   await EsimPayment.updateOne(
@@ -380,7 +389,44 @@ export async function receiveNotice(methodCode: string, body: Record<string, unk
     },
   );
   await settlePayment(String(payment._id)).catch((error) => console.error(`Settling payment ${payment.reference} failed:`, error));
-  return { accepted: true, text: accepted };
+  return true;
+}
+
+/** How far back a sheet payment still unconfirmed is asked about. */
+const SHEET_LOOKUP_MS = 7 * 86_400_000;
+
+/**
+ * Sheet payments not yet paid, asked of their gateway: the app's sheet ends
+ * on the phone, and Stripe's event for it may not reach us (a webhook set up
+ * for Checkout Sessions only). With `checkoutRef`, that checkout's (the app
+ * asking how its payment ended); without, the latest week's (the sweep).
+ */
+export async function checkSheetPayments(checkoutRef?: string, now = new Date()): Promise<number> {
+  await connectDB();
+  const rows = await EsimPayment.find({
+    ...(checkoutRef ? { checkoutRef } : {}),
+    "pay.kind": "sheet",
+    state: { $in: ["started", "pending"] },
+    createdAt: { $gt: new Date(now.getTime() - SHEET_LOOKUP_MS) },
+  })
+    .sort({ createdAt: -1 })
+    .limit(checkoutRef ? 5 : 50);
+  let paid = 0;
+  for (const payment of rows) {
+    const definition = paymentMethodDefinition(payment.method);
+    const lookup = definition?.plugin.sheet?.lookup;
+    const id = payment.gatewayPaymentId || payment.pay?.data;
+    if (!definition || !lookup || !id) continue;
+    try {
+      const method = await EsimPaymentMethod.findOne({ code: payment.method }).select("+secretCredentials");
+      const notice = await lookup(id, methodCredentials(definition, method), fetch);
+      if (!notice || notice === IGNORED_NOTICE || notice.reference !== payment.reference) continue;
+      if ((await applyNotice(payment.method, definition, payment, notice)) && notice.state === "paid") paid++;
+    } catch (error) {
+      console.error(`Asking about sheet payment ${payment.reference} failed:`, error);
+    }
+  }
+  return paid;
 }
 
 function methodName(code: string) {
@@ -463,6 +509,11 @@ export async function settlePayment(paymentId: string): Promise<EsimPaymentOutco
  */
 export async function sweepPayments(now = new Date()) {
   await connectDB();
+  // Sheet payments whose Stripe event never came are asked about first; a paid one is settled there.
+  const sheetsPaid = await checkSheetPayments(undefined, now).catch((error) => {
+    console.error("Asking about sheet payments failed:", error);
+    return 0;
+  });
   const unsettled = await EsimPayment.find({ state: "paid", settlement: { $exists: false } }).select("_id").sort({ paidAt: 1 }).limit(50).lean();
   let settled = 0;
   let failed = 0;
@@ -487,7 +538,7 @@ export async function sweepPayments(now = new Date()) {
     if (ref && (await EsimPayment.exists({ checkoutRef: ref, state: { $in: ["started", "pending"] }, createdAt: { $gt: new Date(now.getTime() - PENDING_GRACE_MS) } }))) continue;
     if (await closeCheckoutAttempt(attempt._id, CHECKOUT_ATTEMPT_STATUS.EXPIRED)) expired++;
   }
-  return { settled, failed, expired };
+  return { settled: settled + sheetsPaid, failed, expired };
 }
 
 /** For the admin list: every known method, configured or not. */

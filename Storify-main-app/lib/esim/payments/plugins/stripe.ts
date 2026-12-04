@@ -82,6 +82,7 @@ export const stripePlugin: PaymentPlugin = {
   sheet: {
     ready: (credentials) => /^pk_(live|test)_\w+$/.test(credentials.publishableKey?.trim() ?? ""),
     start: startPaymentIntent,
+    lookup: lookupPaymentIntent,
   },
 
   async start(request: PayRequest, credentials: Credentials, fetcher: FetchLike): Promise<PayStart> {
@@ -214,6 +215,25 @@ async function accountCountry(secretKey: string, fetcher: FetchLike): Promise<st
   } catch {
     return null;
   }
+}
+
+/** Asks Stripe for a sheet payment's PaymentIntent: read as the event its state would have sent. */
+async function lookupPaymentIntent(id: string, credentials: Credentials, fetcher: FetchLike): Promise<PayNotice | typeof IGNORED_NOTICE | null> {
+  if (!credentials.secretKey || !/^pi_[A-Za-z0-9]+$/.test(id)) return null;
+  const { ok, body } = await requestJson(fetcher, {
+    method: "GET",
+    url: `${API}/payment_intents/${id}`,
+    headers: { Authorization: `Bearer ${credentials.secretKey}` },
+    timeoutMs: 8000,
+  });
+  if (!ok || body.object !== "payment_intent") return null;
+  const status = text(body.status);
+  const type =
+    status === "succeeded" ? "payment_intent.succeeded"
+      : status === "processing" ? "payment_intent.processing"
+        : status === "canceled" ? "payment_intent.canceled"
+          : "";
+  return type ? intentNotice(type, body) : IGNORED_NOTICE;
 }
 
 /**

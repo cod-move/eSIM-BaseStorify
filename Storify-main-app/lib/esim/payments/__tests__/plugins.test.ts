@@ -316,4 +316,24 @@ describe("Stripe Checkout", () => {
     assert.equal(read(intent("payment_intent.payment_failed")), IGNORED_NOTICE, "another card may still be tried");
     assert.equal(read(intent("payment_intent.succeeded", { metadata: { reference: request.reference } })), IGNORED_NOTICE, "a Checkout Session's own intent");
   });
+
+  it("asks Stripe how a sheet payment stands, when its event did not come", async () => {
+    const sheet = stripePlugin.sheet!;
+    const intent = (status: string, extra: Record<string, unknown> = {}) => ({
+      body: { object: "payment_intent", id: "pi_9", status, amount: 1050, amount_received: status === "succeeded" ? 1050 : 0, currency: "usd", metadata: { reference: request.reference, esim_sheet: "1" }, ...extra },
+    });
+    let answer = intent("succeeded");
+    const { fetch, sent } = fakeFetch({ "GET /v1/payment_intents/pi_9": () => answer });
+    assert.deepEqual(await sheet.lookup("pi_9", credentials, fetch), { reference: request.reference, state: "paid", gatewayPaymentId: "pi_9", amountMinor: 1050, currency: "USD" });
+    assert.equal(sent[0].headers.Authorization, `Bearer ${credentials.secretKey}`);
+    answer = intent("processing");
+    assert.equal(stateOf(await sheet.lookup("pi_9", credentials, fetch)), "pending");
+    answer = intent("canceled");
+    assert.equal(stateOf(await sheet.lookup("pi_9", credentials, fetch)), "failed");
+    answer = intent("requires_action");
+    assert.equal(await sheet.lookup("pi_9", credentials, fetch), IGNORED_NOTICE, "the shopper is still at the bank or Alipay");
+    answer = intent("succeeded", { metadata: { reference: request.reference } });
+    assert.equal(await sheet.lookup("pi_9", credentials, fetch), IGNORED_NOTICE, "not one of the sheet's");
+    assert.equal(await sheet.lookup("cs_live_x", credentials, fetch), null, "not a PaymentIntent id");
+  });
 });

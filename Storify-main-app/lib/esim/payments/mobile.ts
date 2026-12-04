@@ -11,7 +11,7 @@ import { isValidAppScheme } from "@/lib/settings/mobile-app";
 import { CheckoutAttempt, CHECKOUT_ATTEMPT_STATUS, Order } from "@/models";
 import { EsimPayment } from "@/models/esim-payment.model";
 import { startExtensionCheckout } from "./checkout";
-import { extensionMethodOptions, settlePayment } from "./service";
+import { checkSheetPayments, extensionMethodOptions, settlePayment } from "./service";
 import { publicCheckoutDisplay } from "@/lib/esim/admin/checkout-display";
 import { appDisplayRank, displayRank, shownOn } from "./checkout-display";
 import { appBalanceMethod } from "./app-balance";
@@ -108,6 +108,8 @@ export async function startExtensionRedirect(
  */
 export async function verifyExtensionRedirect(checkoutRef: string | undefined, gaveUp: boolean): Promise<RedirectVerification> {
   if (!checkoutRef) return { status: "FAILED", reason: "NOT_COMPLETED" };
+  // A payment taken in the app's sheet: Stripe is asked, rather than waiting for its event.
+  await checkSheetPayments(checkoutRef).catch((error) => console.error("Asking about a sheet payment failed:", error));
   const paid = await EsimPayment.findOne({ checkoutRef, state: "paid" }).sort({ paidAt: 1 }).select("_id").lean();
   if (paid) {
     let outcome;
