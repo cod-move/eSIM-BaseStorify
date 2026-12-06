@@ -1128,6 +1128,21 @@
     },
     "address": {
       "fillRequired": "请填写所有必填项（*）。"
+    },
+    "emailCode": {
+      "useCode": "使用邮箱验证码登录",
+      "usePassword": "使用密码登录",
+      "send": "获取验证码",
+      "resend": "重新发送验证码",
+      "resendIn": "{seconds} 秒后可重新发送",
+      "sent": "如果 {email} 是本站的顾客账号，6 位验证码已发送（10 分钟内有效），也请看看垃圾邮件箱。开启了两步验证的账号和管理/商户账号请用密码登录。",
+      "code": "邮件中的验证码",
+      "wait": "验证码刚发过，{seconds} 秒后可再次获取。",
+      "tooMany": "这个邮箱获取验证码次数太多，请稍后再试，或使用密码登录。",
+      "wrong": "验证码不对或已过期。",
+      "attempts": "验证码错误次数太多，请重新获取。",
+      "email": "请输入有效的邮箱地址。",
+      "captcha": "图形验证码不对，请输入新的。"
     }
   },
   "admin": {
@@ -2101,7 +2116,8 @@
       "telegramPaidLimitHelp": "用户有号码卡或已购买的 eSIM 在用时，在一个周期内（按上面的时区）签到最多只能领这么多，领满后机器人提示下个周期再领。关闭则不限。",
       "numberProblemSale": "折扣价不低于售价",
       "numberSaleShortIn": "折扣价（{currency}）",
-      "numberSaleNone": "不打折"
+      "numberSaleNone": "不打折",
+      "signInMethod_email-code": "邮箱验证码"
     },
     "sidebar": {
       "esim": "eSIM",

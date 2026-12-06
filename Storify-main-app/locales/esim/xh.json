@@ -1117,6 +1117,21 @@
     },
     "address": {
       "fillRequired": "Nceda ugcwalise zonke iindawo ezifunekayo (*)."
+    },
+    "emailCode": {
+      "useCode": "Ngena ngekhowudi ye-imeyile",
+      "usePassword": "Ngena ngephaswedi",
+      "send": "Ndithumelele ikhowudi",
+      "resend": "Thumela ikhowudi kwakhona",
+      "resendIn": "Thumela kwakhona kwimizuzwana eyi-{seconds}",
+      "sent": "Ukuba i-{email} ineakhawunti yomthengi apha, ikhowudi enamanani ama-6 isendleleni (isebenza imizuzu eli-10). Jonga nakwifolda ye-spam. Iiakhawunti ezinokuqinisekisa kwamanyathelo amabini nezeqela zingena ngephaswedi.",
+      "code": "Ikhowudi esuka kwi-imeyile",
+      "wait": "Ikhowudi isandula ukuthunyelwa. Cela kwakhona kwimizuzwana eyi-{seconds}.",
+      "tooMany": "Kuceliwe iikhowudi ezininzi kule dilesi. Zama kamva okanye ungene ngephaswedi.",
+      "wrong": "Ikhowudi ayichanekanga okanye iphelelwe lixesha.",
+      "attempts": "Iikhowudi ezininzi ezingachanekanga. Cela entsha.",
+      "email": "Faka idilesi ye-imeyile esebenzayo.",
+      "captcha": "Ikhowudi yomfanekiso ayichanekanga. Chwetheza entsha."
     }
   },
   "admin": {

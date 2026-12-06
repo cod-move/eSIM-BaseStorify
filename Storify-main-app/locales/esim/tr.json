@@ -1117,6 +1117,21 @@
     },
     "address": {
       "fillRequired": "Lütfen tüm zorunlu alanları (*) doldurun."
+    },
+    "emailCode": {
+      "useCode": "E-posta koduyla giriş yap",
+      "usePassword": "Şifreyle giriş yap",
+      "send": "Bana kod gönder",
+      "resend": "Kodu tekrar gönder",
+      "resendIn": "{seconds} sn sonra tekrar gönder",
+      "sent": "{email} burada bir müşteri hesabıysa 6 haneli kod gönderildi (10 dakika geçerli). Spam klasörüne de bakın. İki adımlı doğrulamalı hesaplar ve ekip hesapları şifreyle giriş yapar.",
+      "code": "E-postadaki kod",
+      "wait": "Az önce kod gönderildi. {seconds} sn sonra tekrar isteyebilirsiniz.",
+      "tooMany": "Bu adres için çok fazla kod istendi. Daha sonra deneyin ya da şifreyle giriş yapın.",
+      "wrong": "Kod yanlış ya da süresi dolmuş.",
+      "attempts": "Çok fazla yanlış kod. Yeni bir kod isteyin.",
+      "email": "Geçerli bir e-posta adresi girin.",
+      "captcha": "Resim kodu yanlış. Yenisini yazın."
     }
   },
   "admin": {

@@ -1117,6 +1117,21 @@
     },
     "address": {
       "fillRequired": "Bitte füllen Sie alle Pflichtfelder (*) aus."
+    },
+    "emailCode": {
+      "useCode": "Stattdessen mit E-Mail-Code anmelden",
+      "usePassword": "Mit Passwort anmelden",
+      "send": "Code senden",
+      "resend": "Code erneut senden",
+      "resendIn": "Erneut senden in {seconds} s",
+      "sent": "Wenn {email} hier ein Kundenkonto hat, ist ein 6-stelliger Code unterwegs (10 Minuten gültig). Sieh auch im Spam-Ordner nach. Konten mit Zwei-Faktor-Anmeldung und Teamkonten melden sich mit Passwort an.",
+      "code": "Code aus der E-Mail",
+      "wait": "Gerade wurde ein Code gesendet. Erneut möglich in {seconds} s.",
+      "tooMany": "Zu viele Codes für diese Adresse angefordert. Versuche es später oder melde dich mit Passwort an.",
+      "wrong": "Der Code ist falsch oder abgelaufen.",
+      "attempts": "Zu viele falsche Codes. Fordere einen neuen an.",
+      "email": "Gib eine gültige E-Mail-Adresse ein.",
+      "captcha": "Der Bildcode ist falsch. Gib den neuen ein."
     }
   },
   "admin": {

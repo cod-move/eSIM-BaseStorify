@@ -1128,6 +1128,21 @@
     },
     "address": {
       "fillRequired": "Please fill in all required fields (*)."
+    },
+    "emailCode": {
+      "useCode": "Sign in with an email code instead",
+      "usePassword": "Sign in with your password",
+      "send": "Send me a code",
+      "resend": "Send the code again",
+      "resendIn": "Send again in {seconds} s",
+      "sent": "If {email} has a shopper account here, a 6-digit code is on its way (good for 10 minutes). Check your spam folder too. Accounts with two-step sign-in, and team accounts, sign in with their password.",
+      "code": "Code from the email",
+      "wait": "A code was just sent. You can ask again in {seconds} s.",
+      "tooMany": "Too many codes asked for this address. Try again later, or sign in with your password.",
+      "wrong": "The code is wrong or has run out.",
+      "attempts": "Too many wrong codes. Ask for a new one.",
+      "email": "Enter a valid email address.",
+      "captcha": "The picture code is wrong. Type the new one."
     }
   },
   "admin": {
@@ -2101,7 +2116,8 @@
       "telegramPaidLimitHelp": "A shopper with a number card or a bought eSIM in use gets at most this much from check-ins in the period, in the time zone above; the bot then tells them to come back next period. Off: no limit for them.",
       "numberProblemSale": "discount price is not below the price",
       "numberSaleShortIn": "Discount ({currency})",
-      "numberSaleNone": "None"
+      "numberSaleNone": "None",
+      "signInMethod_email-code": "Email code"
     },
     "sidebar": {
       "esim": "eSIM",

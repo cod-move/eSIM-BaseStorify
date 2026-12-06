@@ -1117,6 +1117,21 @@
     },
     "address": {
       "fillRequired": "Tafadhali jaza sehemu zote zinazohitajika (*)."
+    },
+    "emailCode": {
+      "useCode": "Ingia kwa msimbo wa barua pepe",
+      "usePassword": "Ingia kwa nenosiri",
+      "send": "Nitumie msimbo",
+      "resend": "Tuma msimbo tena",
+      "resendIn": "Tuma tena baada ya sekunde {seconds}",
+      "sent": "Ikiwa {email} ina akaunti ya mteja hapa, msimbo wa tarakimu 6 umetumwa (halali kwa dakika 10). Angalia pia folda ya taka. Akaunti zenye uthibitishaji wa hatua mbili na za timu huingia kwa nenosiri.",
+      "code": "Msimbo kutoka barua pepe",
+      "wait": "Msimbo umetumwa sasa hivi. Omba tena baada ya sekunde {seconds}.",
+      "tooMany": "Misimbo mingi imeombwa kwa anwani hii. Jaribu baadaye au ingia kwa nenosiri.",
+      "wrong": "Msimbo si sahihi au umeisha muda.",
+      "attempts": "Misimbo mingi isiyo sahihi. Omba mpya.",
+      "email": "Weka barua pepe halali.",
+      "captcha": "Msimbo wa picha si sahihi. Andika mpya."
     }
   },
   "admin": {

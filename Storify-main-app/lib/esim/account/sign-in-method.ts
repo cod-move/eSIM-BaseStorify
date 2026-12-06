@@ -5,6 +5,7 @@ export type SignInMethod =
   | "two-factor"
   | "sign-up"
   | "email-link"
+  | "email-code"
   | "renewed"
   | "other";
 
@@ -12,6 +13,7 @@ export function signInMethod(path: string | null | undefined): SignInMethod {
   const value = (path ?? "").toLowerCase();
   if (!value) return "other";
   if (value.startsWith("/sign-in/email-otp")) return "email-link";
+  if (value.startsWith("/esim/email-code/")) return "email-code";
   if (
     value.startsWith("/sign-in/email") ||
     value.startsWith("/sign-in/username") ||

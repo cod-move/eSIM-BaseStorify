@@ -1117,6 +1117,21 @@
     },
     "address": {
       "fillRequired": "Sicela ugcwalise zonke izindawo ezidingekayo (*)."
+    },
+    "emailCode": {
+      "useCode": "Ngena ngekhodi ye-imeyili",
+      "usePassword": "Ngena ngephasiwedi",
+      "send": "Ngithumelele ikhodi",
+      "resend": "Thumela ikhodi futhi",
+      "resendIn": "Thumela futhi emizuzwaneni engu-{seconds}",
+      "sent": "Uma i-{email} inakhawunti yekhasimende lapha, ikhodi yezinombolo ezi-6 isendleleni (isebenza imizuzu eyi-10). Hlola nefolda ye-spam. Ama-akhawunti anokuqinisekisa kwezinyathelo ezimbili nawethimba angena ngephasiwedi.",
+      "code": "Ikhodi esuka ku-imeyili",
+      "wait": "Ikhodi isanda kuthunyelwa. Cela futhi emizuzwaneni engu-{seconds}.",
+      "tooMany": "Kucelwe amakhodi amaningi kakhulu kuleli kheli. Zama kamuva noma ungene ngephasiwedi.",
+      "wrong": "Ikhodi ayilungile noma iphelelwe yisikhathi.",
+      "attempts": "Amakhodi amaningi angalungile. Cela entsha.",
+      "email": "Faka ikheli le-imeyili elivumelekile.",
+      "captcha": "Ikhodi yesithombe ayilungile. Thayipha entsha."
     }
   },
   "admin": {

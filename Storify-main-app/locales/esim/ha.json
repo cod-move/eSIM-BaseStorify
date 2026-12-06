@@ -1117,6 +1117,21 @@
     },
     "address": {
       "fillRequired": "Da fatan za a cika duk filayen da ake bukata (*)."
+    },
+    "emailCode": {
+      "useCode": "Shiga da lambar imel",
+      "usePassword": "Shiga da kalmar sirri",
+      "send": "Aiko mini lamba",
+      "resend": "Sake aiko lambar",
+      "resendIn": "Sake aikawa bayan daƙiƙa {seconds}",
+      "sent": "Idan {email} yana da asusun abokin ciniki a nan, an aiko lamba mai lamba 6 (tana aiki minti 10). Duba babban fayil na spam ma. Asusun da ke da tabbatarwa mataki biyu da na ƙungiya suna shiga da kalmar sirri.",
+      "code": "Lambar daga imel",
+      "wait": "An aiko lamba yanzu. Sake nema bayan daƙiƙa {seconds}.",
+      "tooMany": "An nemi lambobi da yawa ga wannan adireshin. Gwada daga baya ko shiga da kalmar sirri.",
+      "wrong": "Lambar ba daidai ba ce ko ta ƙare.",
+      "attempts": "Lambobi marasa daidai sun yi yawa. Nemi sabuwa.",
+      "email": "Shigar da adireshin imel mai inganci.",
+      "captcha": "Lambar hoton ba daidai ba ce. Rubuta sabuwar."
     }
   },
   "admin": {

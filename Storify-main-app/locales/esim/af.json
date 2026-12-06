@@ -1117,6 +1117,21 @@
     },
     "address": {
       "fillRequired": "Vul asseblief al die verpligte velde (*) in."
+    },
+    "emailCode": {
+      "useCode": "Meld eerder aan met 'n e-poskode",
+      "usePassword": "Meld aan met jou wagwoord",
+      "send": "Stuur vir my 'n kode",
+      "resend": "Stuur die kode weer",
+      "resendIn": "Stuur weer oor {seconds} s",
+      "sent": "As {email} hier 'n kliëntrekening het, is 'n 6-syferkode op pad (10 minute geldig). Kyk ook in jou gemorspos. Rekenings met tweestap-aanmelding en spanrekenings meld met hul wagwoord aan.",
+      "code": "Kode uit die e-pos",
+      "wait": "'n Kode is pas gestuur. Vra weer oor {seconds} s.",
+      "tooMany": "Te veel kodes vir hierdie adres gevra. Probeer later of meld aan met jou wagwoord.",
+      "wrong": "Die kode is verkeerd of het verval.",
+      "attempts": "Te veel verkeerde kodes. Vra 'n nuwe een.",
+      "email": "Voer 'n geldige e-posadres in.",
+      "captcha": "Die prentkode is verkeerd. Tik die nuwe een."
     }
   },
   "admin": {

@@ -1117,6 +1117,21 @@
     },
     "address": {
       "fillRequired": "Biko dejupụta mpaghara niile achọrọ (*)."
+    },
+    "emailCode": {
+      "useCode": "Banye site na koodu email",
+      "usePassword": "Banye site na okwuntughe",
+      "send": "Zitere m koodu",
+      "resend": "Zighachi koodu ọzọ",
+      "resendIn": "Zighachi n'ime sekọnd {seconds}",
+      "sent": "Ọ bụrụ na {email} nwere akaụntụ onye ahịa ebe a, koodu nwere ọnụọgụ 6 na-abịa (ọ dị mma maka nkeji 10). Lelee folda spam kwa. Akaụntụ nwere nkwenye nzọụkwụ abụọ na nke otu na-abanye site na okwuntughe.",
+      "code": "Koodu sitere na email",
+      "wait": "E zigara koodu ugbu a. Rịọ ọzọ n'ime sekọnd {seconds}.",
+      "tooMany": "A rịọla koodu karịrị akarị maka adreesị a. Nwaa ọzọ ma emechaa ma ọ bụ banye site na okwuntughe.",
+      "wrong": "Koodu ahụ ezighi ezi ma ọ bụ agwụla.",
+      "attempts": "Koodu ezighi ezi karịrị akarị. Rịọ nke ọhụrụ.",
+      "email": "Tinye adreesị email ziri ezi.",
+      "captcha": "Koodu foto ezighi ezi. Dee nke ọhụrụ."
     }
   },
   "admin": {

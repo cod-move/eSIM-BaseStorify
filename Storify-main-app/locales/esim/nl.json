@@ -1117,6 +1117,21 @@
     },
     "address": {
       "fillRequired": "Vul alle verplichte velden (*) in."
+    },
+    "emailCode": {
+      "useCode": "Inloggen met een e-mailcode",
+      "usePassword": "Inloggen met wachtwoord",
+      "send": "Stuur me een code",
+      "resend": "Code opnieuw sturen",
+      "resendIn": "Opnieuw sturen over {seconds} s",
+      "sent": "Als {email} hier een klantaccount heeft, is een 6-cijferige code onderweg (10 minuten geldig). Kijk ook in je spam. Accounts met tweestapsverificatie en teamaccounts loggen in met hun wachtwoord.",
+      "code": "Code uit de e-mail",
+      "wait": "Er is net een code gestuurd. Opnieuw over {seconds} s.",
+      "tooMany": "Te veel codes gevraagd voor dit adres. Probeer het later of log in met je wachtwoord.",
+      "wrong": "De code is onjuist of verlopen.",
+      "attempts": "Te veel onjuiste codes. Vraag een nieuwe aan.",
+      "email": "Voer een geldig e-mailadres in.",
+      "captcha": "De afbeeldingscode is onjuist. Typ de nieuwe."
     }
   },
   "admin": {

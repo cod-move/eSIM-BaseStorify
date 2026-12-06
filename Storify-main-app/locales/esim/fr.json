@@ -1117,6 +1117,21 @@
     },
     "address": {
       "fillRequired": "Veuillez remplir tous les champs obligatoires (*)."
+    },
+    "emailCode": {
+      "useCode": "Se connecter avec un code par e-mail",
+      "usePassword": "Se connecter avec le mot de passe",
+      "send": "Recevoir un code",
+      "resend": "Renvoyer le code",
+      "resendIn": "Renvoyer dans {seconds} s",
+      "sent": "Si {email} a un compte client ici, un code à 6 chiffres est en route (valable 10 minutes). Vérifiez aussi les spams. Les comptes avec double authentification et les comptes d'équipe se connectent avec leur mot de passe.",
+      "code": "Code reçu par e-mail",
+      "wait": "Un code vient d'être envoyé. Nouvel envoi possible dans {seconds} s.",
+      "tooMany": "Trop de codes demandés pour cette adresse. Réessayez plus tard ou utilisez votre mot de passe.",
+      "wrong": "Le code est incorrect ou a expiré.",
+      "attempts": "Trop de codes incorrects. Demandez-en un nouveau.",
+      "email": "Saisissez une adresse e-mail valide.",
+      "captcha": "Le code image est incorrect. Saisissez le nouveau."
     }
   },
   "admin": {

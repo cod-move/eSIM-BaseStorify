@@ -1117,6 +1117,21 @@
     },
     "address": {
       "fillRequired": "Jọ̀wọ́ kún gbogbo àyè tí a nílò (*)."
+    },
+    "emailCode": {
+      "useCode": "Wọlé pẹ̀lú kóòdù ímeèlì",
+      "usePassword": "Wọlé pẹ̀lú ọ̀rọ̀ aṣínà",
+      "send": "Fi kóòdù ránṣẹ́ sí mi",
+      "resend": "Tún kóòdù ránṣẹ́",
+      "resendIn": "Tún ránṣẹ́ ní ìṣẹ́jú-àáyá {seconds}",
+      "sent": "Bí {email} bá ní àkọọ́lẹ̀ oníbàárà níbí, kóòdù oní-nọ́mbà 6 ti ń bọ̀ (ó wúlò fún ìṣẹ́jú 10). Wo àpò spam náà. Àwọn àkọọ́lẹ̀ tí ó ní ìfọwọ́sí ìgbésẹ̀ méjì àti ti ẹgbẹ́ ń wọlé pẹ̀lú ọ̀rọ̀ aṣínà.",
+      "code": "Kóòdù láti inú ímeèlì",
+      "wait": "A ṣẹ̀ṣẹ̀ fi kóòdù ránṣẹ́. O lè tún béèrè ní ìṣẹ́jú-àáyá {seconds}.",
+      "tooMany": "A ti béèrè kóòdù púpọ̀ jù fún àdírẹ́sì yìí. Gbìyànjú lẹ́yìn náà tàbí wọlé pẹ̀lú ọ̀rọ̀ aṣínà.",
+      "wrong": "Kóòdù náà kò tọ́ tàbí ti pẹ́ jù.",
+      "attempts": "Kóòdù tí kò tọ́ ti pọ̀ jù. Béèrè tuntun.",
+      "email": "Tẹ àdírẹ́sì ímeèlì tó tọ́.",
+      "captcha": "Kóòdù àwòrán kò tọ́. Tẹ tuntun."
     }
   },
   "admin": {

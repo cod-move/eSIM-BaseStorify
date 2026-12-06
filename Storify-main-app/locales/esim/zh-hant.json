@@ -1128,6 +1128,21 @@
     },
     "address": {
       "fillRequired": "請填寫所有必填項（*）。"
+    },
+    "emailCode": {
+      "useCode": "使用郵箱驗證碼登入",
+      "usePassword": "使用密碼登入",
+      "send": "取得驗證碼",
+      "resend": "重新發送驗證碼",
+      "resendIn": "{seconds} 秒後可重新發送",
+      "sent": "如果 {email} 是本站的顧客帳號，6 位驗證碼已發送（10 分鐘內有效），也請看看垃圾郵件匣。開啟了兩步驗證的帳號和管理／商戶帳號請用密碼登入。",
+      "code": "郵件中的驗證碼",
+      "wait": "驗證碼剛發過，{seconds} 秒後可再次取得。",
+      "tooMany": "這個郵箱取得驗證碼次數太多，請稍後再試，或使用密碼登入。",
+      "wrong": "驗證碼不對或已過期。",
+      "attempts": "驗證碼錯誤次數太多，請重新取得。",
+      "email": "請輸入有效的郵箱地址。",
+      "captcha": "圖形驗證碼不對，請輸入新的。"
     }
   },
   "admin": {
@@ -2101,7 +2116,8 @@
       "telegramPaidLimitHelp": "用戶有號碼卡或已購買的 eSIM 在用時，在一個週期內（按上面的時區）簽到最多只能領這麼多，領滿後機器人提示下個週期再領。關閉則不限。",
       "numberProblemSale": "折扣價不低於售價",
       "numberSaleShortIn": "折扣價（{currency}）",
-      "numberSaleNone": "不打折"
+      "numberSaleNone": "不打折",
+      "signInMethod_email-code": "郵箱驗證碼"
     },
     "sidebar": {
       "esim": "eSIM",

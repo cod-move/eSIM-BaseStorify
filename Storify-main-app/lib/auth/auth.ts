@@ -64,6 +64,7 @@ import { hashPassword } from "better-auth/crypto"; // [esim-patch] P16
 import { verifyAnyPassword } from "@/lib/esim/migration/legacy-password"; // [esim-patch] P16
 import { pictureCodeGuard } from "@/lib/esim/captcha/guard"; // [esim-patch] P46
 import { esimImpersonation } from "@/lib/esim/admin/impersonation"; // [esim-patch] P60
+import { esimEmailCode } from "@/lib/esim/auth/email-code"; // [esim-patch] P91
 
 /**
  * Better Auth Server Configuration
@@ -557,7 +558,8 @@ function createAuth(
     },
     // [esim-patch] P46 the picture code on email sign-in and sign-up, checked first.
     // [esim-patch] P60 an admin signing in as a customer from the customer page.
-    plugins: [pictureCodeGuard(), twoFactor(), shopAppTransport(), activityLog(), passwordlessCustomerAccess(), esimImpersonation()],
+    // [esim-patch] P91 a shopper signing in with a code sent by email.
+    plugins: [pictureCodeGuard(), twoFactor(), shopAppTransport(), activityLog(), passwordlessCustomerAccess(), esimImpersonation(), esimEmailCode()],
     databaseHooks: {
       user: {
         create: {

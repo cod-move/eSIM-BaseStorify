@@ -29,6 +29,7 @@ import {
   type DemoCredential,
   type OAuthEnabled,
 } from "@/components/auth/login-form";
+import { EmailCodeLogin } from "@/components/esim/email-code-login"; // [esim-patch] P91
 
 interface LoginPageProps {
   /** Resolved on the server so the buttons render in the initial HTML. */
@@ -43,6 +44,8 @@ function LoginContent({ oauthEnabled, demoCredentials }: LoginPageProps) {
   const locale = params.locale as string;
   const searchParams = useSearchParams();
 
+  // [esim-patch] P91 signing in with a code sent by email instead of the password.
+  const [byCode, setByCode] = useState(false);
   const [dismissedSearchErrorKey, setDismissedSearchErrorKey] = useState<
     string | null
   >(null);
@@ -135,7 +138,22 @@ function LoginContent({ oauthEnabled, demoCredentials }: LoginPageProps) {
         </CardHeader>
         <CardContent>
           <LoginOAuthButtons state={state} oauthEnabled={oauthEnabled} />
-          <LoginFields state={state} error={visibleError} />
+          {/* [esim-patch] P91 the password form, or a code sent by email */}
+          {byCode ? (
+            <EmailCodeLogin locale={locale} redirectTo={redirectParam} />
+          ) : (
+            <LoginFields state={state} error={visibleError} />
+          )}
+          <Button
+            type="button"
+            variant="link"
+            className="mt-2 w-full"
+            onClick={() => setByCode((value) => !value)}
+          >
+            {byCode
+              ? t("esim.emailCode.usePassword")
+              : t("esim.emailCode.useCode")}
+          </Button>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
           <div className="relative w-full">
