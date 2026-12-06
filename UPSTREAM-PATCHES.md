@@ -122,6 +122,7 @@
 | P87 | 已改 | `Storify-main-app/components/account/address-manager.tsx`（导入区；`formData` 之后；`handleSave` 开头；8 个字段的外层 div、Input 和 label） | 网站「我的账户 → 地址」按后台「结账」设置给字段标星号（必填）或隐藏，保存前检查必填项（`components/esim/use-address-fields.ts`，接口 `GET /api/esim/address-fields`，与 App 的 P86 共用 `lib/esim/checkout/address-fields.ts`） | 后台设电话必填，网站地址簿仍可不填就保存，到结算又说地址不完整 | 合并官方新版时保留这些改动；官方若让地址簿读结账设置，改用官方的并删掉本条 |
 | P88 | 已改 | `Storify-main-app/lib/api-core/shop/addresses/add-address.ts`、`Storify-main-app/lib/api-core/shop/addresses/update-address.ts`（导入区；`handler`） | App 新增、编辑地址时，用顾客语言手打的国家名（「中国」「Deutschland」）换成商店的英文名再校验（`lib/esim/checkout/country.ts` 的 `canonicalCountry`）；国家不在可售范围时，错误从 `address.country` 改挂到 `country`，用顾客语言提示 | App 的国家是手打的，商店只认英文名或 ISO 代码，错误又挂在 App 表单不认识的 `address.country` 上：新增地址点保存没有任何提示也存不进去 | 合并官方新版时保留两处 `[esim-patch] P88`；官方若给 App 做国家选择器或自己映射错误，改用官方的并删掉本条 |
 | P89 | 已改 | `storify-customer-app/src/features/config/app-gate.tsx` | 导入区；返回的 `UpdatePrompt` 之后 | 后台设的最新版本比已装版本新、但已装版本不低于最低版本时，弹出可关闭的「发现新版本」（`src/features/esim/new-version-prompt.tsx`，下载地址用后台的商店链接；「以后再说」同一版本 3 天内不再弹）。官方只在低于最低版本时提示 | 官方若自己加了「有新版本」提示，去掉这里，避免弹两次 |
+| P90 | 已改 | `Storify-main-app/lib/validations/index.ts` | `CheckoutSchema.locale` | 网页结账发的 `locale` 是页面语言（如 `zh-hant`），官方只收 2 个字母，繁体中文页面用跳转支付（eSIM 支付方式、PayPal 等走 `/api/payments/checkout` 的）下单时报「Validation failed: locale」。改为 2–10 个字符。结账路由本身不读这个字段（用页面的 `activeLocale`），App 端 `webBodyOf` 仍只发 2 个字母的 | 官方是否改了这条校验，或开始在结账路由里使用 `body.locale`；用繁体中文页面走一次跳转支付下单 |
 
 ### P10 明细
 

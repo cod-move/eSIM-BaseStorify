@@ -1384,7 +1384,7 @@ export const CheckoutSchema = z.object({
     )
     .optional(),
   couponCode: z.string().min(3).max(20).optional(),
-  locale: z.string().length(2).optional(),
+  locale: z.string().min(2).max(10).optional(), // [esim-patch] P90 the page language as the checkout sends it ("zh-hant")
   // "Email me with news and offers". Only ever subscribes, and only when the
   // checkout settings actually offer the box — see the routes.
   buyerAcceptsMarketing: z.boolean().optional(),
