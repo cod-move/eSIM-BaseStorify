@@ -19,7 +19,7 @@ export const GET = withApi<{ reference: string }>(
   },
 );
 
-const StartSchema = z.object({ method: z.string().trim().min(1).max(40), locale: z.string().trim().max(10).optional(), app: z.boolean().optional() });
+const StartSchema = z.object({ method: z.string().trim().min(1).max(40), locale: z.string().trim().max(10).optional(), app: z.boolean().optional(), currency: z.string().trim().length(3).nullable().optional() });
 
 /** Pay with one method: the answer is a page to go to or QR data to show. */
 export const POST = withApi<{ reference: string }>(
@@ -33,6 +33,8 @@ export const POST = withApi<{ reference: string }>(
         userAgent: request.headers.get("user-agent") || "",
         locale: body.locale || "en",
         app: Boolean(body.app),
+        // The page's own currency switch: "USD" (or null) pays in dollars.
+        ...(body.currency !== undefined ? { payCurrency: body.currency } : {}),
       }),
     );
   },

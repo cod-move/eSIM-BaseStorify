@@ -1132,6 +1132,11 @@
       "attempts": "Trop de codes incorrects. Demandez-en un nouveau.",
       "email": "Saisissez une adresse e-mail valide.",
       "captcha": "Le code image est incorrect. Saisissez le nouveau."
+    },
+    "payCurrency": {
+      "label": "Payer en",
+      "amount": "Vous payez {amount}",
+      "rate": "1 USD = {rate} {code}, frais de conversion inclus. Votre commande est enregistrée en USD ({usd})."
     }
   },
   "admin": {

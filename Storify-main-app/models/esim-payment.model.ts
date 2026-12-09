@@ -68,8 +68,13 @@ export interface IEsimPayment extends mongoose.Document {
   checkoutRef: string;
   attemptId: mongoose.Types.ObjectId;
   method: string;
+  /** What the gateway is asked for: in the shopper's currency when they chose another (then see `base`). */
   amountMinor: number;
   currency: string;
+  /** Paid in another currency (lib/esim/payments/pay-currency.ts): the store-currency amount the order is for. */
+  base?: { amountMinor: number; currency: string };
+  /** The conversion used: one store-currency unit in the paid currency, markup included. */
+  fx?: { perUsd: number };
   state: EsimPaymentState;
   gatewayPaymentId?: string;
   /** What the shopper was actually charged, when the gateway converted it to their currency (Airwallex). */
@@ -104,6 +109,11 @@ const EsimPaymentSchema = new Schema<IEsimPayment>(
     currency: { type: String, required: true, uppercase: true, match: /^[A-Z]{3}$/ },
     state: { type: String, enum: ESIM_PAYMENT_STATES, default: "started" },
     gatewayPaymentId: { type: String, trim: true },
+    base: {
+      type: new Schema({ amountMinor: { type: Number, required: true }, currency: { type: String, required: true, uppercase: true } }, { _id: false }),
+      default: undefined,
+    },
+    fx: { type: new Schema({ perUsd: { type: Number, required: true } }, { _id: false }), default: undefined },
     paidAs: {
       type: new Schema({ amountMinor: { type: Number, required: true }, currency: { type: String, required: true, uppercase: true } }, { _id: false }),
       default: undefined,

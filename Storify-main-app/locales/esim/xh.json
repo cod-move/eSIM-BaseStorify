@@ -1132,6 +1132,11 @@
       "attempts": "Iikhowudi ezininzi ezingachanekanga. Cela entsha.",
       "email": "Faka idilesi ye-imeyile esebenzayo.",
       "captcha": "Ikhowudi yomfanekiso ayichanekanga. Chwetheza entsha."
+    },
+    "payCurrency": {
+      "label": "Hlawula nge",
+      "amount": "Uhlawula {amount}",
+      "rate": "1 USD = {rate} {code}, kuquka umrhumo wokutshintsha. Iodolo yakho ibhalwa nge-USD ({usd})."
     }
   },
   "admin": {

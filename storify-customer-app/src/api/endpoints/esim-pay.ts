@@ -60,14 +60,14 @@ export function chooseEsimCrypto(
   );
 }
 
-/** Starts a try paid in the gateway's native sheet (Stripe's Payment Sheet). */
-export function startEsimSheet(locale: string, checkoutRef: string, method: string) {
+/** Starts a try paid in the gateway's native sheet (Stripe's Payment Sheet), in `currency` (USD if left out). */
+export function startEsimSheet(locale: string, checkoutRef: string, method: string, currency?: string | null) {
   return api.data(
     {
       locale,
       path: `${base(checkoutRef)}/sheet`,
       method: 'POST',
-      body: { method },
+      body: currency ? { method, currency } : { method },
       auth: 'optional',
     },
     EsimSheetPayment

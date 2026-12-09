@@ -24,6 +24,8 @@ export default async function EsimPaymentPage({ params, searchParams }: PageProp
   const inApp = query.app === "1";
   // The method the shopper app's own list chose (APP-09): started at once.
   const autoMethod = inApp && typeof query.method === "string" && /^[a-z0-9-]{1,40}$/.test(query.method) ? query.method : undefined;
+  // The currency the app's checkout chose to pay in (USD for dollars).
+  const currency = typeof query.currency === "string" && /^[A-Za-z]{3}$/.test(query.currency) ? query.currency.toUpperCase() : undefined;
   const appReturn = inApp
     ? { done: await appPaymentReturnUrl(locale, "extension", "return"), cancel: await appPaymentReturnUrl(locale, "extension", "cancel") }
     : null;
@@ -32,7 +34,7 @@ export default async function EsimPaymentPage({ params, searchParams }: PageProp
   if (!view) notFound();
   return (
     <div className="container mx-auto max-w-lg px-4 py-10">
-      <EsimPayPage initial={view} appReturn={appReturn} autoMethod={autoMethod} />
+      <EsimPayPage initial={view} appReturn={appReturn} autoMethod={autoMethod} currency={currency} />
     </div>
   );
 }

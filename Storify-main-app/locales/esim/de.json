@@ -1132,6 +1132,11 @@
       "attempts": "Zu viele falsche Codes. Fordere einen neuen an.",
       "email": "Gib eine gültige E-Mail-Adresse ein.",
       "captcha": "Der Bildcode ist falsch. Gib den neuen ein."
+    },
+    "payCurrency": {
+      "label": "Zahlen in",
+      "amount": "Sie zahlen {amount}",
+      "rate": "1 USD = {rate} {code}, inkl. Umrechnungsgebühr. Ihre Bestellung wird in USD erfasst ({usd})."
     }
   },
   "admin": {

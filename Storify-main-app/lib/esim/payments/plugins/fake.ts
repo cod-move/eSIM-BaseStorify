@@ -28,7 +28,7 @@ export const fakePaymentPlugin: PaymentPlugin = {
   code: "fake",
   credentialKeys: ["secret", "mode"],
   secretKeys: ["secret"],
-  currencies: ["USD"],
+  currencies: ["USD", "EUR"],
   acknowledge: { accepted: "ok", rejected: "rejected" },
 
   async start(request: PayRequest, credentials: Credentials): Promise<PayStart> {

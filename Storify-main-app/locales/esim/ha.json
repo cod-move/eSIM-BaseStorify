@@ -1132,6 +1132,11 @@
       "attempts": "Lambobi marasa daidai sun yi yawa. Nemi sabuwa.",
       "email": "Shigar da adireshin imel mai inganci.",
       "captcha": "Lambar hoton ba daidai ba ce. Rubuta sabuwar."
+    },
+    "payCurrency": {
+      "label": "Biya da",
+      "amount": "Za ka biya {amount}",
+      "rate": "1 USD = {rate} {code}, an haɗa kuɗin canji. Ana rubuta odarka da USD ({usd})."
     }
   },
   "admin": {

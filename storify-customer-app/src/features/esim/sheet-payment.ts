@@ -5,6 +5,8 @@ import { presentMockSheet } from '@/features/payments/mock-sheet';
 import { presentCardSheet } from '@/features/payments/stripe-sheet';
 import type { SheetResult } from '@/features/payments/stripe-sheet.types';
 
+import { chosenPayCurrency } from './extension-choice';
+
 /**
  * An eSIM payment method paid in the gateway's native sheet (APP-09): the
  * eSIM module's Stripe, as a PaymentIntent of its own, shown in the same
@@ -18,7 +20,7 @@ export async function payBySheet(
   method: string,
   request: PlaceOrderRequest
 ): Promise<SheetResult> {
-  const intent = await startEsimSheet(locale, checkoutRef, method);
+  const intent = await startEsimSheet(locale, checkoutRef, method, chosenPayCurrency());
   const address = request.shippingAddress;
   const name =
     address?.fullName ?? [address?.firstName, address?.lastName].filter(Boolean).join(' ');

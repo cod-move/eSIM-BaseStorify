@@ -13,7 +13,7 @@ import {
 import type { PaymentResult } from '@/features/payments/success-params';
 
 import { checkoutRefOf, payInApp } from './crypto-pay-session';
-import { chosenExtension } from './extension-choice';
+import { chosenExtension, chosenPayCurrency } from './extension-choice';
 import { payBySheet } from './sheet-payment';
 import { redirectPending } from './redirect-pending';
 import { redirectStarted } from './redirect-return';
@@ -135,9 +135,10 @@ export function paidFromBalance(result: PaymentResult): PaymentResult {
   return result.outcome === 'placed' ? { ...result, outcome: 'paid' } : result;
 }
 
-/** The eSIM payment page, told to start this method at once. */
+/** The eSIM payment page, told to start this method at once, in the currency chosen (USD when none). */
 function withMethod(url: string, method: string) {
-  return `${url}${url.includes('?') ? '&' : '?'}method=${encodeURIComponent(method)}`;
+  const currency = chosenPayCurrency() ?? 'USD';
+  return `${url}${url.includes('?') ? '&' : '?'}method=${encodeURIComponent(method)}&currency=${currency}`;
 }
 
 /** Pays on the gateway's page; `null` when the shopper gave up there. */

@@ -1,4 +1,5 @@
-import { EsimCryptoChooseRequest, EsimCryptoPayment, EsimCryptoQuery, EsimCryptoStartRequest, EsimPayChoices, EsimSheetPayment, EsimSheetStartRequest } from "@/contracts/mobile/shop/v1/esim";
+import { EsimCryptoChooseRequest, EsimCryptoPayment, EsimCryptoQuery, EsimCryptoStartRequest, EsimPayChoices, EsimPayCurrencies, EsimSheetPayment, EsimSheetStartRequest } from "@/contracts/mobile/shop/v1/esim";
+import { payCurrencyOffer } from "@/lib/esim/payments/pay-currency-service";
 import { MobileApiError } from "@/lib/api-core/errors";
 import { defineRoute } from "@/lib/api-core/registry";
 import { toMoney } from "@/lib/api-core/shop/money";
@@ -31,6 +32,18 @@ function dto(view: CryptoPaymentView) {
   const { amountMinor, currency, ...rest } = view;
   return { ...rest, total: toMoney(amountMinor / 100, currency) };
 }
+
+/** GET /esim/pay-currencies: the other currencies the eSIM gateways can be paid in; none, an empty list. */
+export const esimPayCurrenciesRoute = defineRoute({
+  id: "esim.pay.currencies",
+  method: "GET",
+  path: "/esim/pay-currencies",
+  auth: "optional",
+  cache: { kind: "private" },
+  rateLimit: { bucket: "esim:pay:read", preset: "lenient" },
+  output: EsimPayCurrencies,
+  handler: async () => (await payCurrencyOffer()) ?? { defaultCurrency: "USD", currencies: [] },
+});
 
 /** GET /esim/pay/{reference}: the methods the checkout can be paid with. */
 export const esimPayChoicesRoute = defineRoute({
@@ -131,6 +144,7 @@ export const esimSheetStartRoute = defineRoute({
         locale,
         app: true,
         sheet: true,
+        payCurrency: input.currency ?? null,
       });
       if (!("sheet" in started) || !started.sheet) throw new ValidationError("This payment method is not available");
       const settings = await getSettings();

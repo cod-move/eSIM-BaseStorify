@@ -1143,6 +1143,11 @@
       "attempts": "验证码错误次数太多，请重新获取。",
       "email": "请输入有效的邮箱地址。",
       "captcha": "图形验证码不对，请输入新的。"
+    },
+    "payCurrency": {
+      "label": "付款币种",
+      "amount": "应付 {amount}",
+      "rate": "1 USD = {rate} {code}，已含换汇费。订单按美元记账（{usd}）。"
     }
   },
   "admin": {
@@ -2117,7 +2122,15 @@
       "numberProblemSale": "折扣价不低于售价",
       "numberSaleShortIn": "折扣价（{currency}）",
       "numberSaleNone": "不打折",
-      "signInMethod_email-code": "邮箱验证码"
+      "signInMethod_email-code": "邮箱验证码",
+      "payCurrencyTitle": "付款币种",
+      "payCurrencyHint": "顾客通过 eSIM 支付网关付款时，也可以选这些币种。金额按上面的汇率加上换汇加价换算，汇率随付款记录保存。订单、余额、退回余额和报表仍按美元。加密货币网关始终按美元收款。",
+      "payCurrencyCode": "币种",
+      "payCurrencyRate": "1 USD =",
+      "payCurrencyMethods": "支持的网关",
+      "payCurrencyNoMethod": "已开启的网关都不支持",
+      "payCurrencyDefault": "结账页默认选中",
+      "payCurrencyMarkup": "换汇加价 %"
     },
     "sidebar": {
       "esim": "eSIM",

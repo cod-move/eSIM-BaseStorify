@@ -10,6 +10,8 @@ import Link from "@/components/language/link";
 import { useRouter } from "@/hooks/use-locale-navigation";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import type { PaymentPageView, ShopperPay } from "@/lib/esim/payments/service";
+import { BASE_CURRENCY, initialPayCurrency, pickPayCurrency } from "@/lib/esim/payments/pay-currency";
+import { formatPayAmount, PayCurrencyPicker } from "@/components/esim/pay-currency-switch";
 
 const POLL_MS = 4000;
 
@@ -24,11 +26,14 @@ export function EsimPayPage({
   initial,
   appReturn,
   autoMethod,
+  currency,
 }: {
   initial: PaymentPageView;
   appReturn: { done: string; cancel: string } | null;
   /** Chosen already, in the shopper app's own list: started at once, as a tap would. */
   autoMethod?: string;
+  /** The currency the shopper app chose; else the shopper's last pick on the web, or the default. */
+  currency?: string;
 }) {
   const t = useFallbackTranslator(useTranslations());
   const locale = useLocale();
@@ -38,7 +43,20 @@ export function EsimPayPage({
   const [pay, setPay] = useState<ShopperPay | null>(initial.latest?.pay ?? null);
   const waiting = view.state === "open" && (view.latest?.state === "pending" || view.latest?.state === "paid");
 
-  const amount = new Intl.NumberFormat(locale, { style: "currency", currency: view.currency }).format(view.amountMinor / 100);
+  // Another currency: picked here for the method this checkout is held to, kept for the next try.
+  const currencyMethod = view.chosen ?? autoMethod ?? null;
+  // An app that did not say pays in USD, as its own screen showed; the web starts from the default.
+  const [payCurrency, setPayCurrency] = useState(() => initialPayCurrency(currency ?? (appReturn ? BASE_CURRENCY : null), currencyMethod, initial.payCurrencies));
+  useEffect(() => {
+    if (currency || appReturn) return;
+    const saved = document.cookie.match(/(?:^|; )esim_pay_currency=([A-Za-z]{3})/)?.[1];
+    if (saved) setPayCurrency(initialPayCurrency(saved, currencyMethod, initial.payCurrencies));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
+  const shownTry = view.latest && (view.latest.state === "pending" || view.latest.state === "paid") ? view.latest : null;
+  const amount = shownTry && shownTry.currency !== view.currency
+    ? formatPayAmount(locale, shownTry.amountMinor, shownTry.currency)
+    : new Intl.NumberFormat(locale, { style: "currency", currency: view.currency }).format(view.amountMinor / 100);
 
   const refresh = useCallback(async () => {
     const response = await fetch(`/api/esim/pay/${view.checkoutRef}`, { cache: "no-store" });
@@ -69,7 +87,7 @@ export function EsimPayPage({
       const response = await fetch(`/api/esim/pay/${view.checkoutRef}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ method, locale, app: Boolean(appReturn) }),
+        body: JSON.stringify({ method, locale, app: Boolean(appReturn), currency: pickPayCurrency(payCurrency, method, view.payCurrencies)?.code ?? BASE_CURRENCY }),
       });
       const json = (await response.json()) as { data?: { reference: string; pay: ShopperPay }; message?: string };
       if (!response.ok || !json.data) throw new Error(json.message || "The payment could not be started");
@@ -148,6 +166,19 @@ export function EsimPayPage({
               {t("esim.pay.copy", "Copy payment details")}
             </Button>
           </div>
+        ) : null}
+
+        {currencyMethod && view.methods.length ? (
+          <PayCurrencyPicker
+            method={currencyMethod}
+            amountMinor={view.amountMinor}
+            offer={view.payCurrencies}
+            value={payCurrency}
+            onChange={(code) => {
+              setPayCurrency(code);
+              document.cookie = `esim_pay_currency=${code}; path=/; max-age=${30 * 86_400}; samesite=lax`;
+            }}
+          />
         ) : null}
 
         {waiting ? (

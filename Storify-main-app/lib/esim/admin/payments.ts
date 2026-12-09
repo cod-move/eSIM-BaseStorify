@@ -123,6 +123,8 @@ export interface AdminPayment {
   gatewayPaymentId: string | null;
   /** What the shopper was charged, when the gateway converted it (Airwallex): refunds are made in this. */
   paidAs: { amountMinor: number; currency: string } | null;
+  /** Paid in another currency the shopper chose: the store-currency amount of the order. */
+  base: { amountMinor: number; currency: string } | null;
   outcome: string | null;
   orderId: string | null;
   orderNumber: string | null;
@@ -159,6 +161,7 @@ export async function listAdminPayments(filter: { attention?: boolean; limit?: n
     email: row.email ?? null,
     gatewayPaymentId: row.gatewayPaymentId ?? null,
     paidAs: row.paidAs ? { amountMinor: row.paidAs.amountMinor, currency: row.paidAs.currency } : null,
+    base: row.base ? { amountMinor: row.base.amountMinor, currency: row.base.currency } : null,
     outcome: row.settlement?.outcome ?? null,
     orderId: row.settlement?.orderId ? String(row.settlement.orderId) : null,
     orderNumber: row.settlement?.orderNumber ?? null,

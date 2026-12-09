@@ -1143,6 +1143,11 @@
       "attempts": "Too many wrong codes. Ask for a new one.",
       "email": "Enter a valid email address.",
       "captcha": "The picture code is wrong. Type the new one."
+    },
+    "payCurrency": {
+      "label": "Pay in",
+      "amount": "You pay {amount}",
+      "rate": "1 USD = {rate} {code}, conversion fee included. Your order is recorded in USD ({usd})."
     }
   },
   "admin": {
@@ -2117,7 +2122,15 @@
       "numberProblemSale": "discount price is not below the price",
       "numberSaleShortIn": "Discount ({currency})",
       "numberSaleNone": "None",
-      "signInMethod_email-code": "Email code"
+      "signInMethod_email-code": "Email code",
+      "payCurrencyTitle": "Payment currencies",
+      "payCurrencyHint": "Shoppers can pay through the eSIM payment gateways in these currencies too. The amount is converted at the exchange rate above plus the markup, and the rate is kept with the payment. Orders, balances, refunds to balance and reports stay in USD. Crypto gateways always take USD.",
+      "payCurrencyCode": "Currency",
+      "payCurrencyRate": "1 USD =",
+      "payCurrencyMethods": "Gateways that take it",
+      "payCurrencyNoMethod": "None of the gateways switched on",
+      "payCurrencyDefault": "Selected first at checkout",
+      "payCurrencyMarkup": "Conversion markup %"
     },
     "sidebar": {
       "esim": "eSIM",

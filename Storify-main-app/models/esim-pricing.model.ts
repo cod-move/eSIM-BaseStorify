@@ -74,6 +74,8 @@ export interface IEsimSettings extends mongoose.Document {
   checkoutDisplay: { order: string[]; defaultMethod: string | null; icons: Array<{ method: string; url: string }>; webHidden: string[]; appHidden: string[] };
   /** Wallet top-ups (WAL-01): on/off, the amounts allowed and the fee, in cents and percent. */
   wallet: { enabled: boolean; minMinor: number; maxMinor: number; feeFixedMinor: number; feePercent: number };
+  /** Paying in another currency (lib/esim/payments/pay-currency.ts): offered currencies, the default and the markup. */
+  payCurrency: { enabled: string[]; defaultCurrency: string; markupPercent: number };
   /** Referrals (REF-02/06): see lib/esim/referral/rules.ts for what each setting means. */
   referral: {
     enabled: boolean;
@@ -167,6 +169,11 @@ const EsimSettingsSchema = new Schema<IEsimSettings>(
       /** Switched on but not shown at the website's / the app's checkout. */
       webHidden: { type: [{ type: String, maxlength: 60 }], default: [] },
       appHidden: { type: [{ type: String, maxlength: 60 }], default: [] },
+    },
+    payCurrency: {
+      enabled: { type: [String], default: [] },
+      defaultCurrency: { type: String, default: "USD", uppercase: true },
+      markupPercent: { type: Number, default: 2, min: 0, max: 20 },
     },
     wallet: {
       enabled: { type: Boolean, default: true },

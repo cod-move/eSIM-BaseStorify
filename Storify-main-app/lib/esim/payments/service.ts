@@ -14,6 +14,8 @@ import { closeCheckoutAttempt } from "@/lib/checkout/checkout-attempt-store";
 import { paymentMethodDefinition, PAYMENT_METHOD_DEFINITIONS, type PaymentMethodDefinition } from "./registry";
 import { IGNORED_NOTICE, PaymentPluginError, type Credentials, type NoticeContext, type PayNotice, type PayRequest } from "./plugins/types";
 import { noticeMatch } from "./notice-match";
+import { BASE_CURRENCY, convertMinor, pickPayCurrency, type PayCurrencyOffer } from "./pay-currency";
+import { payCurrencyOffer, requestedPayCurrency } from "./pay-currency-service";
 
 /**
  * Extension payments (PAY, patch P15): the methods on offer (checkout lists
@@ -161,8 +163,10 @@ export interface PaymentPageView {
   methods: OfferedMethod[];
   /** The method chosen at checkout, if any: another means going back to checkout (its fee may differ). */
   chosen: string | null;
-  /** The latest try, when it can still be paid or has been. */
-  latest: { reference: string; method: string; state: string; pay: ShopperPay | null } | null;
+  /** The latest try, when it can still be paid or has been; its amount as the gateway was asked (another currency, maybe). */
+  latest: { reference: string; method: string; state: string; pay: ShopperPay | null; amountMinor: number; currency: string } | null;
+  /** The other currencies the methods here can be paid in; null when only USD. */
+  payCurrencies: PayCurrencyOffer | null;
 }
 
 /** What the eSIM payment page shows. The reference itself is the shopper's key to it. */
@@ -172,9 +176,10 @@ export async function paymentPage(checkoutRef: string): Promise<PaymentPageView 
   if (!attempt) return null;
   const currency = String(attempt.snapshot?.currency || "USD").toUpperCase();
   const chosen = attempt.gateway?.extensionMethod || null;
-  const [offered, latest] = await Promise.all([
+  const [offered, latest, payCurrencies] = await Promise.all([
     offeredMethods(currency),
     EsimPayment.findOne({ checkoutRef }).sort({ createdAt: -1 }).lean<IEsimPayment | null>(),
+    currency === BASE_CURRENCY ? payCurrencyOffer() : Promise.resolve(null),
   ]);
   const settledOrder = attempt.finalize?.orderNumber || (latest?.settlement?.outcome === "order" ? latest.settlement.orderNumber : "") || null;
   const methods = chosen ? offered.filter((method) => method.code === chosen) : offered;
@@ -187,8 +192,16 @@ export async function paymentPage(checkoutRef: string): Promise<PaymentPageView 
     methods,
     chosen,
     latest: latest
-      ? { reference: latest.reference, method: latest.method, state: latest.state, pay: latest.state === "pending" && latest.pay && latest.pay.kind !== "sheet" ? await forShopper(latest.pay) : null }
+      ? {
+          reference: latest.reference,
+          method: latest.method,
+          state: latest.state,
+          pay: latest.state === "pending" && latest.pay && latest.pay.kind !== "sheet" ? await forShopper(latest.pay) : null,
+          amountMinor: latest.amountMinor,
+          currency: latest.currency,
+        }
       : null,
+    payCurrencies,
   };
 }
 
@@ -201,6 +214,12 @@ export interface StartContext {
   app?: boolean;
   /** Paid in the gateway's native sheet in the shopper app (Stripe's Payment Sheet), not on its page. */
   sheet?: boolean;
+  /**
+   * The currency to pay in (pay-currency.ts); null for USD. Left out, the
+   * request says (the app's header, the web checkout's cookie), else the web
+   * takes the admin's default and the app USD (an app that never asked).
+   */
+  payCurrency?: string | null;
 }
 
 /** A try with one method: the plugin is asked for a page or QR data. */
@@ -230,8 +249,15 @@ export async function startPayment(checkoutRef: string, methodCode: string, cont
   }
   const sheet = context.sheet ? definition.plugin.sheet : undefined;
   if (context.sheet && !sheet?.ready(credentials)) throw new ValidationError("This payment method is not available");
-  const amountMinor = toMinor(amountDueNow(attempt.snapshot ?? {}));
-  if (amountMinor <= 0) throw new ValidationError("Nothing is due on this order");
+  const baseMinor = toMinor(amountDueNow(attempt.snapshot ?? {}));
+  if (baseMinor <= 0) throw new ValidationError("Nothing is due on this order");
+
+  // Another currency: converted now at the rate and markup of the moment, which the payment keeps.
+  const offer = currency === BASE_CURRENCY ? await payCurrencyOffer() : null;
+  const wanted = context.payCurrency !== undefined ? context.payCurrency : ((await requestedPayCurrency())?.code ?? (context.app ? null : offer?.defaultCurrency));
+  const converted = pickPayCurrency(wanted, methodCode, offer);
+  const amountMinor = converted ? convertMinor(baseMinor, converted.perUsd) : baseMinor;
+  const payCurrency = converted ? converted.code : currency;
 
   // A second tap, or the same method chosen again soon after: the try already made, not another gateway order.
   // (A sheet's try is made anew each time: the sheet needs a secret that is not kept.)
@@ -240,7 +266,7 @@ export async function startPayment(checkoutRef: string, methodCode: string, cont
     method: methodCode,
     state: "pending",
     amountMinor,
-    currency,
+    currency: payCurrency,
     pay: { $exists: true },
     createdAt: { $gt: new Date(Date.now() - REUSE_TRY_MS) },
   })
@@ -263,7 +289,8 @@ export async function startPayment(checkoutRef: string, methodCode: string, cont
     attemptId: attempt._id as Types.ObjectId,
     method: methodCode,
     amountMinor,
-    currency,
+    currency: payCurrency,
+    ...(converted ? { base: { amountMinor: baseMinor, currency }, fx: { perUsd: converted.perUsd } } : {}),
     customerId: (customerId as Types.ObjectId | undefined) || undefined,
     email: email || undefined,
   });
@@ -272,7 +299,7 @@ export async function startPayment(checkoutRef: string, methodCode: string, cont
   const request: PayRequest = {
     reference: payment.reference,
     amountMinor,
-    currency,
+    currency: payCurrency,
     subject: "eSIM Order",
     returnUrl: `${origin}/esim/pay/${checkoutRef}?payment=${payment.reference}${context.app ? "&app=1" : ""}`,
     notifyUrl: `${origin}/api/esim/pay/notify/${methodCode}`,
@@ -462,9 +489,11 @@ export async function settlePayment(paymentId: string): Promise<EsimPaymentOutco
       findOrder: async () => null,
       notFoundMessage: "No checkout was found for this payment",
       verify: (pending) => {
+        // Paid in another currency: the order is checked against the store-currency amount it was converted from.
+        const asked = payment.base ?? payment;
         const due = toMinor(amountDueNow(pending));
-        if (due !== payment.amountMinor) throw new ValidationError(`${label} amount mismatch`);
-        if (String(pending.currency || "USD").toUpperCase() !== payment.currency) throw new ValidationError(`${label} currency mismatch`);
+        if (due !== asked.amountMinor) throw new ValidationError(`${label} amount mismatch`);
+        if (String(pending.currency || "USD").toUpperCase() !== asked.currency) throw new ValidationError(`${label} currency mismatch`);
         return {
           paymentId: payment.reference,
           auditTransactionId: payment.gatewayPaymentId ?? null,

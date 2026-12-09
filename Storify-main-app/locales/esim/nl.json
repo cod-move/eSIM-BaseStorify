@@ -1132,6 +1132,11 @@
       "attempts": "Te veel onjuiste codes. Vraag een nieuwe aan.",
       "email": "Voer een geldig e-mailadres in.",
       "captcha": "De afbeeldingscode is onjuist. Typ de nieuwe."
+    },
+    "payCurrency": {
+      "label": "Betalen in",
+      "amount": "U betaalt {amount}",
+      "rate": "1 USD = {rate} {code}, inclusief omrekeningskosten. Uw bestelling wordt in USD geregistreerd ({usd})."
     }
   },
   "admin": {

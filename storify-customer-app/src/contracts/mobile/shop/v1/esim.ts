@@ -1213,7 +1213,24 @@ export const EsimCryptoChooseRequest = z
 export type EsimCryptoChooseRequest = z.infer<typeof EsimCryptoChooseRequest>;
 
 /** POST /esim/pay/{checkoutRef}/sheet: a try paid in the gateway's native sheet (Stripe's Payment Sheet). */
-export const EsimSheetStartRequest = z.object({ method: z.string().trim().min(1).max(40) }).strict();
+export const EsimSheetStartRequest = z
+  .object({
+    method: z.string().trim().min(1).max(40),
+    /** The currency to pay in (GET /esim/pay-currencies); left out, USD. */
+    currency: z.string().trim().regex(/^[A-Za-z]{3}$/).optional(),
+  })
+  .strict();
+
+/**
+ * The currencies a shopper can pay through the eSIM gateways in besides USD:
+ * what one dollar comes to (conversion fee included) and the methods that
+ * take each. Orders stay in USD; only the gateway's charge is converted.
+ */
+export const EsimPayCurrencies = z.object({
+  defaultCurrency: z.string(),
+  currencies: z.array(z.object({ code: z.string(), perUsd: z.number(), methods: z.array(z.string()) })),
+});
+export type EsimPayCurrencies = z.infer<typeof EsimPayCurrencies>;
 export type EsimSheetStartRequest = z.infer<typeof EsimSheetStartRequest>;
 
 /** What the sheet is opened with, as StripeIntent has it; `reference` is our try's, to ask about. */

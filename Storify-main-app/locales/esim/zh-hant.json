@@ -1143,6 +1143,11 @@
       "attempts": "驗證碼錯誤次數太多，請重新取得。",
       "email": "請輸入有效的郵箱地址。",
       "captcha": "圖形驗證碼不對，請輸入新的。"
+    },
+    "payCurrency": {
+      "label": "付款幣種",
+      "amount": "應付 {amount}",
+      "rate": "1 USD = {rate} {code}，已含換匯費。訂單按美元記帳（{usd}）。"
     }
   },
   "admin": {
@@ -2117,7 +2122,15 @@
       "numberProblemSale": "折扣價不低於售價",
       "numberSaleShortIn": "折扣價（{currency}）",
       "numberSaleNone": "不打折",
-      "signInMethod_email-code": "郵箱驗證碼"
+      "signInMethod_email-code": "郵箱驗證碼",
+      "payCurrencyTitle": "付款幣種",
+      "payCurrencyHint": "顧客透過 eSIM 支付閘道付款時，也可以選這些幣種。金額按上面的匯率加上換匯加價換算，匯率隨付款記錄保存。訂單、餘額、退回餘額和報表仍按美元。加密貨幣閘道始終按美元收款。",
+      "payCurrencyCode": "幣種",
+      "payCurrencyRate": "1 USD =",
+      "payCurrencyMethods": "支援的閘道",
+      "payCurrencyNoMethod": "已開啟的閘道都不支援",
+      "payCurrencyDefault": "結帳頁預設選中",
+      "payCurrencyMarkup": "換匯加價 %"
     },
     "sidebar": {
       "esim": "eSIM",

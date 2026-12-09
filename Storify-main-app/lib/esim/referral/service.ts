@@ -63,7 +63,7 @@ export async function getReferralSettings(): Promise<ReferralSettings> {
 export async function getReferrerSettings(referrerId: unknown, base?: ReferralSettings): Promise<ReferralSettings> {
   const settings = base ?? (await getReferralSettings());
   if (!mongoose.isValidObjectId(referrerId)) return settings;
-  const override = await EsimReferralOverride.findOne({ user: referrerId }).lean();
+  const override = await EsimReferralOverride.findOne({ user: String(referrerId) }).lean();
   return effectiveReferralRule(settings, override);
 }
 

@@ -1132,6 +1132,11 @@
       "attempts": "Misimbo mingi isiyo sahihi. Omba mpya.",
       "email": "Weka barua pepe halali.",
       "captcha": "Msimbo wa picha si sahihi. Andika mpya."
+    },
+    "payCurrency": {
+      "label": "Lipa kwa",
+      "amount": "Utalipa {amount}",
+      "rate": "1 USD = {rate} {code}, ada ya kubadilisha imejumuishwa. Agizo lako linarekodiwa kwa USD ({usd})."
     }
   },
   "admin": {

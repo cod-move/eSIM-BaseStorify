@@ -22,6 +22,7 @@
 ## 已确认的关键决策（2026-10-25）
 
 - 结算币种 **USD**，只用单一币种，不做多币种钱包。供应商成本按原币种保存，按"汇率 × (1 + 缓冲)"换算后再定价。
+  - 2026-12-09 加：顾客可选其他币种付款（P92，后台 eSIM → 定价 →「付款币种」）。只换算网关实收的金额（汇率 + 换汇加价，锁在 `EsimPayment.fx`），订单、余额、账本、报表仍全是 USD。
 - **保留多商户**：eSIM 由平台自营；实体卡等附加产品由子商户上架。开卡和 Top-up 只处理平台自营的订单行。
 - 首批供应商（P1）：eSIM Access、Stellar、RoamWifi，以及 TopConnect 号码卡的核心功能（NUM-01~09）。P2：BNESIM、MobiMatter。P3：MobIOT（等对方提供文档）。
 - 数据模型对齐 Stellar 的接口结构：`productSlug` 相同的套餐归为一个商品，套餐作为规格。Top-up 用 `mode`（stack 叠加 / addon 独立包）和 `window`（before_expiry 到期前才能续 / while_profile_exists 随时可买）两个字段描述。

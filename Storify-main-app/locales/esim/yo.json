@@ -1132,6 +1132,11 @@
       "attempts": "Kóòdù tí kò tọ́ ti pọ̀ jù. Béèrè tuntun.",
       "email": "Tẹ àdírẹ́sì ímeèlì tó tọ́.",
       "captcha": "Kóòdù àwòrán kò tọ́. Tẹ tuntun."
+    },
+    "payCurrency": {
+      "label": "San ní",
+      "amount": "Ìwọ yóò san {amount}",
+      "rate": "1 USD = {rate} {code}, pẹ̀lú owó ìyípadà. A ń kọ àṣẹ rẹ sílẹ̀ ní USD ({usd})."
     }
   },
   "admin": {

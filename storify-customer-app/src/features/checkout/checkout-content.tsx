@@ -10,6 +10,7 @@ import type { CheckoutCustomField, CheckoutQuote } from '@/contracts/mobile/shop
 import { AddressSheet } from '@/features/addresses/address-sheet';
 import { CouponSection } from '@/features/coupons/coupon-section';
 import { PaymentSection } from '@/features/payments/payment-section';
+import { EsimPayCurrency } from '@/features/esim/pay-currency'; // [esim-patch] P92
 import { useErrorMessage } from '@/i18n/use-error-message';
 
 import { CaptchaGate } from './captcha-bridge';
@@ -163,6 +164,8 @@ export function CheckoutContent({
           onChange={form.setMethod}
           busy={form.placing.busy}
         />
+        {/* [esim-patch] P92 the currency an eSIM gateway is paid in, and what it comes to */}
+        <EsimPayCurrency method={form.method} dueNow={quote.totals.dueNow} />
         <CouponSection
           coupon={quote.coupon}
           pending={form.repricing}

@@ -1132,6 +1132,11 @@
       "attempts": "Koodu ezighi ezi karịrị akarị. Rịọ nke ọhụrụ.",
       "email": "Tinye adreesị email ziri ezi.",
       "captcha": "Koodu foto ezighi ezi. Dee nke ọhụrụ."
+    },
+    "payCurrency": {
+      "label": "Kwụọ na",
+      "amount": "Ị ga-akwụ {amount}",
+      "rate": "1 USD = {rate} {code}, gụnyere ụgwọ ntụgharị. A na-edekọ ịtụ gị na USD ({usd})."
     }
   },
   "admin": {

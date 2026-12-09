@@ -597,6 +597,11 @@
       "body": "Version {latest} is out (you have {current}). Update for the latest features and fixes.",
       "action": "Update",
       "later": "Later"
+    },
+    "payCurrency": {
+      "label": "Pay in",
+      "amount": "You pay {amount}",
+      "rate": "1 USD = {rate} {code}, conversion fee included. Your order is recorded in USD ({usd})."
     }
   }
 }

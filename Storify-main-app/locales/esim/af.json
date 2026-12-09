@@ -1132,6 +1132,11 @@
       "attempts": "Te veel verkeerde kodes. Vra 'n nuwe een.",
       "email": "Voer 'n geldige e-posadres in.",
       "captcha": "Die prentkode is verkeerd. Tik die nuwe een."
+    },
+    "payCurrency": {
+      "label": "Betaal in",
+      "amount": "Jy betaal {amount}",
+      "rate": "1 USD = {rate} {code}, omskakelingsfooi ingesluit. Jou bestelling word in USD aangeteken ({usd})."
     }
   },
   "admin": {

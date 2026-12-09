@@ -182,6 +182,7 @@ import { EsimBalanceTopupLink, useEsimBalanceText, useEsimCheckoutBalance, useEs
 import { EsimPaymentFeeLabel } from "@/components/esim/payment-fee-label"; // [esim-patch] P30
 import { esimBaseMethod, esimExtensionRows, esimPaymentFields, isExtensionChoice, type ExtensionChoice, type ExtensionOption } from "@/components/esim/checkout-methods"; // [esim-patch] P15
 import { esimArrangeMethods, useEsimDefaultPaymentMethod, type CheckoutDisplay } from "@/components/esim/checkout-methods"; // [esim-patch] P34
+import { EsimCheckoutPayCurrency } from "@/components/esim/pay-currency-switch"; // [esim-patch] P92
 import {
   reconcileVendorSelections,
   sameSelections,
@@ -5058,6 +5059,9 @@ function CheckoutForm({
                       />
                     </div>
                   ) : null}
+
+                  {/* [esim-patch] P92 the currency an eSIM gateway is paid in, and what it comes to */}
+                  <EsimCheckoutPayCurrency selectedPayment={selectedPayment} amountToPay={amountToPay} />
 
                   {/* Submit */}
                   <Button

@@ -1132,6 +1132,11 @@
       "attempts": "Amakhodi amaningi angalungile. Cela entsha.",
       "email": "Faka ikheli le-imeyili elivumelekile.",
       "captcha": "Ikhodi yesithombe ayilungile. Thayipha entsha."
+    },
+    "payCurrency": {
+      "label": "Khokha nge",
+      "amount": "Ukhokha {amount}",
+      "rate": "1 USD = {rate} {code}, kufaka imali yokushintsha. I-oda lakho libhalwa nge-USD ({usd})."
     }
   },
   "admin": {

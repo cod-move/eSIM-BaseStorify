@@ -28,3 +28,30 @@ function subscribe(listener: () => void) {
 export function useChosenExtension(): ExtensionChoice | null {
   return useSyncExternalStore(subscribe, chosenExtension, chosenExtension);
 }
+
+/**
+ * The currency the shopper chose to pay the eSIM method in (./pay-currency.tsx);
+ * null for USD, or before checkout offered a choice.
+ */
+let payCurrency: string | null = null;
+const currencyListeners = new Set<() => void>();
+
+export function choosePayCurrency(code: string | null) {
+  payCurrency = code && code !== 'USD' ? code : null;
+  for (const listener of currencyListeners) listener();
+}
+
+export function chosenPayCurrency(): string | null {
+  return payCurrency;
+}
+
+export function useChosenPayCurrency(): string | null {
+  return useSyncExternalStore(
+    (listener) => {
+      currencyListeners.add(listener);
+      return () => currencyListeners.delete(listener);
+    },
+    chosenPayCurrency,
+    chosenPayCurrency
+  );
+}
