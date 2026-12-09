@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "Zahlen in",
       "amount": "Sie zahlen {amount}",
-      "rate": "1 USD = {rate} {code}, inkl. Umrechnungsgebühr. Ihre Bestellung wird in USD erfasst ({usd})."
+      "rate": "1 USD = {rate} {code}. Ihre Bestellung wird in USD erfasst ({usd})."
     }
   },
   "admin": {

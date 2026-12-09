@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "Ödeme para birimi",
       "amount": "Ödeyeceğiniz tutar {amount}",
-      "rate": "1 USD = {rate} {code}, dönüştürme ücreti dahil. Siparişiniz USD olarak kaydedilir ({usd})."
+      "rate": "1 USD = {rate} {code}. Siparişiniz USD olarak kaydedilir ({usd})."
     }
   },
   "admin": {

@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "Khokha nge",
       "amount": "Ukhokha {amount}",
-      "rate": "1 USD = {rate} {code}, kufaka imali yokushintsha. I-oda lakho libhalwa nge-USD ({usd})."
+      "rate": "1 USD = {rate} {code}. I-oda lakho libhalwa nge-USD ({usd})."
     }
   },
   "admin": {

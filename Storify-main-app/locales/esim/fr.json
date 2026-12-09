@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "Payer en",
       "amount": "Vous payez {amount}",
-      "rate": "1 USD = {rate} {code}, frais de conversion inclus. Votre commande est enregistrée en USD ({usd})."
+      "rate": "1 USD = {rate} {code}. Votre commande est enregistrée en USD ({usd})."
     }
   },
   "admin": {

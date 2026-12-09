@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "Lipa kwa",
       "amount": "Utalipa {amount}",
-      "rate": "1 USD = {rate} {code}, ada ya kubadilisha imejumuishwa. Agizo lako linarekodiwa kwa USD ({usd})."
+      "rate": "1 USD = {rate} {code}. Agizo lako linarekodiwa kwa USD ({usd})."
     }
   },
   "admin": {

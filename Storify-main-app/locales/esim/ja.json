@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "支払い通貨",
       "amount": "お支払い額 {amount}",
-      "rate": "1 USD = {rate} {code}（両替手数料込み）。ご注文は米ドル（{usd}）で記録されます。"
+      "rate": "1 USD = {rate} {code}。ご注文は米ドル（{usd}）で記録されます。"
     }
   },
   "admin": {

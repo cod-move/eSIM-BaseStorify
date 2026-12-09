@@ -601,7 +601,7 @@
     "payCurrency": {
       "label": "Pay in",
       "amount": "You pay {amount}",
-      "rate": "1 USD = {rate} {code}, conversion fee included. Your order is recorded in USD ({usd})."
+      "rate": "1 USD = {rate} {code}. Your order is recorded in USD ({usd})."
     }
   }
 }

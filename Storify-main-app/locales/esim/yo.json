@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "San ní",
       "amount": "Ìwọ yóò san {amount}",
-      "rate": "1 USD = {rate} {code}, pẹ̀lú owó ìyípadà. A ń kọ àṣẹ rẹ sílẹ̀ ní USD ({usd})."
+      "rate": "1 USD = {rate} {code}. A ń kọ àṣẹ rẹ sílẹ̀ ní USD ({usd})."
     }
   },
   "admin": {

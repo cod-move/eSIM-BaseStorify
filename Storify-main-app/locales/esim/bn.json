@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "যে মুদ্রায় পরিশোধ",
       "amount": "আপনি পরিশোধ করবেন {amount}",
-      "rate": "1 USD = {rate} {code}, রূপান্তর ফি সহ। আপনার অর্ডার USD-তে ({usd}) লেখা হয়।"
+      "rate": "1 USD = {rate} {code}। আপনার অর্ডার USD-তে ({usd}) লেখা হয়।"
     }
   },
   "admin": {

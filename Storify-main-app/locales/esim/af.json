@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "Betaal in",
       "amount": "Jy betaal {amount}",
-      "rate": "1 USD = {rate} {code}, omskakelingsfooi ingesluit. Jou bestelling word in USD aangeteken ({usd})."
+      "rate": "1 USD = {rate} {code}. Jou bestelling word in USD aangeteken ({usd})."
     }
   },
   "admin": {

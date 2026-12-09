@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "Betalen in",
       "amount": "U betaalt {amount}",
-      "rate": "1 USD = {rate} {code}, inclusief omrekeningskosten. Uw bestelling wordt in USD geregistreerd ({usd})."
+      "rate": "1 USD = {rate} {code}. Uw bestelling wordt in USD geregistreerd ({usd})."
     }
   },
   "admin": {

@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "Kwụọ na",
       "amount": "Ị ga-akwụ {amount}",
-      "rate": "1 USD = {rate} {code}, gụnyere ụgwọ ntụgharị. A na-edekọ ịtụ gị na USD ({usd})."
+      "rate": "1 USD = {rate} {code}. A na-edekọ ịtụ gị na USD ({usd})."
     }
   },
   "admin": {

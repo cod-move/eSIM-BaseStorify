@@ -601,7 +601,7 @@
     "payCurrency": {
       "label": "付款币种",
       "amount": "应付 {amount}",
-      "rate": "1 USD = {rate} {code}，已含换汇费。订单按美元记账（{usd}）。"
+      "rate": "1 USD = {rate} {code}。订单按美元记账（{usd}）。"
     }
   }
 }

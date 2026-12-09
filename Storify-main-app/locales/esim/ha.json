@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "Biya da",
       "amount": "Za ka biya {amount}",
-      "rate": "1 USD = {rate} {code}, an haɗa kuɗin canji. Ana rubuta odarka da USD ({usd})."
+      "rate": "1 USD = {rate} {code}. Ana rubuta odarka da USD ({usd})."
     }
   },
   "admin": {

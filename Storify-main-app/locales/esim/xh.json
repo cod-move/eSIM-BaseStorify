@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "Hlawula nge",
       "amount": "Uhlawula {amount}",
-      "rate": "1 USD = {rate} {code}, kuquka umrhumo wokutshintsha. Iodolo yakho ibhalwa nge-USD ({usd})."
+      "rate": "1 USD = {rate} {code}. Iodolo yakho ibhalwa nge-USD ({usd})."
     }
   },
   "admin": {

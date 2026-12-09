@@ -1136,7 +1136,7 @@
     "payCurrency": {
       "label": "भुगतान मुद्रा",
       "amount": "आप {amount} चुकाएँगे",
-      "rate": "1 USD = {rate} {code}, रूपांतरण शुल्क सहित। आपका ऑर्डर USD ({usd}) में दर्ज होता है।"
+      "rate": "1 USD = {rate} {code}। आपका ऑर्डर USD ({usd}) में दर्ज होता है।"
     }
   },
   "admin": {
