@@ -25,6 +25,8 @@ import { enqueueOrderNumberTopups } from "@/lib/esim/numbers/topup";
 import { findNumberTopupProduct } from "@/lib/esim/numbers/product";
 import { restoreAfterTopupOrder } from "@/lib/esim/wallet/park";
 import { runTelegramDeletions } from "@/lib/esim/telegram/deletions";
+import { EsimCodeOrder } from "@/models/esim-code.model";
+import { enqueueOrderCodes, processCodeJobs, sweepUnqueuedCodeOrders } from "@/lib/esim/codes/fulfil";
 
 /**
  * The two ways eSIM fulfilment is driven. Payment settlement calls the first
@@ -39,13 +41,14 @@ import { runTelegramDeletions } from "@/lib/esim/telegram/deletions";
  * `esimFulfilOrder`, which credits it after the response.
  */
 export async function esimQueueOrder(orderId: string): Promise<number> {
-  return (await enqueueOrderFulfillment(orderId)) + (await enqueueOrderTopups(orderId)) + (await enqueueOrderNumbers(orderId)) + (await enqueueOrderNumberTopups(orderId)) + (await walletTopupsDue(orderId));
+  return (await enqueueOrderFulfillment(orderId)) + (await enqueueOrderTopups(orderId)) + (await enqueueOrderNumbers(orderId)) + (await enqueueOrderNumberTopups(orderId)) + (await enqueueOrderCodes(orderId)) + (await walletTopupsDue(orderId));
 }
 
 /** Buy the order's queued eSIMs and make its top-ups now, then deliver if they all settled. */
 export async function esimFulfilOrder(orderId: string) {
   const wallet = await creditWalletTopups(orderId);
   const numbers = await processNumberJobs({ orderId });
+  const codes = await processCodeJobs({ orderId });
   const numberOps = await processNumberOps({ orderId, budgetMs: 10_000 });
   const result = await processFulfillmentJobs({ orderId, budgetMs: 20_000 });
   const topups = await processTopupJobs({ orderId, budgetMs: 10_000 });
@@ -53,7 +56,7 @@ export async function esimFulfilOrder(orderId: string) {
   await settleOrderDelivery(orderId);
   // The lines set aside for a top-up go back in the shopper's cart.
   await restoreAfterTopupOrder(orderId).catch(console.error);
-  return { ...result, topups, wallet, numbers, numberOps };
+  return { ...result, topups, wallet, numbers, numberOps, codes };
 }
 
 /** How far back the cron looks for paid orders whose jobs were never queued. */
@@ -61,6 +64,11 @@ const SWEEP_WINDOW_MS = 2 * 24 * 60 * 60_000;
 
 async function sweepUnqueuedOrders(): Promise<number> {
   const since = new Date(Date.now() - SWEEP_WINDOW_MS);
+  // Card codes: their lines are found by product (a product without variants has no variant id).
+  const codeLines = await sweepUnqueuedCodeOrders(since).catch((error) => {
+    console.error("Card code sweep failed:", error);
+    return 0;
+  });
   const linked = new Set(
     (await EsimProductLink.find().select({ "variants.variantId": 1 }).lean()).flatMap((link) =>
       link.variants.map((variant) => String(variant.variantId)),
@@ -73,11 +81,11 @@ async function sweepUnqueuedOrders(): Promise<number> {
   const numberTopupProduct = await findNumberTopupProduct();
   if (numberTopupProduct) linked.add(numberTopupProduct.variantId);
   const walletProduct = await findWalletProduct();
-  if (!linked.size && !walletProduct) return 0;
+  if (!linked.size && !walletProduct) return codeLines;
   const orders = await Order.find({ paymentStatus: PAYMENT_STATUS.PAID, updatedAt: { $gte: since } })
     .select({ "items.variantId": 1 })
     .lean<Array<{ _id: Types.ObjectId; items: Array<{ variantId?: unknown }> }>>();
-  let added = 0;
+  let added = codeLines;
   // A wallet top-up never credited (settlement's after-response work lost): credit it now. Idempotent.
   if (walletProduct) {
     for (const order of orders.filter((entry) => entry.items.some((item) => String(item.variantId ?? "") === walletProduct.variantId))) {
@@ -104,7 +112,7 @@ async function unrefundedOrders(): Promise<string[]> {
   const filter = { state: "failed" as const, refund: null, updatedAt: { $gte: since } };
   return [
     ...new Set(
-      [...(await EsimFulfillment.distinct("order", filter)), ...(await EsimTopup.distinct("order", filter)), ...(await EsimNumberOrder.distinct("order", filter)), ...(await EsimNumberOp.distinct("order", filter))].map(String),
+      [...(await EsimFulfillment.distinct("order", filter)), ...(await EsimTopup.distinct("order", filter)), ...(await EsimNumberOrder.distinct("order", filter)), ...(await EsimNumberOp.distinct("order", filter)), ...(await EsimCodeOrder.distinct("order", filter))].map(String),
     ),
   ];
 }
@@ -115,6 +123,8 @@ export async function runFulfilmentCron() {
   const topups = await processTopupJobs({ limit: 100, budgetMs: 15_000 });
   const numbers = await processNumberJobs({ limit: 100 });
   const numberOps = await processNumberOps({ limit: 100, budgetMs: 15_000 });
+  // Card codes, waiting ones included: handed out as soon as codes are imported.
+  const codes = await processCodeJobs({ limit: 200 });
   const cardTransfers = await processCardTransfers({ limit: 50, budgetMs: 10_000 });
   // Admin changes to a card's credit whose answer was unclear: resent with the same order id.
   const cardAdjustments = await processCardAdjustments({ limit: 20, budgetMs: 5_000 });
@@ -127,8 +137,8 @@ export async function runFulfilmentCron() {
     return { deleted: 0, failed: 0 };
   });
   const deliveries: Record<string, string> = {};
-  for (const orderId of new Set([...result.orders, ...topups.orders, ...numbers.orders, ...numberOps.orders, ...(await unrefundedOrders())])) {
+  for (const orderId of new Set([...result.orders, ...topups.orders, ...numbers.orders, ...numberOps.orders, ...codes.orders, ...(await unrefundedOrders())])) {
     deliveries[orderId] = await settleOrderDelivery(orderId);
   }
-  return { swept, ...result, topups, numbers: { ...numbers, released, ops: numberOps, transfers: cardTransfers, adjustments: cardAdjustments, requests: numberRequests }, telegramDeleted, deliveries };
+  return { swept, ...result, topups, codes, numbers: { ...numbers, released, ops: numberOps, transfers: cardTransfers, adjustments: cardAdjustments, requests: numberRequests }, telegramDeleted, deliveries };
 }

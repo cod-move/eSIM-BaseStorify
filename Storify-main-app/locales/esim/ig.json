@@ -418,7 +418,10 @@
       "openProblems": "Mepee eSIM → Nsogbu",
       "installHint": "Mepee eSIM ka ịhụ koodu QR ya na usoro nwụnye. E zitere gị otu nkọwa ahụ na email.",
       "numberReady": "Nke gị · ọ dị njikere ịwụnye",
-      "number": "Nọmba"
+      "number": "Nọmba",
+      "codeReady": "Dị njikere",
+      "codeWaiting": "Na-eche koodu",
+      "codesTitle": "Koodu dị n'ịtụ a"
     },
     "plans": {
       "operator": "Ụlọ ọrụ netwọk",
@@ -1137,6 +1140,12 @@
       "label": "Kwụọ na",
       "amount": "Ị ga-akwụ {amount}",
       "rate": "1 USD = {rate} {code}. A na-edekọ ịtụ gị na USD ({usd})."
+    },
+    "codes": {
+      "show": "Gosi koodu",
+      "copy": "Detuo",
+      "copied": "E detuola",
+      "failed": "Enweghị ike igosi koodu ahụ. Nwaa ọzọ."
     }
   },
   "admin": {

@@ -10,6 +10,7 @@ import { esimReferralCodeRoute, esimReferralFriendsRoute, esimReferralsRoute, es
 import { esimRewardsRoutes } from "./rewards";
 import { esimDestinationRoute, esimDestinationsRoute } from "./destinations";
 import { esimDevicesRoute } from "./devices";
+import { myCodesRoute, revealMyCodeRoute } from "./codes";
 import { esimPlanDetailsRoute } from "./plan-details";
 import { esimKycFileRoute, esimKycRoute, esimKycSubmitRoute } from "./kyc";
 import { toEsimDetail, toEsimSummary } from "./dto";
@@ -194,4 +195,4 @@ const ESIM_NUMBER_ROUTES: readonly RouteEntry[] = [
 ];
 
 /** The eSIM module's shopper endpoints, for the API's route list (patch P22). */
-export const esimShopRoutes: readonly RouteEntry[] = [esimAddressFieldsRoute, myEsimsRoute, myEsimRoute, refreshMyEsimRoute, esimDestinationsRoute, esimDestinationRoute, esimPlanDetailsRoute, esimTopupsRoute, esimTopupQuoteRoute, esimDevicesRoute, esimWalletRoute, esimReferralsRoute, esimReferralFriendsRoute, esimReferralCodeRoute, esimKycRoute, esimKycFileRoute, esimKycSubmitRoute, cancelMyEsimRoute, deleteMyEsimRoute, ...esimRewardsRoutes, ...ESIM_NUMBER_ROUTES];
+export const esimShopRoutes: readonly RouteEntry[] = [esimAddressFieldsRoute, myEsimsRoute, myEsimRoute, refreshMyEsimRoute, esimDestinationsRoute, esimDestinationRoute, esimPlanDetailsRoute, esimTopupsRoute, esimTopupQuoteRoute, esimDevicesRoute, esimWalletRoute, esimReferralsRoute, esimReferralFriendsRoute, esimReferralCodeRoute, esimKycRoute, esimKycFileRoute, esimKycSubmitRoute, cancelMyEsimRoute, deleteMyEsimRoute, ...esimRewardsRoutes, ...ESIM_NUMBER_ROUTES, myCodesRoute, revealMyCodeRoute];

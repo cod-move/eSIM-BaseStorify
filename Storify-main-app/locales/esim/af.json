@@ -418,7 +418,10 @@
       "openProblems": "Maak eSIM oop → Probleme",
       "installHint": "Maak 'n eSIM oop vir sy QR-kode en installeerstappe. Dieselfde besonderhede is aan jou ge-e-pos.",
       "numberReady": "Joune · gereed om te installeer",
-      "number": "Nommer"
+      "number": "Nommer",
+      "codeReady": "Gereed",
+      "codeWaiting": "Wag vir kodes",
+      "codesTitle": "Kodes in hierdie bestelling"
     },
     "plans": {
       "operator": "Operateur",
@@ -1137,6 +1140,12 @@
       "label": "Betaal in",
       "amount": "Jy betaal {amount}",
       "rate": "1 USD = {rate} {code}. Jou bestelling word in USD aangeteken ({usd})."
+    },
+    "codes": {
+      "show": "Wys kode",
+      "copy": "Kopieer",
+      "copied": "Gekopieer",
+      "failed": "Kon nie die kode wys nie. Probeer weer."
     }
   },
   "admin": {

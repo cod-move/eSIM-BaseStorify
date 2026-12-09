@@ -8,6 +8,7 @@ import { EsimProfile, type IEsimProfile } from "@/models/esim-profile.model";
 import { EsimTopup } from "@/models/esim-topup.model";
 import { EsimNumberOrder } from "@/models/esim-number-order.model";
 import { EsimNumberOp } from "@/models/esim-number-op.model";
+import { EsimCode, EsimCodeOrder, EsimCodeProduct } from "@/models/esim-code.model";
 import { formatAmount } from "@/lib/esim/numbers/line";
 import { planTitle } from "@/lib/esim/account/display";
 import { esimUnitOutcome, topupUnitOutcome, type UnitOutcome } from "@/lib/esim/orders/unit-status";
@@ -19,7 +20,7 @@ import { esimUnitOutcome, topupUnitOutcome, type UnitOutcome } from "@/lib/esim/
  */
 
 export interface OrderEsimUnit {
-  kind: "esim" | "topup" | "number";
+  kind: "esim" | "topup" | "number" | "code";
   /** Plan or top-up name. */
   title: string;
   outcome: UnitOutcome;
@@ -28,6 +29,12 @@ export interface OrderEsimUnit {
   /** A number card's page: `/account/esims/numbers/<id>` for the shopper; admins find it by number. */
   numberId?: string | null;
   msisdn?: string | null;
+  /** A card code: the order unit to show it by, its last characters and how to use it. */
+  codeUnitId?: string | null;
+  codeHint?: string | null;
+  instructions?: string | null;
+  /** Admins only: no code left, waiting for an import. */
+  waitingStock?: boolean;
   iccid: string | null;
   refundAmount: number | null;
   /** Admins only. */
@@ -50,13 +57,14 @@ export async function orderEsimUnits(orderId: string, options: { shopperId?: str
     if (!owned) return null;
   }
   const admin = !options.shopperId;
-  const [jobs, topups, numbers, numberOps] = await Promise.all([
+  const [jobs, topups, numbers, numberOps, codeJobs] = await Promise.all([
     EsimFulfillment.find({ order: orderId }).sort({ lineIndex: 1, unit: 1 }).lean(),
     EsimTopup.find({ order: orderId }).sort({ lineIndex: 1 }).lean(),
     EsimNumberOrder.find({ order: orderId }).sort({ lineIndex: 1 }).lean(),
     EsimNumberOp.find({ order: orderId, source: "line" }).sort({ lineIndex: 1 }).lean(),
+    EsimCodeOrder.find({ order: orderId }).sort({ lineIndex: 1, unit: 1 }).lean(),
   ]);
-  if (!jobs.length && !topups.length && !numbers.length && !numberOps.length) return null;
+  if (!jobs.length && !topups.length && !numbers.length && !numberOps.length && !codeJobs.length) return null;
 
   const [profiles, plans] = await Promise.all([
     EsimProfile.find({ order: orderId }).select({ lineIndex: 1, unit: 1, iccid: 1, status: 1, cancellation: 1, snapshot: 1, durationDays: 1, plan: 1 }).lean<IEsimProfile[]>(),
@@ -130,6 +138,33 @@ export async function orderEsimUnits(orderId: string, options: { shopperId?: str
       providerCode: admin ? "topconnect" : null,
       lastError: admin && op.lastError ? `${op.lastError.code}: ${op.lastError.message}` : null,
     });
+  }
+  // Card codes (lib/esim/codes): the code itself is shown on request, never in the page.
+  if (codeJobs.length) {
+    const [codes, pools] = await Promise.all([
+      EsimCode.find({ _id: { $in: codeJobs.map((job) => job.code).filter(Boolean) } }).select({ hint: 1 }).lean(),
+      EsimCodeProduct.find({ _id: { $in: codeJobs.map((job) => job.pool).filter(Boolean) } }).select({ instructions: 1 }).lean(),
+    ]);
+    const hintOf = new Map(codes.map((code) => [String(code._id), code.hint]));
+    const instructionsOf = new Map(pools.map((pool) => [String(pool._id), pool.instructions]));
+    for (const job of codeJobs) {
+      const given = job.state === "fulfilled" && job.code;
+      units.push({
+        kind: "code",
+        title: job.name || "Code",
+        outcome: topupUnitOutcome({ state: job.state === "fulfilled" ? "completed" : job.state, refundState: job.refund?.state ?? null }),
+        esimId: null,
+        codeUnitId: given ? String(job._id) : null,
+        codeHint: given ? hintOf.get(String(job.code)) ?? null : null,
+        instructions: given ? instructionsOf.get(String(job.pool)) || null : null,
+        waitingStock: admin ? job.waitingStock : undefined,
+        iccid: null,
+        refundAmount: job.refund?.amount ?? null,
+        jobState: admin ? (job.waitingStock ? "waiting for codes" : job.state) : null,
+        providerCode: null,
+        lastError: admin && job.lastError ? `${job.lastError.code}: ${job.lastError.message}` : null,
+      });
+    }
   }
   return units;
 }

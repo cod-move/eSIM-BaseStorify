@@ -422,7 +422,10 @@
       "openProblems": "打開「eSIM → 問題」",
       "installHint": "打開 eSIM 可查看二維碼和安裝步驟，相同內容也已發送到你的郵箱。",
       "numberReady": "已歸你 · 可安裝",
-      "number": "號碼"
+      "number": "號碼",
+      "codeReady": "已出貨",
+      "codeWaiting": "等待補貨",
+      "codesTitle": "本訂單的卡密"
     },
     "plans": {
       "operator": "運營商",
@@ -1148,6 +1151,12 @@
       "label": "付款幣種",
       "amount": "應付 {amount}",
       "rate": "1 USD = {rate} {code}。訂單按美元記帳（{usd}）。"
+    },
+    "codes": {
+      "show": "顯示卡密",
+      "copy": "複製",
+      "copied": "已複製",
+      "failed": "無法顯示卡密，請重試。"
     }
   },
   "admin": {
@@ -2130,7 +2139,55 @@
       "payCurrencyMethods": "支援的閘道",
       "payCurrencyNoMethod": "已開啟的閘道都不支援",
       "payCurrencyDefault": "結帳頁預設選中",
-      "payCurrencyMarkup": "換匯加價 %"
+      "payCurrencyMarkup": "換匯加價 %",
+      "codesAdd": "新增卡密商品",
+      "codesAll": "全部",
+      "codesAllVariants": "所有規格（共用庫存）",
+      "codesAvailable": "在售",
+      "codesBatch": "批次",
+      "codesCheck": "新卡密 {added} 個，庫存裡已有 {existing} 個，貼上中重複 {repeated} 行，過長 {tooLong} 行",
+      "codesCheckButton": "檢查",
+      "codesCode": "卡密",
+      "codesDelete": "刪除",
+      "codesDeleteConfirm": "刪除「{name}」及其未售出的卡密？刪除後無法復原。",
+      "codesEmpty": "這裡沒有卡密。",
+      "codesFind": "商品名、slug 或 SKU",
+      "codesGiveUp": "改為退款",
+      "codesGiveUpConfirm": "不再等補貨，給訂單 {order} 的這一件退款？",
+      "codesGivenUp": "已退款（退到餘額；訪客訂單需手動退款）",
+      "codesHint": "在這裡設定的商品（或其中一個規格）按卡密出貨：訂單付款後每件自動分配一個卡密，寄送郵件並顯示在訂單頁。請先在「商品」裡把它建成數位商品；購物車不允許購買超過剩餘卡密的數量。",
+      "codesImport": "匯入",
+      "codesImportHint": "每行一個卡密，按買家收到的樣子填寫（卡號和密碼可以寫在同一行）。這個商品庫存裡已有的卡密會略過。",
+      "codesImportTitle": "匯入卡密：{name}",
+      "codesImported": "新增 {added} 個卡密，{existing} 個已存在",
+      "codesInstructions": "使用說明（和卡密一起顯示）",
+      "codesLines": "行號：{lines}",
+      "codesLow": "庫存不足",
+      "codesLowAt": "剩餘數量低於等於此數時提醒（0 = 不提醒）",
+      "codesNone": "還沒有按卡密銷售的商品。",
+      "codesNotViewed": "尚未查看（已寄郵件）",
+      "codesOrder": "訂單",
+      "codesPhysical": "含實物出貨：訂單不會因卡密發完而自動完成",
+      "codesPhysicalShort": "實物",
+      "codesPhysicalWarn": "這是實物商品：買家需要填收貨地址，訂單要等出貨。如果只發卡密，請改成數位商品。",
+      "codesProduct": "商品",
+      "codesProductGone": "商品已刪除",
+      "codesReveal": "顯示（記入稽核日誌）",
+      "codesSearch": "訂單號、批次或末尾字元",
+      "codesSelling": "在售",
+      "codesSince": "付款時間",
+      "codesSold": "已售",
+      "codesStatus": "狀態",
+      "codesTitle": "卡密",
+      "codesVariant": "規格",
+      "codesViewed": "買家查看",
+      "codesVoid": "作廢",
+      "codesVoidReason": "作廢這些卡密的原因？",
+      "codesVoidSelected": "作廢 {count} 個",
+      "codesVoided": "已作廢 {count} 個卡密",
+      "codesWaitingCount": "{count} 件待發",
+      "codesWaitingHint": "這些訂單付款時卡密已售完。匯入卡密後一分鐘內自動發出，或者改為退款。",
+      "codesWaitingTitle": "已付款，等待卡密"
     },
     "sidebar": {
       "esim": "eSIM",
@@ -2154,7 +2211,8 @@
       "esimNumbers": "號碼卡",
       "esimNumberPackages": "號碼流量包",
       "esimTelegram": "Telegram 簽到",
-      "esimSignIns": "登入日誌"
+      "esimSignIns": "登入日誌",
+      "esimCodes": "卡密"
     },
     "phrases": {
       "email_unverified": "信箱未驗證",

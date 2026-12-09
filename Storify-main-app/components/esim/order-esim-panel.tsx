@@ -6,6 +6,7 @@ import { getAccountSession } from "@/lib/customers/account-data";
 import { translator } from "@/lib/esim/i18n/server";
 import { orderEsimUnits, type OrderEsimUnit } from "@/lib/esim/orders/order-panel";
 import type { UnitOutcome } from "@/lib/esim/orders/unit-status";
+import { EsimCodeReveal } from "@/components/esim/code-reveal";
 
 /**
  * The eSIMs and top-ups of an order on Storify's order pages (ORD-11, patch
@@ -45,8 +46,9 @@ export async function OrderEsimPanel({ orderId, locale, audience }: { orderId: s
   const outcome = (unit: OrderEsimUnit) => {
     switch (unit.outcome) {
       case "issued":
-        return unit.kind === "topup" ? tr("esim.order.topupDone", "Added") : unit.kind === "number" ? tr("esim.order.numberReady", "Yours · ready to install") : tr("esim.order.issued", "Ready to install");
+        return unit.kind === "code" ? tr("esim.order.codeReady", "Ready") : unit.kind === "topup" ? tr("esim.order.topupDone", "Added") : unit.kind === "number" ? tr("esim.order.numberReady", "Yours · ready to install") : tr("esim.order.issued", "Ready to install");
       case "preparing":
+        if (unit.kind === "code") return admin && unit.waitingStock ? tr("esim.order.codeWaiting", "Waiting for codes") : tr("esim.order.preparing", "Being prepared");
         return unit.kind === "topup" ? tr("esim.order.topupPreparing", "Being added") : tr("esim.order.preparing", "Being prepared");
       case "refunded":
         return tr("esim.order.refunded", "Could not be issued · refunded {amount}", { amount: (unit.refundAmount ?? 0).toFixed(2) });
@@ -57,6 +59,7 @@ export async function OrderEsimPanel({ orderId, locale, audience }: { orderId: s
     }
   };
   const href = (unit: OrderEsimUnit) => {
+    if (unit.kind === "code") return admin ? "/admin/esim/codes" : null;
     if (unit.kind === "number" || unit.numberId) {
       if (admin) return unit.msisdn ? `/admin/esim/numbers?search=${unit.msisdn}` : null;
       return unit.numberId ? `/account/esims/numbers/${unit.numberId}` : null;
@@ -68,7 +71,7 @@ export async function OrderEsimPanel({ orderId, locale, audience }: { orderId: s
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Smartphone className="h-4 w-4" /> {tr("esim.order.title", "eSIMs in this order")}
+          <Smartphone className="h-4 w-4" /> {units.every((unit) => unit.kind === "code") ? tr("esim.order.codesTitle", "Codes in this order") : tr("esim.order.title", "eSIMs in this order")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
@@ -82,8 +85,21 @@ export async function OrderEsimPanel({ orderId, locale, audience }: { orderId: s
                   {unit.title}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  {[unit.iccid ? `ICCID ${unit.iccid}` : null, admin ? unit.providerCode : null, admin ? unit.jobState : null].filter(Boolean).join(" · ")}
+                  {[unit.iccid ? `ICCID ${unit.iccid}` : null, admin && unit.codeHint ? unit.codeHint : null, admin ? unit.providerCode : null, admin ? unit.jobState : null].filter(Boolean).join(" · ")}
                 </div>
+                {!admin && unit.codeUnitId ? (
+                  <EsimCodeReveal
+                    unitId={unit.codeUnitId}
+                    hint={unit.codeHint ?? null}
+                    instructions={unit.instructions ?? null}
+                    labels={{
+                      show: tr("esim.codes.show", "Show code"),
+                      copy: tr("esim.codes.copy", "Copy"),
+                      copied: tr("esim.codes.copied", "Copied"),
+                      failed: tr("esim.codes.failed", "Could not show the code. Try again."),
+                    }}
+                  />
+                ) : null}
                 {admin && unit.lastError && unit.outcome !== "issued" ? <div className="text-xs text-destructive">{unit.lastError}</div> : null}
               </div>
               <div className="flex items-center gap-2">
@@ -107,7 +123,7 @@ export async function OrderEsimPanel({ orderId, locale, audience }: { orderId: s
             {tr("esim.order.openProblems", "Open eSIM → Problems")}
           </Link>
         ) : null}
-        {!admin && units.some((unit) => unit.outcome === "issued" && unit.kind !== "topup") ? (
+        {!admin && units.some((unit) => unit.outcome === "issued" && unit.kind !== "topup" && unit.kind !== "code") ? (
           <p className="text-xs text-muted-foreground">{tr("esim.order.installHint", "Open an eSIM for its QR code and install steps. The same details were emailed to you.")}</p>
         ) : null}
       </CardContent>

@@ -1261,3 +1261,24 @@ export const EsimAddressFields = z.object({
   defaultCountry: z.string().optional(),
 });
 export type EsimAddressFields = z.infer<typeof EsimAddressFields>;
+
+/** GET /me/esim-codes: the shopper's card codes, newest first — only their last characters. */
+export const EsimCodeSummary = z.object({
+  /** The order unit, used to show the code. */
+  id: z.string(),
+  orderId: z.string(),
+  orderNumber: z.string(),
+  name: z.string(),
+  hint: z.string(),
+  instructions: z.string(),
+  soldAt: z.string().nullable(),
+});
+export type EsimCodeSummary = z.infer<typeof EsimCodeSummary>;
+export const EsimCodeList = z.object({ items: z.array(EsimCodeSummary) });
+export type EsimCodeList = z.infer<typeof EsimCodeList>;
+
+/** POST /me/esim-codes/{id}/reveal: one code in full (counted on the code). */
+export const EsimCodeRevealInput = z.object({}).strict();
+export type EsimCodeRevealInput = z.infer<typeof EsimCodeRevealInput>;
+export const EsimCodeRevealed = z.object({ code: z.string() });
+export type EsimCodeRevealed = z.infer<typeof EsimCodeRevealed>;

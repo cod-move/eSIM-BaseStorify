@@ -422,7 +422,10 @@
       "openProblems": "Open eSIM → Problems",
       "installHint": "Open an eSIM for its QR code and install steps. The same details were emailed to you.",
       "numberReady": "Yours · ready to install",
-      "number": "Number"
+      "number": "Number",
+      "codeReady": "Ready",
+      "codeWaiting": "Waiting for codes",
+      "codesTitle": "Codes in this order"
     },
     "plans": {
       "operator": "Operator",
@@ -1148,6 +1151,12 @@
       "label": "Pay in",
       "amount": "You pay {amount}",
       "rate": "1 USD = {rate} {code}. Your order is recorded in USD ({usd})."
+    },
+    "codes": {
+      "show": "Show code",
+      "copy": "Copy",
+      "copied": "Copied",
+      "failed": "Could not show the code. Try again."
     }
   },
   "admin": {
@@ -2130,7 +2139,55 @@
       "payCurrencyMethods": "Gateways that take it",
       "payCurrencyNoMethod": "None of the gateways switched on",
       "payCurrencyDefault": "Selected first at checkout",
-      "payCurrencyMarkup": "Conversion markup %"
+      "payCurrencyMarkup": "Conversion markup %",
+      "codesTitle": "Card codes",
+      "codesHint": "A store product (or one variant) set up here is delivered as codes: once an order is paid, each unit gets one code, emailed and shown on the order. Create the product in Products as a digital product first; the cart refuses more units than codes left.",
+      "codesAdd": "Set up a product",
+      "codesProduct": "Product",
+      "codesAvailable": "On sale",
+      "codesSold": "Sold",
+      "codesVoid": "Void",
+      "codesSelling": "Selling",
+      "codesProductGone": "Product deleted",
+      "codesPhysical": "Ships something: the order is not closed by the codes",
+      "codesWaitingCount": "{count} waiting",
+      "codesLow": "Running low",
+      "codesImport": "Import",
+      "codesNone": "No product is sold as codes yet.",
+      "codesGiveUpConfirm": "Refund this unit of order {order} instead of waiting for a code?",
+      "codesGivenUp": "Refunded (store credit; a guest order is refunded by hand)",
+      "codesWaitingTitle": "Paid, waiting for a code",
+      "codesWaitingHint": "These were paid when no code was left. Import codes and they are handed out within a minute, or refund them.",
+      "codesOrder": "Order",
+      "codesSince": "Paid",
+      "codesGiveUp": "Refund instead",
+      "codesVoidReason": "Why are these codes taken off sale?",
+      "codesVoided": "{count} codes voided",
+      "codesAll": "All",
+      "codesSearch": "Order number, batch or last characters",
+      "codesVoidSelected": "Void {count}",
+      "codesCode": "Code",
+      "codesBatch": "Batch",
+      "codesStatus": "Status",
+      "codesViewed": "Buyer viewed",
+      "codesReveal": "Show (recorded in the audit log)",
+      "codesNotViewed": "Not yet (it was emailed)",
+      "codesEmpty": "No codes here.",
+      "codesFind": "Name, slug or SKU",
+      "codesPhysicalShort": "physical",
+      "codesPhysicalWarn": "This is a physical product: the buyer is asked for a delivery address and the order waits to be shipped. Make it a digital product if only the code is delivered.",
+      "codesVariant": "Variant",
+      "codesAllVariants": "All variants (one stock)",
+      "codesInstructions": "How to use the code (shown with it)",
+      "codesDeleteConfirm": "Remove {name} and its unsold codes? This cannot be undone.",
+      "codesLowAt": "Tell me when this many are left (0 = never)",
+      "codesDelete": "Remove",
+      "codesImported": "{added} codes added, {existing} already there",
+      "codesImportTitle": "Import codes: {name}",
+      "codesImportHint": "One code per line, as the buyer should get it (a card number and password can share a line). Codes already in this product's stock are skipped.",
+      "codesCheck": "{added} new, {existing} already in stock, {repeated} repeated in the paste, {tooLong} too long",
+      "codesLines": "Lines: {lines}",
+      "codesCheckButton": "Check"
     },
     "sidebar": {
       "esim": "eSIM",
@@ -2154,7 +2211,8 @@
       "esimNumbers": "Numbers",
       "esimNumberPackages": "Number data packages",
       "esimTelegram": "Telegram check-in",
-      "esimSignIns": "Sign-in log"
+      "esimSignIns": "Sign-in log",
+      "esimCodes": "Card codes"
     },
     "phrases": {
       "email_unverified": "Email unverified",

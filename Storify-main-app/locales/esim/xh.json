@@ -418,7 +418,10 @@
       "openProblems": "Vula i-eSIM → Iingxaki",
       "installHint": "Vula i-eSIM ukuze ubone ikhowudi yayo ye-QR namanyathelo okufaka. Iinkcukacha ezifanayo zithunyelwe kuwe nge-imeyile.",
       "numberReady": "Eyakho · ilungele ukufakwa",
-      "number": "Inombolo"
+      "number": "Inombolo",
+      "codeReady": "Ilungile",
+      "codeWaiting": "Ilinde iikhowudi",
+      "codesTitle": "Iikhowudi kule odolo"
     },
     "plans": {
       "operator": "Umqhubi wenethiwekhi",
@@ -1137,6 +1140,12 @@
       "label": "Hlawula nge",
       "amount": "Uhlawula {amount}",
       "rate": "1 USD = {rate} {code}. Iodolo yakho ibhalwa nge-USD ({usd})."
+    },
+    "codes": {
+      "show": "Bonisa ikhowudi",
+      "copy": "Kopa",
+      "copied": "Ikhutshiwe",
+      "failed": "Ayikwazanga ukubonisa ikhowudi. Zama kwakhona."
     }
   },
   "admin": {

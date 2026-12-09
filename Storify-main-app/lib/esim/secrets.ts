@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 import type { EncryptedSecret } from "@/lib/auth/secret-box";
 
 /**
@@ -44,4 +44,13 @@ export function decryptCredential(secret: EncryptedSecret): string {
     decipher.update(Buffer.from(secret.ciphertext, "base64url")),
     decipher.final(),
   ]).toString("utf8");
+}
+
+/**
+ * A keyed hash (HMAC-SHA256 under the same key) for telling whether two
+ * secrets are the same without keeping either readable, e.g. a card code
+ * imported twice.
+ */
+export function keyedFingerprint(value: string): string {
+  return createHmac("sha256", key()).update(value, "utf8").digest("hex");
 }

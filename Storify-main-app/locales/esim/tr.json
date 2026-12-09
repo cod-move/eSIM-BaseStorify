@@ -418,7 +418,10 @@
       "openProblems": "eSIM'i aç → Sorunlar",
       "installHint": "QR kodu ve kurulum adımları için bir eSIM açın. Aynı bilgiler size e-postayla gönderildi.",
       "numberReady": "Sizin · kuruluma hazır",
-      "number": "Numara"
+      "number": "Numara",
+      "codeReady": "Hazır",
+      "codeWaiting": "Kod bekleniyor",
+      "codesTitle": "Bu siparişteki kodlar"
     },
     "plans": {
       "operator": "Operatör",
@@ -1137,6 +1140,12 @@
       "label": "Ödeme para birimi",
       "amount": "Ödeyeceğiniz tutar {amount}",
       "rate": "1 USD = {rate} {code}. Siparişiniz USD olarak kaydedilir ({usd})."
+    },
+    "codes": {
+      "show": "Kodu göster",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "failed": "Kod gösterilemedi. Tekrar deneyin."
     }
   },
   "admin": {

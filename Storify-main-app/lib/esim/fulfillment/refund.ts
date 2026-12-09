@@ -8,6 +8,7 @@ import { EsimFulfillment } from "@/models/esim-fulfillment.model";
 import { EsimTopup } from "@/models/esim-topup.model";
 import { EsimNumberOrder } from "@/models/esim-number-order.model";
 import { EsimNumberOp } from "@/models/esim-number-op.model";
+import { EsimCodeOrder } from "@/models/esim-code.model";
 import { getOrderRefundCeiling } from "@/lib/orders/preorder-cancel-refund";
 import { releaseRefundInFlightWrite, logRefundInFlightReleaseError, REFUND_IN_FLIGHT_WINDOW_MS } from "@/lib/orders/refund-in-flight";
 import { settleRefundedPaymentStatus } from "@/lib/orders/refund-payment-status";
@@ -65,7 +66,8 @@ async function alreadyRefunded(orderId: mongoose.Types.ObjectId) {
 }
 
 /** Every kind of job refunded here shares the fields this file reads and writes. */
-const JOB_MODELS = [EsimFulfillment, EsimTopup, EsimNumberOrder, EsimNumberOp] as unknown as Array<typeof EsimFulfillment>;
+// Card codes (lib/esim/codes) are one unit each, like an eSIM. The number operation stays last (PART_MODEL).
+const JOB_MODELS = [EsimFulfillment, EsimTopup, EsimNumberOrder, EsimCodeOrder, EsimNumberOp] as unknown as Array<typeof EsimFulfillment>;
 /** A number operation is part of a line: it gives back its own price, not the line's. */
 const PART_MODEL = JOB_MODELS.length - 1;
 

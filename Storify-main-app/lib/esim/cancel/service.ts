@@ -188,6 +188,9 @@ export async function esimOnOrderRefunded(input: { orderId: unknown; metadata?: 
     const { EsimNumberOp } = await import("@/models/esim-number-op.model");
     const { EsimNumber } = await import("@/models/esim-number.model");
     await EsimNumberOrder.updateMany({ order: orderId, state: "queued" }, stop);
+    // Card codes not handed out yet (waiting for stock): never now. Codes already handed out stay the buyer's.
+    const { EsimCodeOrder } = await import("@/models/esim-code.model");
+    await EsimCodeOrder.updateMany({ order: orderId, state: "queued" }, { ...stop, $set: { ...stop.$set, waitingStock: false } });
     // An operation already sending (processing) keeps its order id and finishes: stopping it mid-way could leave money moved and unrecorded.
     await EsimNumberOp.updateMany({ order: orderId, state: "queued" }, stop);
     const taken = await EsimNumber.find({ order: orderId, status: "sold" }).select({ msisdn: 1 }).lean();

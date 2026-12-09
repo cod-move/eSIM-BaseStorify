@@ -418,7 +418,10 @@
       "openProblems": "Vula i-eSIM → Izinkinga",
       "installHint": "Vula i-eSIM ukuze ubone ikhodi yayo ye-QR nezinyathelo zokufaka. Imininingwane efanayo ithunyelwe kuwe nge-imeyili.",
       "numberReady": "Eyakho · ilungele ukufakwa",
-      "number": "Inombolo"
+      "number": "Inombolo",
+      "codeReady": "Kulungile",
+      "codeWaiting": "Kulindwe amakhodi",
+      "codesTitle": "Amakhodi kule oda"
     },
     "plans": {
       "operator": "Inkampani yenethiwekhi",
@@ -1137,6 +1140,12 @@
       "label": "Khokha nge",
       "amount": "Ukhokha {amount}",
       "rate": "1 USD = {rate} {code}. I-oda lakho libhalwa nge-USD ({usd})."
+    },
+    "codes": {
+      "show": "Bonisa ikhodi",
+      "copy": "Kopisha",
+      "copied": "Kukopishiwe",
+      "failed": "Ayikwazanga ukubonisa ikhodi. Zama futhi."
     }
   },
   "admin": {

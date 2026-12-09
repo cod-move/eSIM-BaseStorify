@@ -418,7 +418,10 @@
       "openProblems": "Fungua eSIM → Matatizo",
       "installHint": "Fungua eSIM kuona msimbo wake wa QR na hatua za kusakinisha. Maelezo hayo hayo yalitumwa kwako kwa barua pepe.",
       "numberReady": "Yako · tayari kusakinishwa",
-      "number": "Namba"
+      "number": "Namba",
+      "codeReady": "Tayari",
+      "codeWaiting": "Inasubiri misimbo",
+      "codesTitle": "Misimbo ya agizo hili"
     },
     "plans": {
       "operator": "Mtoa huduma",
@@ -1137,6 +1140,12 @@
       "label": "Lipa kwa",
       "amount": "Utalipa {amount}",
       "rate": "1 USD = {rate} {code}. Agizo lako linarekodiwa kwa USD ({usd})."
+    },
+    "codes": {
+      "show": "Onyesha msimbo",
+      "copy": "Nakili",
+      "copied": "Imenakiliwa",
+      "failed": "Imeshindwa kuonyesha msimbo. Jaribu tena."
     }
   },
   "admin": {

@@ -418,7 +418,10 @@
       "openProblems": "eSIM öffnen → Probleme",
       "installHint": "Öffne eine eSIM für ihren QR-Code und die Installationsschritte. Dieselben Angaben haben wir dir per E-Mail geschickt.",
       "numberReady": "Deine · bereit zur Installation",
-      "number": "Nummer"
+      "number": "Nummer",
+      "codeReady": "Bereit",
+      "codeWaiting": "Wartet auf Codes",
+      "codesTitle": "Codes in dieser Bestellung"
     },
     "plans": {
       "operator": "Netzbetreiber",
@@ -1137,6 +1140,12 @@
       "label": "Zahlen in",
       "amount": "Sie zahlen {amount}",
       "rate": "1 USD = {rate} {code}. Ihre Bestellung wird in USD erfasst ({usd})."
+    },
+    "codes": {
+      "show": "Code anzeigen",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "failed": "Der Code konnte nicht angezeigt werden. Bitte erneut versuchen."
     }
   },
   "admin": {

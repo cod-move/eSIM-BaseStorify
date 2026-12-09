@@ -418,7 +418,10 @@
       "openProblems": "Buɗe eSIM → Matsaloli",
       "installHint": "Buɗe eSIM don ganin lambar QR da matakan sakawa. An aika maka da bayanan iri ɗaya ta imel.",
       "numberReady": "Naka · a shirye don sakawa",
-      "number": "Lamba"
+      "number": "Lamba",
+      "codeReady": "A shirye",
+      "codeWaiting": "Ana jiran lambobi",
+      "codesTitle": "Lambobin wannan oda"
     },
     "plans": {
       "operator": "Kamfanin sadarwa",
@@ -1137,6 +1140,12 @@
       "label": "Biya da",
       "amount": "Za ka biya {amount}",
       "rate": "1 USD = {rate} {code}. Ana rubuta odarka da USD ({usd})."
+    },
+    "codes": {
+      "show": "Nuna lamba",
+      "copy": "Kwafi",
+      "copied": "An kwafa",
+      "failed": "Ba a iya nuna lambar ba. Sake gwadawa."
     }
   },
   "admin": {

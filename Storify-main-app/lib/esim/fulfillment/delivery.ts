@@ -30,6 +30,8 @@ import { EsimNumberOp, type IEsimNumberOp } from "@/models/esim-number-op.model"
 import { EsimNumber } from "@/models/esim-number.model";
 import { parseLpa } from "@/lib/esim/numbers/install";
 import { formatAmount } from "@/lib/esim/numbers/line";
+import { EsimCode, EsimCodeOrder, EsimCodeProduct, type IEsimCodeOrder } from "@/models/esim-code.model";
+import { decryptCredential } from "@/lib/esim/secrets";
 
 /**
  * What happens to an order once its eSIM jobs settle (ORD-09/10, NTF-01/02).
@@ -214,6 +216,77 @@ async function sendNumberDelivery(order: OrderView, jobs: Array<{ _id: unknown; 
   });
 }
 
+/**
+ * Card codes handed out (lib/esim/codes): the codes themselves in the email,
+ * with each product's instructions; a registered shopper also gets a notice
+ * pointing at the order, where the codes are shown again.
+ */
+async function sendCodeDelivery(order: OrderView, jobs: Array<Pick<IEsimCodeOrder, "_id" | "code" | "pool" | "name" | "lineIndex" | "unit">>, dedupeKey: string) {
+  const codes = await EsimCode.find({ _id: { $in: jobs.map((job) => job.code).filter(Boolean) } })
+    .select("+secret")
+    .lean<Array<{ _id: mongoose.Types.ObjectId; secret: Parameters<typeof decryptCredential>[0] }>>();
+  const pools = await EsimCodeProduct.find({ _id: { $in: jobs.map((job) => job.pool).filter(Boolean) } }).select({ instructions: 1 }).lean();
+  const secretOf = new Map(codes.map((code) => [String(code._id), code.secret]));
+  const instructionsOf = new Map(pools.map((pool) => [String(pool._id), pool.instructions]));
+  const groups = new Map<string, { name: string; instructions: string; codes: string[] }>();
+  for (const job of [...jobs].sort((a, b) => a.lineIndex - b.lineIndex || a.unit - b.unit)) {
+    const secret = job.code ? secretOf.get(String(job.code)) : undefined;
+    if (!secret) continue;
+    const key = `${job.lineIndex}`;
+    const group = groups.get(key) ?? { name: job.name, instructions: instructionsOf.get(String(job.pool)) ?? "", codes: [] };
+    group.codes.push(decryptCredential(secret));
+    groups.set(key, group);
+  }
+  if (!groups.size) return false;
+  const count = [...groups.values()].reduce((sum, group) => sum + group.codes.length, 0);
+  await noticeToShopper(order, {
+    title: count > 1 ? "Your codes are ready" : "Your code is ready",
+    message: `Order ${order.orderNumber}: open the order to see ${count > 1 ? "them" : "it"}.`,
+    link: `/account/orders/${order._id}`,
+    key: dedupeKey,
+  });
+  const to = await orderContactEmail(order);
+  if (!to) return false;
+  const settings = await getSettings();
+  const storeName = settings.general?.storeName || process.env.NEXT_PUBLIC_APP_NAME || "Our store";
+  const blocks = [...groups.values()].map((group) => `
+    <div style="border:1px solid #e5e5e5;border-radius:8px;padding:16px;margin:16px 0">
+      <h3 style="margin:0 0 8px">${escapeHtml(group.name)}</h3>
+      ${group.codes.map((code) => `<p style="margin:0 0 8px;padding:8px 12px;background:#f5f5f5;border-radius:6px;font-family:monospace;font-size:15px;word-break:break-all">${escapeHtml(code)}</p>`).join("")}
+      ${group.instructions ? `<p style="margin:12px 0 0;white-space:pre-line">${escapeHtml(group.instructions)}</p>` : ""}
+    </div>`);
+  const html = `
+    <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#222">
+      <h2>Your code${count > 1 ? "s are" : " is"} ready</h2>
+      <p>Order <b>${escapeHtml(order.orderNumber)}</b>.</p>
+      ${blocks.join("")}
+      <p style="color:#666;font-size:13px">Keep ${count > 1 ? "these codes" : "this code"} private: anyone who has ${count > 1 ? "them" : "it"} can use ${count > 1 ? "them" : "it"}. If you need help, just reply.</p>
+      <p style="color:#666;font-size:13px">${escapeHtml(storeName)}</p>
+    </div>`;
+  return sendEmail({ to, subject: `Your code${count > 1 ? "s" : ""} for order ${order.orderNumber}`, html, category: "esim-delivery", dedupeKey, settings });
+}
+
+/** Card codes sold out when the order was paid: they follow once codes are added, or are refunded. */
+async function sendCodeDelayNotice(order: OrderView, waiting: number) {
+  const key = `esim-codes-wait:${order._id}`;
+  const which = waiting === 1 ? "one code" : `${waiting} codes`;
+  await noticeToShopper(order, {
+    title: `Order ${order.orderNumber}: ${which} will follow shortly`,
+    message: "We are restocking. You will get it as soon as it is in, or a refund.",
+    link: `/account/orders/${order._id}`,
+    key,
+  });
+  const to = await orderContactEmail(order);
+  if (!to) return;
+  await sendEmail({
+    to,
+    subject: `Order ${order.orderNumber}: ${which} will follow shortly`,
+    html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto"><p>We are restocking ${which} for order <b>${escapeHtml(order.orderNumber)}</b>. We will email ${waiting === 1 ? "it" : "them"} as soon as ${waiting === 1 ? "it is" : "they are"} in, or refund you. There is nothing you need to do.</p></div>`,
+    category: "esim-delivery",
+    dedupeKey: key,
+  }).catch(console.error);
+}
+
 /** Credit or a data package is on a number (NUM-08/09): a short email and a notice. */
 async function sendNumberOpsDone(order: OrderView, ops: IEsimNumberOp[]) {
   const batch = createHash("sha1").update(ops.map((op) => String(op._id)).sort().join(",")).digest("hex").slice(0, 12);
@@ -349,18 +422,22 @@ async function sendFailureNotice(order: OrderView, failedCount: number, total: n
  * again — each step only touches what it has not done yet.
  */
 export async function settleOrderDelivery(orderId: string) {
-  const [jobs, topups, numbers, numberOps] = await Promise.all([
+  const [jobs, topups, numbers, numberOps, codeJobs] = await Promise.all([
     EsimFulfillment.find({ order: orderId }).lean(),
     EsimTopup.find({ order: orderId }),
     EsimNumberOrder.find({ order: orderId }).lean(),
     EsimNumberOp.find({ order: orderId }),
+    EsimCodeOrder.find({ order: orderId }).lean(),
   ]);
-  if (!jobs.length && !topups.length && !numbers.length && !numberOps.length) return "running";
+  if (!jobs.length && !topups.length && !numbers.length && !numberOps.length && !codeJobs.length) return "running";
   // A job waiting for a supplier top-up does not hold back what is already issued.
   const held = jobs.filter((job) => job.state === "queued" && job.balanceHold);
   if (jobs.some((job) => job.state !== "fulfilled" && job.state !== "failed" && !held.includes(job))) return "running";
   if (topups.some((topup) => topup.state !== "completed" && topup.state !== "failed")) return "running";
   if (numbers.some((number) => number.state === "queued")) return "running";
+  // Card codes waiting for stock do not hold back the rest, as a balance hold does not.
+  const waitingCodes = codeJobs.filter((job) => job.state === "queued" && job.waitingStock);
+  if (codeJobs.some((job) => job.state === "queued" && !job.waitingStock)) return "running";
   const order = await Order.findById(orderId)
     .select({ orderNumber: 1, status: 1, items: 1, guestEmail: 1, customerId: 1 })
     .lean<OrderView | null>();
@@ -371,6 +448,12 @@ export async function settleOrderDelivery(orderId: string) {
     const batch = createHash("sha1").update(undeliveredNumbers.map((number) => String(number._id)).sort().join(",")).digest("hex").slice(0, 12);
     await sendNumberDelivery(order, undeliveredNumbers, `esim-number-delivery:${orderId}:${batch}`).catch((error) => console.error("Number email failed:", error));
     await EsimNumberOrder.updateMany({ _id: { $in: undeliveredNumbers.map((number) => number._id) } }, { $set: { deliveredAt: new Date() } });
+  }
+  const undeliveredCodes = codeJobs.filter((job) => job.state === "fulfilled" && !job.deliveredAt);
+  if (undeliveredCodes.length) {
+    const batch = createHash("sha1").update(undeliveredCodes.map((job) => String(job._id)).sort().join(",")).digest("hex").slice(0, 12);
+    await sendCodeDelivery(order, undeliveredCodes, `esim-code-delivery:${orderId}:${batch}`).catch((error) => console.error("Card code email failed:", error));
+    await EsimCodeOrder.updateMany({ _id: { $in: undeliveredCodes.map((job) => job._id) } }, { $set: { deliveredAt: new Date() } });
   }
   if (numberOps.some((op) => op.state === "queued" || op.state === "processing")) return "running";
 
@@ -383,6 +466,8 @@ export async function settleOrderDelivery(orderId: string) {
   const failedNumbers = numbers.filter((number) => number.state === "failed");
   const doneOps = numberOps.filter((op) => op.state === "completed");
   const failedOps = numberOps.filter((op) => op.state === "failed");
+  const givenCodes = codeJobs.filter((job) => job.state === "fulfilled");
+  const failedCodes = codeJobs.filter((job) => job.state === "failed");
 
   // Issued eSIMs go out whatever happened to the rest of the order.
   const undelivered = fulfilled.filter((job) => !job.deliveredAt);
@@ -422,11 +507,11 @@ export async function settleOrderDelivery(orderId: string) {
     return "waiting";
   }
 
-  const allFailed = [...failed, ...failedTopups, ...failedNumbers, ...failedOps];
+  const allFailed = [...failed, ...failedTopups, ...failedNumbers, ...failedOps, ...failedCodes];
   if (allFailed.some((job) => !job.refund)) {
     const refund = await refundFailedEsims(orderId);
     if (refund.state !== "nothing") {
-      const total = jobs.length + topups.length + numbers.length + numberOps.length;
+      const total = jobs.length + topups.length + numbers.length + numberOps.length + codeJobs.length;
       await notifyAdminsPaymentAnomaly({
         title: refund.state === "refunded" ? "eSIM failed and was refunded to store credit" : "eSIM failed: refund by hand",
         message: `Order ${order.orderNumber}: ${allFailed.length} of ${total} eSIM(s) / top-up(s) failed — ${allFailed
@@ -437,7 +522,7 @@ export async function settleOrderDelivery(orderId: string) {
         dedupeKey: `esim-failed:${orderId}:${refund.state}`,
       }).catch(console.error);
       // Named after what failed when it is one kind; "item" when mixed.
-      const kinds = new Set([failed.length && "eSIM", failedTopups.length && "top-up", failedNumbers.length && "number", failedOps.length && "number top-up"].filter(Boolean));
+      const kinds = new Set([failed.length && "eSIM", failedTopups.length && "top-up", failedNumbers.length && "number", failedOps.length && "number top-up", failedCodes.length && "item"].filter(Boolean));
       const kind = kinds.size === 1 ? ([...kinds][0] as "eSIM" | "top-up" | "number" | "number top-up") : "item";
       await sendFailureNotice(order, allFailed.length, total, refund, kind);
     }
@@ -445,12 +530,16 @@ export async function settleOrderDelivery(orderId: string) {
 
   // Referral reward (REF-03) on whatever the order delivered; idempotent, and refunds are taken off it.
   const { earnReferralCommission } = await import("@/lib/esim/referral/commission");
-  if (fulfilled.length || completedTopups.length || givenNumbers.length || doneOps.length) await earnReferralCommission(orderId).catch((error) => console.error("Referral commission failed:", error));
+  if (fulfilled.length || completedTopups.length || givenNumbers.length || doneOps.length || givenCodes.length) await earnReferralCommission(orderId).catch((error) => console.error("Referral commission failed:", error));
   if (held.length) {
     await sendDelayNotice(order, held.length, jobs.length).catch((error) => console.error("eSIM delay notice failed:", error));
     return "waiting";
   }
-  if (allFailed.length) return fulfilled.length || completedTopups.length || givenNumbers.length || doneOps.length ? "partial" : "failed";
+  if (waitingCodes.length) {
+    await sendCodeDelayNotice(order, waitingCodes.length).catch((error) => console.error("Card code delay notice failed:", error));
+    return "waiting";
+  }
+  if (allFailed.length) return fulfilled.length || completedTopups.length || givenNumbers.length || doneOps.length || givenCodes.length ? "partial" : "failed";
   const done = new Set(jobs.map((job) => String(job.variantId)));
   if (topups.length) {
     const product = await findTopupProduct();
@@ -468,7 +557,9 @@ export async function settleOrderDelivery(orderId: string) {
   const { findPaymentFeeProduct } = await import("@/lib/esim/payments/fee-line");
   const feeProduct = await findPaymentFeeProduct();
   if (feeProduct) done.add(feeProduct.variantId);
-  if (order.items.every((item) => done.has(String(item.variantId ?? "")))) {
+  // Card code lines are matched by position: a product without variants has no variant id to match.
+  const codeLines = new Set(codeJobs.map((job) => job.lineIndex));
+  if (order.items.every((item, index) => codeLines.has(index) || done.has(String(item.variantId ?? "")))) {
     await markOrderDelivered(order);
   }
   return "delivered";

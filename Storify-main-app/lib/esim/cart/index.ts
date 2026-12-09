@@ -32,6 +32,7 @@ import { getEsimSettings } from "@/models/esim-pricing.model";
 import { kycState, variantsNeedingKyc } from "@/lib/esim/kyc/service";
 import { unsellableVariants } from "@/lib/esim/cart/plan-check";
 import { feeLineMethod, isPaymentFeeVariant, paymentFeeFor } from "@/lib/esim/payments/fee-line";
+import { codeLinesRefusal } from "@/lib/esim/codes/stock";
 
 /**
  * The eSIM side of patch point P10: what Storify's cart and checkout ask about
@@ -120,7 +121,7 @@ async function walletLine(amountMinor: number | undefined, userId: string | unde
  * it (a top-up: one per eSIM, bought once).
  */
 export async function esimCartLine(
-  line: { variantId?: unknown; quantity?: number; lineAttributes?: unknown },
+  line: { productId?: unknown; variantId?: unknown; quantity?: number; lineAttributes?: unknown },
   context: { userId?: string } = {},
 ): Promise<{ lineAttributes: EsimLineAttributes & Record<string, unknown>; price?: number; variantName: string; singleUnit?: boolean } | null> {
   try {
@@ -156,6 +157,9 @@ export async function esimCartLine(
     if (requested?.number) throw new LineAttributesError("This product is not a phone number");
     if (requested?.topup) throw new LineAttributesError("This product is not a top-up");
     if (requested?.wallet) throw new LineAttributesError("This product is not a wallet top-up");
+    // Card codes (lib/esim/codes): no more units than codes left.
+    const codes = await codeLinesRefusal([line]);
+    if (codes) throw new LineAttributesError(codes);
     const info = line.variantId ? (await variantInfo([line.variantId])).get(String(line.variantId)) : undefined;
     if (!info) {
       if (requested) throw new LineAttributesError("This product takes no options of that kind");
@@ -208,7 +212,7 @@ function cartRefusal(sentence: string): ValidationError {
  * its variant's own price is a placeholder that must never be charged.
  * A payment fee line (patch P29) is priced last, from the other lines.
  */
-export async function esimLinePrices<T extends { variantId?: unknown; lineAttributes?: unknown; quantity?: number; price?: number }>(
+export async function esimLinePrices<T extends { productId?: unknown; variantId?: unknown; lineAttributes?: unknown; quantity?: number; price?: number }>(
   allItems: readonly T[],
   context: { userId?: string | null } = {},
 ): Promise<Map<T, number>> {
@@ -261,6 +265,9 @@ export async function esimLinePrices<T extends { variantId?: unknown; lineAttrib
     item.lineAttributes = topup.lineAttributes;
     prices.set(item, toUnits(topup.priceMinor));
   }
+  // Card codes (lib/esim/codes): refused like an item out of stock when too few are left.
+  const codes = await codeLinesRefusal(items);
+  if (codes) throw cartRefusal(codes);
   const info = await variantInfo(items.map((item) => item.variantId));
   if (!info.size) return withPaymentFees(prices, items, fees, walletCart);
   // CAT-09: a plan the suppliers no longer sell is refused like an item out of stock.

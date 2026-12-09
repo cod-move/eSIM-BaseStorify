@@ -418,7 +418,10 @@
       "openProblems": "Ṣí eSIM → Àwọn ìṣòro",
       "installHint": "Ṣí eSIM kan láti rí kóòdù QR rẹ̀ àti àwọn ìgbésẹ̀ ìfisórí. A ti fi àlàyé kan náà ránṣẹ́ sí ímeèlì rẹ.",
       "numberReady": "Tìrẹ · ó ṣetán láti fi sórí",
-      "number": "Nọ́mbà"
+      "number": "Nọ́mbà",
+      "codeReady": "Ti ṣetán",
+      "codeWaiting": "Ń dúró de kóòdù",
+      "codesTitle": "Àwọn kóòdù inú àṣẹ yìí"
     },
     "plans": {
       "operator": "Ilé-iṣẹ́ nẹ́tíwọ́ọ̀kì",
@@ -1137,6 +1140,12 @@
       "label": "San ní",
       "amount": "Ìwọ yóò san {amount}",
       "rate": "1 USD = {rate} {code}. A ń kọ àṣẹ rẹ sílẹ̀ ní USD ({usd})."
+    },
+    "codes": {
+      "show": "Fi kóòdù hàn",
+      "copy": "Ṣàdàkọ",
+      "copied": "A ti ṣàdàkọ",
+      "failed": "Kò ṣeé ṣe láti fi kóòdù hàn. Gbìyànjú lẹ́ẹ̀kan sí i."
     }
   },
   "admin": {

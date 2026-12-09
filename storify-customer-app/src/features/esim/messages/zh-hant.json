@@ -602,6 +602,15 @@
       "label": "付款幣種",
       "amount": "應付 {amount}",
       "rate": "1 USD = {rate} {code}。訂單按美元記帳（{usd}）。"
+    },
+    "codes": {
+      "listTitle": "我的卡密",
+      "order": "訂單 {number}",
+      "show": "顯示",
+      "showing": "…",
+      "copy": "複製",
+      "copied": "已複製",
+      "failed": "無法顯示卡密，請重試。"
     }
   }
 }

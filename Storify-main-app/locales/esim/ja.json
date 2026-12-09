@@ -418,7 +418,10 @@
       "openProblems": "eSIMを開く → 問題",
       "installHint": "eSIMを開くと、QRコードとインストール手順が表示されます。同じ内容をメールでもお送りしています。",
       "numberReady": "あなたの番号 · インストール待ち",
-      "number": "番号"
+      "number": "番号",
+      "codeReady": "準備完了",
+      "codeWaiting": "コードの入荷待ち",
+      "codesTitle": "この注文のコード"
     },
     "plans": {
       "operator": "通信事業者",
@@ -1137,6 +1140,12 @@
       "label": "支払い通貨",
       "amount": "お支払い額 {amount}",
       "rate": "1 USD = {rate} {code}。ご注文は米ドル（{usd}）で記録されます。"
+    },
+    "codes": {
+      "show": "コードを表示",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "failed": "コードを表示できませんでした。もう一度お試しください。"
     }
   },
   "admin": {

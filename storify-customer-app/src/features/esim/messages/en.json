@@ -602,6 +602,15 @@
       "label": "Pay in",
       "amount": "You pay {amount}",
       "rate": "1 USD = {rate} {code}. Your order is recorded in USD ({usd})."
+    },
+    "codes": {
+      "listTitle": "My codes",
+      "order": "Order {number}",
+      "show": "Show",
+      "showing": "…",
+      "copy": "Copy",
+      "copied": "Copied",
+      "failed": "Could not show the code. Try again."
     }
   }
 }
