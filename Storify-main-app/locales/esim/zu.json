@@ -2008,7 +2008,8 @@
       "esimNumbers": "Izinombolo",
       "esimNumberPackages": "Amaphakheji edatha ezinombolo",
       "esimTelegram": "Telegram check-in",
-      "esimSignIns": "Irekhodi lokungena"
+      "esimSignIns": "Irekhodi lokungena",
+      "esimCodes": "Amakhodi ekhadi"
     },
     "phrases": {
       "email_unverified": "I-imeyili ayiqinisekisiwe",

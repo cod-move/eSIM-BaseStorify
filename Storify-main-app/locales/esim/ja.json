@@ -2008,7 +2008,8 @@
       "esimNumbers": "番号",
       "esimNumberPackages": "番号のデータパッケージ",
       "esimTelegram": "Telegram チェックイン",
-      "esimSignIns": "ログイン履歴"
+      "esimSignIns": "ログイン履歴",
+      "esimCodes": "カードコード"
     },
     "phrases": {
       "email_unverified": "メール未確認",

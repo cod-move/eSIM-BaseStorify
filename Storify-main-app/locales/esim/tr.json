@@ -2008,7 +2008,8 @@
       "esimNumbers": "Numaralar",
       "esimNumberPackages": "Numara veri paketleri",
       "esimTelegram": "Telegram girişi",
-      "esimSignIns": "Giriş kayıtları"
+      "esimSignIns": "Giriş kayıtları",
+      "esimCodes": "Kart kodları"
     },
     "phrases": {
       "email_unverified": "E-posta doğrulanmadı",

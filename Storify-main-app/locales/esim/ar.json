@@ -2008,7 +2008,8 @@
       "esimNumbers": "الأرقام",
       "esimNumberPackages": "باقات بيانات الأرقام",
       "esimTelegram": "تسجيل حضور Telegram",
-      "esimSignIns": "سجل تسجيل الدخول"
+      "esimSignIns": "سجل تسجيل الدخول",
+      "esimCodes": "رموز البطاقات"
     },
     "phrases": {
       "email_unverified": "البريد غير مُتحقق منه",

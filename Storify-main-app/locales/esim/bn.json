@@ -2008,7 +2008,8 @@
       "esimNumbers": "নম্বর",
       "esimNumberPackages": "নম্বরের ডেটা প্যাকেজ",
       "esimTelegram": "Telegram চেক-ইন",
-      "esimSignIns": "সাইন-ইন লগ"
+      "esimSignIns": "সাইন-ইন লগ",
+      "esimCodes": "কার্ড কোড"
     },
     "phrases": {
       "email_unverified": "ইমেইল যাচাই হয়নি",

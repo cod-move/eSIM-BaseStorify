@@ -31,3 +31,6 @@ export const ESIM_ADMIN_NAV = {
     { label: "admin.sidebar.esimMigration", href: "/admin/esim/migration", icon: "ArrowLeftRight" },
   ],
 };
+
+/** A sub-merchant's own Card codes page, under Products in the merchant sidebar (patch P93). */
+export const ESIM_VENDOR_CODES_NAV = { label: "admin.sidebar.esimCodes", href: "/vendor/esim/codes", icon: "FileBox" };

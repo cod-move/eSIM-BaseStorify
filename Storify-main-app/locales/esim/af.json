@@ -2008,7 +2008,8 @@
       "esimNumbers": "Nommers",
       "esimNumberPackages": "Nommer-datapakkette",
       "esimTelegram": "Telegram check-in",
-      "esimSignIns": "Aanmeldlog"
+      "esimSignIns": "Aanmeldlog",
+      "esimCodes": "Kaartkodes"
     },
     "phrases": {
       "email_unverified": "E-pos nie bevestig nie",

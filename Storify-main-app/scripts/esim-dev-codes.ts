@@ -11,19 +11,24 @@
  * page and to its buyer only (each showing counted), its sold-out line waiting
  * until codes are imported and the order then closed as delivered; a second
  * order given up on and refunded to store credit; voiding, the low-stock
- * alert, an admin showing a code. Removes everything it created and reports
+ * alert, an admin showing a code. Then a sub-merchant's own product: set up
+ * and stocked in the merchant's scope only (another merchant and the admin
+ * set-up refused), its sold-out notice to the merchant, its waiting unit on a
+ * two-seller order given up and refunded off that merchant alone
+ * (`refundAllocation`), and the admin list naming the merchant. Removes everything it created and reports
  * any collection whose document count changed. Refuses to run with
  * NODE_ENV=production.
  */
 import assert from "node:assert/strict";
 import { connectDB, disconnectDB, mongoose } from "@/lib/db";
-import { Order, Product, User } from "@/models";
+import { Order, Product, User, Vendor } from "@/models";
+import { PaymentTransaction } from "@/models/payment-transaction.model";
 import { EsimCode, EsimCodeOrder, EsimCodeProduct } from "@/models/esim-code.model";
 
 const tag = `e2e-codes-${Date.now()}`;
 type Id = mongoose.Types.ObjectId;
 const { ObjectId } = mongoose.Types;
-const created = { users: [] as Id[], orders: [] as Id[], products: [] as Id[], pools: [] as Id[] };
+const created = { users: [] as Id[], orders: [] as Id[], products: [] as Id[], pools: [] as Id[], vendors: [] as Id[] };
 
 async function counts() {
   const db = mongoose.connection.db!;
@@ -44,10 +49,18 @@ async function shopper(n: number) {
   return insertedId as Id;
 }
 
-async function product(name: string, variants: string[]) {
+async function merchant(n: number) {
+  const userId = await shopper(100 + n);
+  await User.collection.updateOne({ _id: userId }, { $set: { role: "vendor" } });
+  const { insertedId } = await Vendor.collection.insertOne({ userId, storeName: `${tag} Shop ${n}`, slug: `${tag}-shop-${n}`, status: "approved", createdAt: new Date(), updatedAt: new Date() });
+  created.vendors.push(insertedId as Id);
+  return { vendorId: insertedId as Id, userId };
+}
+
+async function product(name: string, variants: string[], seller?: Id) {
   const { insertedId } = await Product.collection.insertOne({
-    vendorId: new ObjectId(),
-    productSource: "admin",
+    vendorId: seller ?? new ObjectId(),
+    productSource: seller ? "vendor" : "admin",
     name: `${tag} ${name}`,
     slug: `${tag}-${name.toLowerCase().replace(/\W+/g, "-")}`,
     status: "draft",
@@ -62,8 +75,9 @@ async function product(name: string, variants: string[]) {
   return (await Product.collection.findOne({ _id: insertedId })) as unknown as { _id: Id; variants: Array<{ _id: Id; name: string }> };
 }
 
-async function paidOrder(customerId: Id, lines: Array<{ productId: Id; variantId?: Id; quantity: number; price: number; name: string }>) {
-  const vendorId = new ObjectId();
+async function paidOrder(customerId: Id, lines: Array<{ productId: Id; variantId?: Id; vendorId?: Id; quantity: number; price: number; name: string }>) {
+  const platform = new ObjectId();
+  const sellers = [...new Set(lines.map((line) => String(line.vendorId ?? platform)))].map((id) => new ObjectId(id));
   const total = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
   const { insertedId } = await Order.collection.insertOne({
     orderNumber: `${tag}-${created.orders.length + 1}`,
@@ -78,8 +92,11 @@ async function paidOrder(customerId: Id, lines: Array<{ productId: Id; variantId
     tax: 0,
     shippingCost: 0,
     total,
-    items: lines.map((line) => ({ vendorId, sku: "CODE", ...line })),
-    subOrders: [{ _id: new ObjectId(), vendorId, status: "processing", items: [] }],
+    items: lines.map((line) => ({ sku: "CODE", ...line, vendorId: line.vendorId ?? platform })),
+    subOrders: sellers.map((vendorId) => {
+      const subtotal = lines.filter((line) => String(line.vendorId ?? platform) === String(vendorId)).reduce((sum, line) => sum + line.price * line.quantity, 0);
+      return { _id: new ObjectId(), vendorId, status: "processing", items: [], subtotal, commission: 0, vendorEarnings: subtotal, shippingCost: 0, tax: 0 };
+    }),
     createdAt: new Date(),
     updatedAt: new Date(),
   });
@@ -199,6 +216,59 @@ async function run() {
   const row = pools.find((entry) => entry.id === tenPool.id);
   assert.deepEqual([row?.available, row?.sold, row?.void], [1, 2, 1]);
   console.log("✓ void (unsold only), low-stock alert, admin reveal, removal refused after sales, counts");
+
+  // A sub-merchant's own card codes.
+  const shopA = await merchant(1);
+  const shopB = await merchant(2);
+  const scopeA = { kind: "vendor" as const, vendor: shopA.vendorId };
+  const scopeB = { kind: "vendor" as const, vendor: shopB.vendorId };
+  const voucher = await product("Shop voucher", [], shopA.vendorId);
+  assert.deepEqual((await admin.searchCodeProducts(tag, scopeA)).map((entry) => entry.id), [String(voucher._id)], "a merchant finds only its own products");
+  assert.ok(!(await admin.searchCodeProducts(tag)).some((entry) => entry.id === String(voucher._id)), "the admin search offers platform products only");
+  assert.equal((await admin.searchCodeProducts(tag, scopeB)).length, 0);
+  await refused(() => admin.createCodePool({ productId: String(voucher._id) }), /sub-merchant/, "the admin cannot set up a merchant's product");
+  await refused(() => admin.createCodePool({ productId: String(game._id) }, scopeA), /Unknown product/, "a merchant cannot set up the platform's product");
+  const voucherPool = await admin.createCodePool({ productId: String(voucher._id), instructions: "Use at the shop" }, scopeA);
+  created.pools.push(new ObjectId(voucherPool.id));
+  assert.equal(String((await EsimCodeProduct.findById(voucherPool.id).lean())?.vendor), String(shopA.vendorId), "the pool is the merchant's");
+  assert.deepEqual((await admin.listCodePools(scopeA)).map((entry) => entry.id), [voucherPool.id], "a merchant lists only its own pools");
+  assert.equal((await admin.listCodePools(scopeB)).length, 0);
+  await refused(() => admin.importCodes(voucherPool.id, "X1", {}, scopeB), /Unknown code product/, "another merchant cannot stock it");
+  await refused(() => admin.updateCodePool(voucherPool.id, { active: false }, scopeB), /Unknown code product/, "nor change it");
+  await refused(() => admin.importCodes(tenPool.id, "X1", {}, scopeA), /Unknown code product/, "nor the platform's");
+  assert.equal((await admin.importCodes(voucherPool.id, "M-0001", { batch: tag }, scopeA)).added, 1);
+  assert.equal((await admin.listCodes(voucherPool.id, {}, scopeB)).total, 0, "another merchant sees no codes");
+  const voucherCode = (await admin.listCodes(voucherPool.id, {}, scopeA)).rows[0];
+  await refused(() => admin.revealCode(voucherCode.id, scopeB), /Unknown code/, "nor shows one");
+  assert.equal((await admin.revealCode(voucherCode.id, scopeA)).code, "M-0001");
+  assert.equal((await admin.voidCodes([list.rows[1].id], "test", scopeA)).length, 0, "a merchant cannot void the platform's codes");
+  const merchantNotices = () => mongoose.connection.db!.collection("notifications").find({ userId: { $in: [shopA.userId, String(shopA.userId)] } }).toArray();
+  assert.ok((await merchantNotices()).some((notice) => notice.title === "Card codes running low"), "low stock told to the merchant");
+  const sellerRow = (await admin.listCodePools()).find((entry) => entry.id === voucherPool.id);
+  assert.equal(sellerRow?.seller, `${tag} Shop 1`, "the admin list names the merchant");
+  console.log("✓ merchant: own products and pools only (other merchant and admin set-up refused), stocked, low stock told to the merchant");
+
+  const order3 = await paidOrder(bob, [
+    { productId: gift._id, variantId: twenty._id, quantity: 1, price: 3, name: `${tag} Gift card` },
+    { productId: voucher._id, vendorId: shopA.vendorId, quantity: 2, price: 10, name: `${tag} Shop voucher` },
+  ]);
+  assert.equal(await esimQueueOrder(order3), 2, "one job per unit of the merchant's line");
+  await esimFulfilOrder(order3);
+  assert.ok((await merchantNotices()).some((notice) => notice.title === "Card codes sold out: an order is waiting"), "sold out told to the merchant");
+  const waitingA = await admin.listWaitingCodeUnits(scopeA);
+  assert.equal(waitingA.length, 1, "the merchant sees its waiting unit");
+  assert.equal((await admin.listWaitingCodeUnits(scopeB)).length, 0);
+  await refused(() => admin.giveUpWaitingUnit(waitingA[0].id, scopeB), /no longer waiting/, "another merchant cannot give it up");
+  const gaveUpA = await admin.giveUpWaitingUnit(waitingA[0].id, scopeA);
+  assert.equal(gaveUpA.orderNumber.startsWith(tag), true);
+  const refundRow = await PaymentTransaction.findOne({ orderId: new ObjectId(order3), type: "refund" }).lean<{ grossAmount?: number; refundAllocation?: Array<{ vendorId: unknown; merchandise: number }> } | null>();
+  assert.equal(refundRow?.grossAmount, 10, "the unit's price back to store credit");
+  assert.deepEqual(
+    refundRow?.refundAllocation?.map((share) => [String(share.vendorId), share.merchandise]),
+    [[String(shopA.vendorId), 10]],
+    "the refund comes off the merchant alone",
+  );
+  console.log("✓ merchant: sold out told to the merchant; its waiting unit on a two-seller order refunded 10.00 off that merchant alone");
 }
 
 async function cleanup() {
@@ -208,6 +278,7 @@ async function cleanup() {
   await EsimCodeOrder.deleteMany({ order: { $in: orders } });
   await EsimCode.deleteMany({ pool: { $in: created.pools } });
   await EsimCodeProduct.deleteMany({ _id: { $in: created.pools } });
+  await Vendor.collection.deleteMany({ _id: { $in: created.vendors } });
   for (const name of ["paymenttransactions", "ledgerentries", "financeoperations"]) {
     await db.collection(name).deleteMany({ $or: [{ orderId: { $in: orders } }, { "metadata.orderId": { $in: orders.map(String) } }, { "source.id": { $in: orders } }] }).catch(() => undefined);
   }
@@ -218,8 +289,9 @@ async function cleanup() {
   await db.collection("notifications").deleteMany({
     $or: [{ message: byTag }, { title: byTag }, { userId: { $in: [...created.users, ...created.users.map(String)] } }],
   }).catch(() => undefined);
-  await db.collection("emailjobs").deleteMany({ $or: [{ subject: byTag }, { to: byTag }] }).catch(() => undefined);
-  await db.collection("emaildeliveries").deleteMany({ $or: [{ subject: byTag }, { dedupeKey: { $in: orders.map((id) => new RegExp(String(id))) } }] }).catch(() => undefined);
+  const keys = [...orders, ...created.pools].map((id) => new RegExp(String(id)));
+  await db.collection("emailjobs").deleteMany({ $or: [{ subject: byTag }, { to: byTag }, { dedupeKey: { $in: keys } }] }).catch(() => undefined);
+  await db.collection("emaildeliveries").deleteMany({ $or: [{ subject: byTag }, { to: byTag }, { dedupeKey: { $in: keys } }] }).catch(() => undefined);
   await Order.collection.deleteMany({ _id: { $in: orders } });
   await User.collection.deleteMany({ _id: { $in: created.users } });
   await Product.collection.deleteMany({ _id: { $in: created.products } });

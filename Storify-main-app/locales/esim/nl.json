@@ -2008,7 +2008,8 @@
       "esimNumbers": "Nummers",
       "esimNumberPackages": "Databundels voor nummers",
       "esimTelegram": "Telegram-check-in",
-      "esimSignIns": "Aanmeldlogboek"
+      "esimSignIns": "Aanmeldlogboek",
+      "esimCodes": "Kaartcodes"
     },
     "phrases": {
       "email_unverified": "E-mail niet bevestigd",

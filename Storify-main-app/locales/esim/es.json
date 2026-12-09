@@ -2008,7 +2008,8 @@
       "esimNumbers": "Números",
       "esimNumberPackages": "Paquetes de datos de números",
       "esimTelegram": "Check-in de Telegram",
-      "esimSignIns": "Registro de inicios de sesión"
+      "esimSignIns": "Registro de inicios de sesión",
+      "esimCodes": "Códigos de tarjeta"
     },
     "phrases": {
       "email_unverified": "Correo sin verificar",

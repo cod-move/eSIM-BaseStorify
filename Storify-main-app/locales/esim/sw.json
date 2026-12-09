@@ -2008,7 +2008,8 @@
       "esimNumbers": "Namba",
       "esimNumberPackages": "Vifurushi vya data vya namba",
       "esimTelegram": "Telegram check-in",
-      "esimSignIns": "Kumbukumbu za kuingia"
+      "esimSignIns": "Kumbukumbu za kuingia",
+      "esimCodes": "Misimbo ya kadi"
     },
     "phrases": {
       "email_unverified": "Barua pepe haijathibitishwa",

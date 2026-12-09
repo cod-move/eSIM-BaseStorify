@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Eye, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -21,12 +21,39 @@ import Link from "@/components/language/link";
 import type { AdminCodePool, AdminCodeRow, CodeImportReport, CodeProductOption, WaitingCodeUnit } from "@/lib/esim/admin/codes";
 
 type T = ReturnType<typeof useFallbackTranslator>;
-const post = <R,>(body: Record<string, unknown>) => apiClient.post<R>("/api/esim/admin/codes", body);
+
+/**
+ * Where the page runs: Admin → eSIM → Card codes, or a sub-merchant's own
+ * page (/vendor/esim/codes), which calls its own route and links to its own
+ * orders. The routes scope everything; this only picks the addresses.
+ */
+export type CodesArea = "admin" | "vendor";
+const AreaContext = createContext<CodesArea>("admin");
+function useCodesApi() {
+  const area = useContext(AreaContext);
+  const endpoint = area === "vendor" ? "/api/esim/vendor/codes" : "/api/esim/admin/codes";
+  return {
+    area,
+    post: <R,>(body: Record<string, unknown>) => apiClient.post<R>(endpoint, body),
+    get: <R,>(query: string) => apiClient.get<R>(`${endpoint}?${query}`),
+    orderHref: (orderId: string) => (area === "vendor" ? `/vendor/orders/${orderId}` : `/admin/orders/${orderId}`),
+  };
+}
+
 const fail = (error: unknown) => toast.error(error instanceof Error ? error.message : String(error));
 
-/** Admin → eSIM → Card codes: products sold as codes, their stock, and paid units waiting for a code. */
-export function EsimCodesAdmin({ pools, waiting, canManage }: { pools: AdminCodePool[]; waiting: WaitingCodeUnit[]; canManage: boolean }) {
+/** Card codes: products sold as codes, their stock, and paid units waiting for a code (admin, or a merchant's own). */
+export function EsimCodesAdmin({ area = "admin", ...props }: { area?: CodesArea; pools: AdminCodePool[]; waiting: WaitingCodeUnit[]; canManage: boolean }) {
+  return (
+    <AreaContext.Provider value={area}>
+      <CodesPage {...props} />
+    </AreaContext.Provider>
+  );
+}
+
+function CodesPage({ pools, waiting, canManage }: { pools: AdminCodePool[]; waiting: WaitingCodeUnit[]; canManage: boolean }) {
   const t = useFallbackTranslator(useTranslations());
+  const { area, post } = useCodesApi();
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState<AdminCodePool | null>(null);
@@ -42,6 +69,11 @@ export function EsimCodesAdmin({ pools, waiting, canManage }: { pools: AdminCode
             <CardTitle className="text-base">{t("admin.esim.codesTitle", "Card codes")}</CardTitle>
             <p className="mt-1 text-sm text-muted-foreground">
               {t("admin.esim.codesHint", "A store product (or one variant) set up here is delivered as codes: once an order is paid, each unit gets one code, emailed and shown on the order. Create the product in Products as a digital product first; the cart refuses more units than codes left.")}
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {area === "vendor"
+                ? t("admin.esim.codesVendorHint", "Only your own products can be set up. A unit refunded because no code was left (or that you give up on) comes off what you are paid for the order.")
+                : t("admin.esim.codesAdminHint", "Only the platform's own products can be set up here; merchants set up theirs on their own Card codes page. Their pools are listed here too, with the merchant's name.")}
             </p>
           </div>
           {canManage ? (
@@ -71,6 +103,7 @@ export function EsimCodesAdmin({ pools, waiting, canManage }: { pools: AdminCode
                         {pool.name}
                       </button>
                       <div className="flex flex-wrap gap-1 pt-1">
+                        {pool.seller ? <Badge variant="secondary">{t("admin.esim.codesSeller", "Merchant: {name}", { name: pool.seller })}</Badge> : null}
                         {pool.productMissing ? <Badge variant="destructive">{t("admin.esim.codesProductGone", "Product deleted")}</Badge> : null}
                         {pool.physical ? <Badge variant="outline">{t("admin.esim.codesPhysical", "Ships something: the order is not closed by the codes")}</Badge> : null}
                         {pool.waiting ? <Badge variant="destructive">{t("admin.esim.codesWaitingCount", "{count} waiting", { count: pool.waiting })}</Badge> : null}
@@ -119,6 +152,7 @@ export function EsimCodesAdmin({ pools, waiting, canManage }: { pools: AdminCode
 }
 
 function WaitingUnits({ waiting, canManage, t, onDone }: { waiting: WaitingCodeUnit[]; canManage: boolean; t: T; onDone: () => void }) {
+  const { post, orderHref } = useCodesApi();
   const [busy, setBusy] = useState<string | null>(null);
   const giveUp = async (unit: WaitingCodeUnit) => {
     if (!window.confirm(t("admin.esim.codesGiveUpConfirm", "Refund this unit of order {order} instead of waiting for a code?", { order: unit.orderNumber }))) return;
@@ -152,7 +186,9 @@ function WaitingUnits({ waiting, canManage, t, onDone }: { waiting: WaitingCodeU
           <TableBody>
             {waiting.map((unit) => (
               <TableRow key={unit.id}>
-                <TableCell className="font-mono">{unit.orderNumber}</TableCell>
+                <TableCell className="font-mono">
+                  <Link className="hover:underline" href={orderHref(unit.orderId)}>{unit.orderNumber}</Link>
+                </TableCell>
                 <TableCell>{unit.name}</TableCell>
                 <TableCell>{new Date(unit.since).toLocaleString()}</TableCell>
                 <TableCell className="text-right">
@@ -175,6 +211,7 @@ function WaitingUnits({ waiting, canManage, t, onDone }: { waiting: WaitingCodeU
 type CodePage = { rows: AdminCodeRow[]; total: number; page: number; pages: number };
 
 function CodeList({ pool, canManage, t, onChange }: { pool: AdminCodePool; canManage: boolean; t: T; onChange: () => void }) {
+  const { post, get, orderHref } = useCodesApi();
   const [status, setStatus] = useState<"all" | "available" | "sold" | "void">("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -186,7 +223,7 @@ function CodeList({ pool, canManage, t, onChange }: { pool: AdminCodePool; canMa
     const params = new URLSearchParams({ pool: pool.id, status, page: String(page) });
     if (search.trim()) params.set("search", search.trim());
     try {
-      setList(await apiClient.get<CodePage>(`/api/esim/admin/codes?${params}`));
+      setList(await get<CodePage>(String(params)));
     } catch (error) {
       fail(error);
     }
@@ -289,7 +326,7 @@ function CodeList({ pool, canManage, t, onChange }: { pool: AdminCodePool; canMa
                       {row.voidReason ? <div className="pt-1 text-xs text-muted-foreground">{row.voidReason}</div> : null}
                     </TableCell>
                     <TableCell>
-                      {row.orderId ? <Link className="font-mono hover:underline" href={`/admin/orders/${row.orderId}`}>{row.orderNumber}</Link> : null}
+                      {row.orderId ? <Link className="font-mono hover:underline" href={orderHref(row.orderId)}>{row.orderNumber}</Link> : null}
                       {row.soldAt ? <div className="text-xs text-muted-foreground">{new Date(row.soldAt).toLocaleString()}</div> : null}
                     </TableCell>
                     <TableCell className="text-xs">
@@ -316,6 +353,7 @@ function CodeList({ pool, canManage, t, onChange }: { pool: AdminCodePool; canMa
 }
 
 function AddPool({ t, onClose, onDone }: { t: T; onClose: () => void; onDone: () => void }) {
+  const { post, get } = useCodesApi();
   const [query, setQuery] = useState("");
   const [options, setOptions] = useState<CodeProductOption[]>([]);
   const [product, setProduct] = useState<CodeProductOption | null>(null);
@@ -326,9 +364,10 @@ function AddPool({ t, onClose, onDone }: { t: T; onClose: () => void; onDone: ()
   useEffect(() => {
     if (query.trim().length < 2) return;
     const timer = setTimeout(() => {
-      apiClient.get<CodeProductOption[]>(`/api/esim/admin/codes?products=${encodeURIComponent(query.trim())}`).then(setOptions, fail);
+      get<CodeProductOption[]>(`products=${encodeURIComponent(query.trim())}`).then(setOptions, fail);
     }, 300);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
   const save = async () => {
@@ -405,6 +444,7 @@ function AddPool({ t, onClose, onDone }: { t: T; onClose: () => void; onDone: ()
 }
 
 function EditPool({ pool, t, onClose, onDone }: { pool: AdminCodePool; t: T; onClose: () => void; onDone: () => void }) {
+  const { post } = useCodesApi();
   const [instructions, setInstructions] = useState(pool.instructions);
   const [lowStockAt, setLowStockAt] = useState(String(pool.lowStockAt));
   const [saving, setSaving] = useState(false);
@@ -465,6 +505,7 @@ function EditPool({ pool, t, onClose, onDone }: { pool: AdminCodePool; t: T; onC
 }
 
 function ImportCodes({ pool, t, onClose, onDone }: { pool: AdminCodePool; t: T; onClose: () => void; onDone: () => void }) {
+  const { post } = useCodesApi();
   const [text, setText] = useState("");
   const [batch, setBatch] = useState("");
   const [check, setCheck] = useState<CodeImportReport | null>(null);

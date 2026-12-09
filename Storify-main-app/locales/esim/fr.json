@@ -2008,7 +2008,8 @@
       "esimNumbers": "Numéros",
       "esimNumberPackages": "Forfaits de données des numéros",
       "esimTelegram": "Pointage Telegram",
-      "esimSignIns": "Journal des connexions"
+      "esimSignIns": "Journal des connexions",
+      "esimCodes": "Codes de carte"
     },
     "phrases": {
       "email_unverified": "E-mail non vérifié",

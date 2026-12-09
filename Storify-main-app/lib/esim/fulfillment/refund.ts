@@ -14,7 +14,8 @@ import { releaseRefundInFlightWrite, logRefundInFlightReleaseError, REFUND_IN_FL
 import { settleRefundedPaymentStatus } from "@/lib/orders/refund-payment-status";
 import { auditOrderRefunded, systemActor } from "@/lib/orders/audit-order";
 import { notifyAdminsPaymentAnomaly } from "@/lib/notifications/notifications";
-import { refundAmount } from "@/lib/esim/fulfillment/refund-amount";
+import { refundAmount, unitRefundAllocation, type UnitRefundShare } from "@/lib/esim/fulfillment/refund-amount";
+import { allocateMoney } from "@/lib/intl/money";
 
 /**
  * Store credit for eSIMs every supplier failed to issue (ORD-09, decided
@@ -46,9 +47,18 @@ type OrderDoc = {
   paymentStatus?: string;
   refundedTotal?: number;
   refundInFlightAt?: Date | null;
-  items: Array<{ price: number; quantity: number }>;
+  items: Array<{ price: number; quantity: number; vendorId?: unknown }>;
   [key: string]: unknown;
 };
+
+/** Each seller's slice of a refund of these units, for an order with more than one seller; null otherwise (unitRefundAllocation). */
+function sellerAllocation(order: OrderDoc, amount: number, units: number[], parts: Array<{ lineIndex: number; minor: number }> = []) {
+  const currency = String(order.currency || "USD").toUpperCase();
+  return unitRefundAllocation(
+    { amount, items: order.items.map((item) => ({ price: Number(item.price || 0), vendorId: item.vendorId })), units, parts },
+    (total, weights) => allocateMoney(total, weights, currency),
+  );
+}
 
 export interface EsimRefundResult {
   state: "refunded" | "manual" | "nothing";
@@ -138,6 +148,12 @@ export async function refundFailedEsims(orderId: string): Promise<EsimRefundResu
     stamp,
     refunded,
     ceiling,
+    allocation: sellerAllocation(
+      order,
+      amount,
+      claimed.filter((job) => job.partMinor === null).map((job) => job.lineIndex),
+      claimed.filter((job) => job.partMinor !== null).map((job) => ({ lineIndex: job.lineIndex, minor: job.partMinor ?? 0 })),
+    ),
     reason: "eSIM could not be issued",
     note: `eSIM for order ${order.orderNumber} could not be issued`,
     metadata: { esimFulfillmentJobs: jobIds.map(String) },
@@ -167,7 +183,7 @@ export async function refundFailedEsims(orderId: string): Promise<EsimRefundResu
 async function creditToBalance(
   order: OrderDoc,
   amount: number,
-  options: { stamp: Date; refunded: number; ceiling: number; reason: string; note: string; metadata: Record<string, unknown> },
+  options: { stamp: Date; refunded: number; ceiling: number; allocation?: UnitRefundShare[] | null; reason: string; note: string; metadata: Record<string, unknown> },
 ): Promise<{ state: "done" } | { state: "busy" } | { state: "failed"; why: string }> {
   const { stamp, refunded, ceiling } = options;
   const currency = String(order.currency || "USD").toUpperCase();
@@ -195,6 +211,8 @@ async function creditToBalance(
     const issued = await refundToStoreCredit({
       order: { ...order, _id: String(order._id), customerId: order.customerId, channel: (order.channel as string) || "online" } as never,
       amount,
+      // Which seller gives the money back, when the order has more than one.
+      allocation: options.allocation ?? null,
       source: "order_refund",
       reason: options.reason,
       createdBy: "system",
@@ -281,7 +299,7 @@ export async function refundUnitsToBalance(input: {
     }).catch(console.error);
     return { state: "manual", amount, currency, reason: "guest order", feeMinor };
   }
-  const credited = await creditToBalance(order, amount, { stamp: new Date(), refunded, ceiling, reason: input.reason, note: input.note, metadata: input.metadata });
+  const credited = await creditToBalance(order, amount, { stamp: new Date(), refunded, ceiling, allocation: sellerAllocation(order, amount, input.lineIndexes), reason: input.reason, note: input.note, metadata: input.metadata });
   if (credited.state === "done") return { state: "refunded", amount, currency, feeMinor };
   if (credited.state === "busy") return { state: "nothing", amount: 0, currency, reason: "order busy", feeMinor };
   return { state: "manual", amount, currency, reason: credited.why, feeMinor };

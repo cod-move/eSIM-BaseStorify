@@ -2187,7 +2187,10 @@
       "codesImportHint": "One code per line, as the buyer should get it (a card number and password can share a line). Codes already in this product's stock are skipped.",
       "codesCheck": "{added} new, {existing} already in stock, {repeated} repeated in the paste, {tooLong} too long",
       "codesLines": "Lines: {lines}",
-      "codesCheckButton": "Check"
+      "codesCheckButton": "Check",
+      "codesVendorHint": "Only your own products can be set up. A unit refunded because no code was left (or that you refund here) comes off what you are paid for the order.",
+      "codesAdminHint": "Only the platform's own products can be set up here; merchants set up theirs on their own Card codes page (Products → Card codes). Their pools are listed here too, with the merchant's name.",
+      "codesSeller": "Merchant: {name}"
     },
     "sidebar": {
       "esim": "eSIM",

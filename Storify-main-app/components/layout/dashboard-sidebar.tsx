@@ -3,6 +3,7 @@
 import { apparentSidebarIsDark, apparentSidebarStyle } from "@/lib/theme-colors/apparent-sidebar";
 import { teamPageRequirement } from "@/lib/access/team-route-permissions";
 import { ESIM_ADMIN_NAV } from "@/lib/esim/admin/nav"; // [esim-patch] P5
+import { ESIM_VENDOR_CODES_NAV } from "@/lib/esim/admin/nav"; // [esim-patch] P93
 import Link from "@/components/language/link";
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -670,6 +671,9 @@ function buildVendorNavGroups(
           icon: "Tag",
         });
       }
+
+      // [esim-patch] P93 the merchant's own card codes (lib/esim/admin/nav.ts).
+      if (hasProductAccess) productItems.push(ESIM_VENDOR_CODES_NAV);
 
       items.push({
         label: "vendor.products",

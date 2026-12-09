@@ -35,3 +35,47 @@ export function refundAmount(input: RefundInput): number {
   const amount = everyUnit ? input.refundable : cents / 100;
   return Math.round(Math.min(amount, input.refundable) * 100) / 100;
 }
+
+/** One seller's slice of a refund (lib/returns/refund-allocation.ts `RefundAllocationShare`). */
+export interface UnitRefundShare {
+  vendorId: string | null;
+  merchandise: number;
+  shipping: number;
+  tax: number;
+  duty: number;
+}
+
+/**
+ * Which seller each refunded unit belongs to, for an order with lines from
+ * more than one seller (a sub-merchant's card codes next to the platform's
+ * eSIMs). Without it the refund is spread over every seller in proportion,
+ * so a merchant's unrefunded sale would pay for the platform's failed eSIM,
+ * and the other way round. The whole amount is goods (`merchandise`), split
+ * by each unit's line price; parts of a line weigh their own price. Null for
+ * an order with a single seller: the old proportional rule is exact there.
+ * `split` is `allocateMoney` (lib/intl/money.ts) (sums exactly to the
+ * amount), passed in to keep this file free of imports.
+ */
+export function unitRefundAllocation(
+  input: {
+    amount: number;
+    items: Array<{ price: number; vendorId?: unknown }>;
+    units: number[];
+    parts?: Array<{ lineIndex: number; minor: number }>;
+  },
+  split: (amount: number, weights: number[]) => number[],
+): UnitRefundShare[] | null {
+  const sellerOf = (lineIndex: number) => {
+    const vendor = input.items[lineIndex]?.vendorId;
+    return vendor ? String(vendor) : "";
+  };
+  if (new Set(input.items.map((_, index) => sellerOf(index))).size < 2 || !(input.amount > 0)) return null;
+  const weight = new Map<string, number>();
+  const add = (seller: string, value: number) => weight.set(seller, (weight.get(seller) ?? 0) + Math.max(0, value));
+  for (const lineIndex of input.units) add(sellerOf(lineIndex), Number(input.items[lineIndex]?.price ?? 0));
+  for (const part of input.parts ?? []) add(sellerOf(part.lineIndex), part.minor / 100);
+  const sellers = [...weight.keys()];
+  if (!sellers.length || sellers.every((seller) => !(weight.get(seller)! > 0))) return null;
+  const amounts = split(input.amount, sellers.map((seller) => weight.get(seller)!));
+  return sellers.map((seller, index) => ({ vendorId: seller || null, merchandise: amounts[index] ?? 0, shipping: 0, tax: 0, duty: 0 }));
+}

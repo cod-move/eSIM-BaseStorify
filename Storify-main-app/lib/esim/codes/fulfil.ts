@@ -2,10 +2,12 @@ import "server-only";
 
 import { mongoose } from "@/lib/db";
 import { ORDER_STATUS, PAYMENT_STATUS } from "@/config/app.config";
-import { Order } from "@/models";
+import { Order, User, Vendor } from "@/models";
 import { EsimCode, EsimCodeOrder, EsimCodeProduct, type IEsimCodeOrder } from "@/models/esim-code.model";
 import { codesLeft, poolsForLines } from "@/lib/esim/codes/stock";
-import { notifyAdminsPaymentAnomaly } from "@/lib/notifications/notifications";
+import { createNotification, notifyAdminsPaymentAnomaly } from "@/lib/notifications/notifications";
+import { NotificationType } from "@/models/notification.model";
+import { sendEmail } from "@/lib/email/email";
 
 /**
  * A paid card-code line gets one code per unit. Payment settlement queues the
@@ -18,6 +20,11 @@ import { notifyAdminsPaymentAnomaly } from "@/lib/notifications/notifications";
  * (`waitingStock`), the admins are told, and the fulfilment cron hands it a
  * code as soon as more are imported — or an admin gives up on it and the
  * order's settlement refunds it like a failed eSIM.
+ *
+ * A sub-merchant's pool (`vendor`, set up on its own Card codes page) is
+ * the merchant's to restock: its low-stock and sold-out notices go to the
+ * merchant (in-app, push and email); the admins still hear when a paid
+ * order is waiting, since the shopper is owed either a code or a refund.
  */
 
 type Line = { productId?: unknown; variantId?: unknown; quantity?: number; price?: number; name?: string; variantLabel?: string };
@@ -82,14 +89,52 @@ async function takeCode(job: IEsimCodeOrder, now: Date) {
   }
 }
 
+/** Tells the merchant selling a pool (its owner's account): in-app, push and email, once per key. */
+async function notifyMerchant(vendorId: unknown, notice: { title: string; message: string; key: string }) {
+  if (!mongoose.isValidObjectId(vendorId)) return;
+  const vendor = await Vendor.findById(vendorId).select({ userId: 1 }).lean<{ userId?: unknown } | null>();
+  if (!vendor?.userId) return;
+  const user = await User.findById(vendor.userId).select({ email: 1 }).lean<{ _id: unknown; email?: string } | null>();
+  if (!user) return;
+  await createNotification({
+    userId: String(user._id),
+    type: NotificationType.SYSTEM,
+    title: notice.title,
+    message: notice.message,
+    link: "/vendor/esim/codes",
+    data: { dedupeKey: notice.key },
+    dedupe: { type: NotificationType.SYSTEM, "data.dedupeKey": notice.key },
+  });
+  if (user.email) {
+    const escape = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+    await sendEmail({
+      to: user.email,
+      subject: notice.title,
+      html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#222"><h2>${escape(notice.title)}</h2><p>${escape(notice.message)}</p></div>`,
+      category: "transactional",
+      dedupeKey: notice.key,
+    });
+  }
+}
+
 async function alertOutOfCodes(poolId: unknown, name: string, orderNumber: string) {
   const day = new Date().toISOString().slice(0, 10);
+  const pool = await EsimCodeProduct.findById(poolId).select({ vendor: 1 }).lean();
   await notifyAdminsPaymentAnomaly({
     title: "Card codes sold out: an order is waiting",
-    message: `${name}: no code left for order ${orderNumber}. Import more codes under eSIM → Card codes; the order gets its code within a minute. Or give up on it there to refund the shopper.`,
+    message: pool?.vendor
+      ? `${name} (a merchant's product): no code left for order ${orderNumber}. The merchant has been told to import more; or give up on it under eSIM → Card codes to refund the shopper.`
+      : `${name}: no code left for order ${orderNumber}. Import more codes under eSIM → Card codes; the order gets its code within a minute. Or give up on it there to refund the shopper.`,
     dedupeKey: `esim-codes-out:${poolId}:${day}`,
     link: "/admin/esim/codes",
   }).catch(console.error);
+  if (pool?.vendor) {
+    await notifyMerchant(pool.vendor, {
+      title: "Card codes sold out: an order is waiting",
+      message: `${name}: no code left for order ${orderNumber}. Import more under Products → Card codes and the order gets its code within a minute, or refund the unit there (it comes off what you are paid for the order).`,
+      key: `esim-codes-out-merchant:${poolId}:${day}`,
+    }).catch(console.error);
+  }
 }
 
 /** Tells the admins once when a pool falls to its low-stock mark; a later import above it re-arms the alert. */
@@ -106,6 +151,15 @@ export async function checkLowStock(poolIds: mongoose.Types.ObjectId[]) {
     }
     const claimed = await EsimCodeProduct.updateOne({ _id: pool._id, lowStockNotifiedAt: null }, { $set: { lowStockNotifiedAt: new Date() } });
     if (!claimed.modifiedCount) continue;
+    if (pool.vendor) {
+      // The merchant's own stock: the merchant restocks it.
+      await notifyMerchant(pool.vendor, {
+        title: "Card codes running low",
+        message: `${pool.name}: ${count} code(s) left. Import more under Products → Card codes.`,
+        key: `esim-codes-low-merchant:${pool._id}:${pool.updatedAt?.getTime?.() ?? ""}`,
+      }).catch(console.error);
+      continue;
+    }
     await notifyAdminsPaymentAnomaly({
       title: "Card codes running low",
       message: `${pool.name}: ${count} code(s) left. Import more under eSIM → Card codes.`,

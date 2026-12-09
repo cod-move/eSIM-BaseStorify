@@ -2187,7 +2187,10 @@
       "codesVoided": "已作廢 {count} 個卡密",
       "codesWaitingCount": "{count} 件待發",
       "codesWaitingHint": "這些訂單付款時卡密已售完。匯入卡密後一分鐘內自動發出，或者改為退款。",
-      "codesWaitingTitle": "已付款，等待卡密"
+      "codesWaitingTitle": "已付款，等待卡密",
+      "codesVendorHint": "只能設定你自己的商品。因卡密不足而退款（或你在這裡改為退款）的那件，退款從這筆訂單應付給你的金額裡扣除。",
+      "codesAdminHint": "這裡只能設定平台自營商品；子商戶在自己後台的「商品 → 卡密」設定他們的商品，他們的卡密商品也會列在這裡，並標出商戶名稱。",
+      "codesSeller": "商戶：{name}"
     },
     "sidebar": {
       "esim": "eSIM",

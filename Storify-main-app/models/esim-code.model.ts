@@ -19,12 +19,18 @@ const { Schema, models, model } = mongoose;
 export interface IEsimCodeProduct extends mongoose.Document {
   product: mongoose.Types.ObjectId;
   variantId: mongoose.Types.ObjectId | null;
+  /**
+   * The sub-merchant selling it (the product's `vendorId`, for a merchant's
+   * own product); null for the platform's own. Scopes the merchant's Card
+   * codes page and who hears about its stock.
+   */
+  vendor: mongoose.Types.ObjectId | null;
   /** The product name (and variant) when it was set up, for lists. */
   name: string;
   active: boolean;
   /** How to use a code, shown with it on the order page and in the email. */
   instructions: string;
-  /** The admins are told once when the codes left fall to this (0 = never). */
+  /** The admins (and the merchant, for its own) are told once when the codes left fall to this (0 = never). */
   lowStockAt: number;
   lowStockNotifiedAt: Date | null;
   createdAt: Date;
@@ -35,6 +41,7 @@ const EsimCodeProductSchema = new Schema<IEsimCodeProduct>(
   {
     product: { type: Schema.Types.ObjectId, ref: "Product", required: true },
     variantId: { type: Schema.Types.ObjectId, default: null },
+    vendor: { type: Schema.Types.ObjectId, ref: "Vendor", default: null },
     name: { type: String, required: true, trim: true },
     active: { type: Boolean, default: true },
     instructions: { type: String, default: "", maxlength: 2000 },
@@ -45,6 +52,7 @@ const EsimCodeProductSchema = new Schema<IEsimCodeProduct>(
 );
 
 EsimCodeProductSchema.index({ product: 1, variantId: 1 }, { unique: true });
+EsimCodeProductSchema.index({ vendor: 1, createdAt: -1 });
 
 export type EsimCodeStatus = "available" | "sold" | "void";
 
