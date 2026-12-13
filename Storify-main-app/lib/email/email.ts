@@ -393,10 +393,13 @@ export async function sendEmailWithOutcome(
 ): Promise<{ sent: boolean; error?: string }> {
   try {
     await connectDB();
-    const settings = options.settings;
+    // [esim-patch] P94 the stored settings when the caller passed none: the
+    // sender (buildFromHeader) read only the caller's, so mail went out as the
+    // .env / built-in noreply@storify.com instead of Settings → Email's address.
+    const settings = options.settings ?? (await getSettings());
     // A store that never set up SMTP has opted out of email: queueing would
     // only log a failure per event and leave rows for the retry cron to chew.
-    if (!isEmailDeliveryConfigured(settings ?? (await getSettings()))) {
+    if (!isEmailDeliveryConfigured(settings)) {
       return { sent: false };
     }
     if (options.dedupeKey && (await EmailDelivery.exists({ dedupeKey: options.dedupeKey }))) {
@@ -488,8 +491,9 @@ export async function queueEmailWithEvidence(
   options: SendEmailOptions & { dedupeKey: string },
 ): Promise<EmailDeliveryOutcome> {
   await connectDB();
-  const settings = options.settings;
-  if (!isEmailDeliveryConfigured(settings ?? (await getSettings()))) {
+  // [esim-patch] P94 the stored settings when the caller passed none (as above).
+  const settings = options.settings ?? (await getSettings());
+  if (!isEmailDeliveryConfigured(settings)) {
     return { status: "unconfigured" };
   }
   const existing = await EmailDelivery.findOne({ dedupeKey: options.dedupeKey })
