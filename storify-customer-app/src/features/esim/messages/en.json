@@ -611,6 +611,12 @@
       "copy": "Copy",
       "copied": "Copied",
       "failed": "Could not show the code. Try again."
-    }
+    },
+    "showQr": "Install QR code",
+    "qrNone": "There is no install code for this one yet.",
+    "openDetails": "Open details",
+    "viewCards": "Cards",
+    "viewList": "List",
+    "pageOf": "Page {page} of {pages}"
   }
 }

@@ -171,7 +171,7 @@ function Fact({ label, value }: { label: string; value: string | null }) {
  * then the QR code, then the codes to type. `prominent` while the eSIM is
  * still waiting to be installed.
  */
-function InstallCard({ install, prominent }: { install: EsimInstall; prominent: boolean }) {
+export function InstallCard({ install, prominent }: { install: EsimInstall; prominent: boolean }) {
   const t = useTranslations('esim');
   const toast = useToast();
   const [copied, setCopied] = useState<string | null>(null);

@@ -611,6 +611,12 @@
       "copy": "复制",
       "copied": "已复制",
       "failed": "无法显示卡密，请重试。"
-    }
+    },
+    "showQr": "安装二维码",
+    "qrNone": "暂时还没有安装码。",
+    "openDetails": "查看详情",
+    "viewCards": "卡片",
+    "viewList": "列表",
+    "pageOf": "第 {page} / {pages} 页"
   }
 }
