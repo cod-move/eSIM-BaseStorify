@@ -56,7 +56,14 @@
       "remarkFailed": "Ayikwazanga ukulondoloza igama",
       "buyNew": "Thenga i-eSIM entsha",
       "coverageCount": "Amazwe angu-{count}",
-      "coverageShow": "Bonisa wonke amazwe"
+      "coverageShow": "Bonisa wonke amazwe",
+      "showQr": "Ikhodi ye-QR yokufaka",
+      "qrFailed": "Ayikwazanga ukulayisha ikhodi ye-QR. Zama futhi.",
+      "qrNone": "Ayikabi khona ikhodi yokufaka.",
+      "retry": "Zama futhi",
+      "view": "Ukubuka",
+      "viewCards": "Amakhadi",
+      "viewList": "Uhlu"
     },
     "browse": {
       "title": "Izindawo ze-eSIM",

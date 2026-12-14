@@ -56,7 +56,14 @@
       "remarkFailed": "নাম সংরক্ষণ করা যায়নি",
       "buyNew": "নতুন eSIM কিনুন",
       "coverageCount": "{count}টি দেশ",
-      "coverageShow": "সব দেশ দেখান"
+      "coverageShow": "সব দেশ দেখান",
+      "showQr": "ইনস্টল QR কোড",
+      "qrFailed": "QR কোড লোড করা যায়নি। আবার চেষ্টা করুন।",
+      "qrNone": "এটির জন্য এখনও কোনো ইনস্টল কোড নেই।",
+      "retry": "আবার চেষ্টা করুন",
+      "view": "দেখার ধরন",
+      "viewCards": "কার্ড",
+      "viewList": "তালিকা"
     },
     "browse": {
       "title": "eSIM গন্তব্য",

@@ -56,7 +56,14 @@
       "remarkFailed": "Ad kaydedilemedi",
       "buyNew": "Yeni eSIM satın al",
       "coverageCount": "{count} ülke",
-      "coverageShow": "Tüm ülkeleri göster"
+      "coverageShow": "Tüm ülkeleri göster",
+      "showQr": "Kurulum QR kodu",
+      "qrFailed": "QR kodu yüklenemedi. Tekrar deneyin.",
+      "qrNone": "Bunun için henüz kurulum kodu yok.",
+      "retry": "Tekrar dene",
+      "view": "Görünüm",
+      "viewCards": "Kartlar",
+      "viewList": "Liste"
     },
     "browse": {
       "title": "eSIM destinasyonları",

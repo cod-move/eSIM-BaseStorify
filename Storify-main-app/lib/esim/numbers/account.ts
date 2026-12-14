@@ -93,6 +93,26 @@ export async function listCustomerNumbers(userId: string): Promise<CustomerNumbe
   return rows.map(summaryOf);
 }
 
+export const NUMBERS_PER_PAGE = 10;
+
+/** One page of the shopper's numbers, newest first, for "My eSIMs"; a page past the end shows the last one. */
+export async function pageCustomerNumbers(
+  userId: string,
+  page: number,
+  pageSize = NUMBERS_PER_PAGE,
+): Promise<{ items: CustomerNumberSummary[]; page: number; totalPages: number; total: number }> {
+  if (!mongoose.isValidObjectId(userId)) return { items: [], page: 1, totalPages: 1, total: 0 };
+  const total = await EsimNumber.countDocuments(owned(userId));
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const current = Math.min(Math.max(1, Math.floor(page) || 1), totalPages);
+  const rows = await EsimNumber.find(owned(userId))
+    .sort({ soldAt: -1, _id: -1 })
+    .skip((current - 1) * pageSize)
+    .limit(pageSize)
+    .lean<NumberRow[]>();
+  return { items: rows.map(summaryOf), page: current, totalPages, total };
+}
+
 const date = (value: string | null) => (value ? new Date(value) : null);
 
 /**

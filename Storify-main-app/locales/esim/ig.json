@@ -56,7 +56,14 @@
       "remarkFailed": "Enweghị ike ịchekwa aha",
       "buyNew": "Zụta eSIM ọhụrụ",
       "coverageCount": "Mba {count}",
-      "coverageShow": "Gosi mba niile"
+      "coverageShow": "Gosi mba niile",
+      "showQr": "Koodu QR maka ịwụnye",
+      "qrFailed": "Enweghị ike ibunye koodu QR. Nwaa ọzọ.",
+      "qrNone": "Enweghị koodu ịwụnye maka nke a ugbu a.",
+      "retry": "Nwaa ọzọ",
+      "view": "Nlele",
+      "viewCards": "Kaadị",
+      "viewList": "Ndepụta"
     },
     "browse": {
       "title": "Ebe eSIM",

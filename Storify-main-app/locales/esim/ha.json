@@ -56,7 +56,14 @@
       "remarkFailed": "Ba a iya ajiye sunan ba",
       "buyNew": "Sayi sabuwar eSIM",
       "coverageCount": "Ƙasashe {count}",
-      "coverageShow": "Nuna duk ƙasashe"
+      "coverageShow": "Nuna duk ƙasashe",
+      "showQr": "Lambar QR ta shigarwa",
+      "qrFailed": "Ba a iya loda lambar QR ba. Sake gwadawa.",
+      "qrNone": "Babu lambar shigarwa tukuna.",
+      "retry": "Sake gwadawa",
+      "view": "Kallo",
+      "viewCards": "Katuna",
+      "viewList": "Jeri"
     },
     "browse": {
       "title": "Wuraren eSIM",

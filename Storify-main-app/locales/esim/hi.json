@@ -56,7 +56,14 @@
       "remarkFailed": "नाम सहेजा नहीं जा सका",
       "buyNew": "नई eSIM खरीदें",
       "coverageCount": "{count} देश",
-      "coverageShow": "सभी देश दिखाएँ"
+      "coverageShow": "सभी देश दिखाएँ",
+      "showQr": "इंस्टॉल QR कोड",
+      "qrFailed": "QR कोड लोड नहीं हो सका। फिर से कोशिश करें।",
+      "qrNone": "इसके लिए अभी कोई इंस्टॉल कोड नहीं है।",
+      "retry": "फिर से कोशिश करें",
+      "view": "दृश्य",
+      "viewCards": "कार्ड",
+      "viewList": "सूची"
     },
     "browse": {
       "title": "eSIM गंतव्य",

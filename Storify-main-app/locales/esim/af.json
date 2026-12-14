@@ -56,7 +56,14 @@
       "remarkFailed": "Kon nie die naam stoor nie",
       "buyNew": "Koop 'n nuwe eSIM",
       "coverageCount": "{count} lande",
-      "coverageShow": "Wys alle lande"
+      "coverageShow": "Wys alle lande",
+      "showQr": "Installeer-QR-kode",
+      "qrFailed": "Kon nie die QR-kode laai nie. Probeer weer.",
+      "qrNone": "Daar is nog geen installeerkode hiervoor nie.",
+      "retry": "Probeer weer",
+      "view": "Aansig",
+      "viewCards": "Kaarte",
+      "viewList": "Lys"
     },
     "browse": {
       "title": "eSIM-bestemmings",

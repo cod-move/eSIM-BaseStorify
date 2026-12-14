@@ -56,7 +56,14 @@
       "remarkFailed": "Kò ṣeé ṣe láti fi orúkọ pamọ́",
       "buyNew": "Ra eSIM tuntun",
       "coverageCount": "Orílẹ̀-èdè {count}",
-      "coverageShow": "Fi gbogbo orílẹ̀-èdè hàn"
+      "coverageShow": "Fi gbogbo orílẹ̀-èdè hàn",
+      "showQr": "Koodu QR fifi sori ẹrọ",
+      "qrFailed": "Ko le gbe koodu QR. Gbiyanju lẹẹkansi.",
+      "qrNone": "Ko si koodu fifi sori ẹrọ fun eyi sibẹsibẹ.",
+      "retry": "Gbiyanju lẹẹkansi",
+      "view": "Wiwo",
+      "viewCards": "Awọn kaadi",
+      "viewList": "Àkójọ"
     },
     "browse": {
       "title": "Àwọn ibi tí eSIM ń lọ",

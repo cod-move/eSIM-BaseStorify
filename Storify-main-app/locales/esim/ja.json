@@ -56,7 +56,14 @@
       "remarkFailed": "名前を保存できませんでした",
       "buyNew": "新しい eSIM を購入",
       "coverageCount": "{count} か国",
-      "coverageShow": "すべての国を表示"
+      "coverageShow": "すべての国を表示",
+      "showQr": "インストール用QRコード",
+      "qrFailed": "QRコードを読み込めませんでした。もう一度お試しください。",
+      "qrNone": "まだインストールコードがありません。",
+      "retry": "再試行",
+      "view": "表示",
+      "viewCards": "カード",
+      "viewList": "リスト"
     },
     "browse": {
       "title": "eSIMの渡航先",

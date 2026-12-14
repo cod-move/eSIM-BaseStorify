@@ -60,7 +60,14 @@
       "next": "下一頁",
       "pageOf": "第 {page} / {pages} 頁",
       "coverageCount": "{count} 個國家",
-      "coverageShow": "顯示全部國家"
+      "coverageShow": "顯示全部國家",
+      "showQr": "安裝 QR 碼",
+      "qrFailed": "QR 碼載入失敗，請重試。",
+      "qrNone": "暫時還沒有安裝碼。",
+      "retry": "重試",
+      "view": "顯示方式",
+      "viewCards": "卡片",
+      "viewList": "列表"
     },
     "browse": {
       "title": "eSIM 目的地",

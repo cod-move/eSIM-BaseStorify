@@ -56,7 +56,14 @@
       "remarkFailed": "تعذّر حفظ الاسم",
       "buyNew": "شراء شريحة eSIM جديدة",
       "coverageCount": "{count} دولة",
-      "coverageShow": "عرض كل الدول"
+      "coverageShow": "عرض كل الدول",
+      "showQr": "رمز QR للتثبيت",
+      "qrFailed": "تعذر تحميل رمز QR. حاول مرة أخرى.",
+      "qrNone": "لا يوجد رمز تثبيت لهذا بعد.",
+      "retry": "حاول مرة أخرى",
+      "view": "العرض",
+      "viewCards": "بطاقات",
+      "viewList": "قائمة"
     },
     "browse": {
       "title": "وجهات eSIM",

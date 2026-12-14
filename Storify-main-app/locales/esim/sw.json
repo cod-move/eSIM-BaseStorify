@@ -56,7 +56,14 @@
       "remarkFailed": "Haikuweza kuhifadhi jina",
       "buyNew": "Nunua eSIM mpya",
       "coverageCount": "Nchi {count}",
-      "coverageShow": "Onyesha nchi zote"
+      "coverageShow": "Onyesha nchi zote",
+      "showQr": "Msimbo wa QR wa kusakinisha",
+      "qrFailed": "Imeshindwa kupakia msimbo wa QR. Jaribu tena.",
+      "qrNone": "Bado hakuna msimbo wa kusakinisha.",
+      "retry": "Jaribu tena",
+      "view": "Mwonekano",
+      "viewCards": "Kadi",
+      "viewList": "Orodha"
     },
     "browse": {
       "title": "Maeneo ya eSIM",

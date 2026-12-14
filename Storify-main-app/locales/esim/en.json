@@ -60,7 +60,14 @@
       "next": "Next",
       "pageOf": "Page {page} of {pages}",
       "coverageCount": "{count} countries",
-      "coverageShow": "Show all countries"
+      "coverageShow": "Show all countries",
+      "showQr": "Install QR code",
+      "qrFailed": "Could not load the QR code. Try again.",
+      "qrNone": "There is no install code for this one yet.",
+      "retry": "Try again",
+      "view": "View",
+      "viewCards": "Cards",
+      "viewList": "List"
     },
     "browse": {
       "title": "eSIM destinations",

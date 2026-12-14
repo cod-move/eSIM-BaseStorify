@@ -56,7 +56,14 @@
       "remarkFailed": "Kon de naam niet opslaan",
       "buyNew": "Nieuwe eSIM kopen",
       "coverageCount": "{count} landen",
-      "coverageShow": "Alle landen tonen"
+      "coverageShow": "Alle landen tonen",
+      "showQr": "Installatie-QR-code",
+      "qrFailed": "De QR-code kon niet worden geladen. Probeer het opnieuw.",
+      "qrNone": "Hiervoor is nog geen installatiecode.",
+      "retry": "Opnieuw proberen",
+      "view": "Weergave",
+      "viewCards": "Kaarten",
+      "viewList": "Lijst"
     },
     "browse": {
       "title": "eSIM-bestemmingen",

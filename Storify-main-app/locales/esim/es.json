@@ -56,7 +56,14 @@
       "remarkFailed": "No se pudo guardar el nombre",
       "buyNew": "Comprar una eSIM nueva",
       "coverageCount": "{count} países",
-      "coverageShow": "Mostrar todos los países"
+      "coverageShow": "Mostrar todos los países",
+      "showQr": "Código QR de instalación",
+      "qrFailed": "No se pudo cargar el código QR. Inténtalo de nuevo.",
+      "qrNone": "Todavía no hay código de instalación.",
+      "retry": "Reintentar",
+      "view": "Vista",
+      "viewCards": "Tarjetas",
+      "viewList": "Lista"
     },
     "browse": {
       "title": "Destinos eSIM",

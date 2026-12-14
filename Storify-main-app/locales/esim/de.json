@@ -56,7 +56,14 @@
       "remarkFailed": "Name konnte nicht gespeichert werden",
       "buyNew": "Neue eSIM kaufen",
       "coverageCount": "{count} Länder",
-      "coverageShow": "Alle Länder anzeigen"
+      "coverageShow": "Alle Länder anzeigen",
+      "showQr": "Installations-QR-Code",
+      "qrFailed": "Der QR-Code konnte nicht geladen werden. Bitte erneut versuchen.",
+      "qrNone": "Dafür gibt es noch keinen Installationscode.",
+      "retry": "Erneut versuchen",
+      "view": "Ansicht",
+      "viewCards": "Karten",
+      "viewList": "Liste"
     },
     "browse": {
       "title": "eSIM-Reiseziele",
