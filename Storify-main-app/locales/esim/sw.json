@@ -78,7 +78,8 @@
       "countries": "Nchi {count}",
       "viewAll": "Tazama maeneo yote",
       "empty": "Bado hakuna maeneo yanayouzwa.",
-      "numbers": "eSIM ya namba"
+      "numbers": "eSIM ya namba",
+      "allContinents": "Zote"
     },
     "continent": {
       "europe": "Ulaya",

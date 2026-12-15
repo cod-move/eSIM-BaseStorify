@@ -82,7 +82,8 @@
       "countries": "{count} 个国家",
       "viewAll": "查看全部目的地",
       "empty": "目前还没有在售的目的地。",
-      "numbers": "号码 eSIM"
+      "numbers": "号码 eSIM",
+      "allContinents": "全部"
     },
     "continent": {
       "europe": "欧洲",

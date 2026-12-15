@@ -78,7 +78,8 @@
       "countries": "Mba {count}",
       "viewAll": "Hụ ebe niile",
       "empty": "Enweghị ebe a na-ere ugbu a.",
-      "numbers": "eSIM nọmba"
+      "numbers": "eSIM nọmba",
+      "allContinents": "Ha niile"
     },
     "continent": {
       "europe": "Yurop",

@@ -78,7 +78,8 @@
       "countries": "Ƙasashe {count}",
       "viewAll": "Duba duk wurare",
       "empty": "Babu wuraren da ake sayarwa tukuna.",
-      "numbers": "eSIM mai lamba"
+      "numbers": "eSIM mai lamba",
+      "allContinents": "Duka"
     },
     "continent": {
       "europe": "Turai",

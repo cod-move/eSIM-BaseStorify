@@ -78,7 +78,8 @@
       "countries": "{count}টি দেশ",
       "viewAll": "সব গন্তব্য দেখুন",
       "empty": "এখনও কোনো গন্তব্য বিক্রিতে নেই।",
-      "numbers": "নম্বর eSIM"
+      "numbers": "নম্বর eSIM",
+      "allContinents": "সব"
     },
     "continent": {
       "europe": "ইউরোপ",

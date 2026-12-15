@@ -78,7 +78,8 @@
       "countries": "Orílẹ̀-èdè {count}",
       "viewAll": "Wo gbogbo ibi",
       "empty": "Kò sí ibi kankan tí à ń tà síbẹ̀.",
-      "numbers": "eSIM nọ́mbà"
+      "numbers": "eSIM nọ́mbà",
+      "allContinents": "Gbogbo"
     },
     "continent": {
       "europe": "Yúróòpù",

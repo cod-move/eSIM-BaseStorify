@@ -78,7 +78,8 @@
       "countries": "{count}か国",
       "viewAll": "すべての渡航先を見る",
       "empty": "販売中の渡航先はまだありません。",
-      "numbers": "電話番号eSIM"
+      "numbers": "電話番号eSIM",
+      "allContinents": "すべて"
     },
     "continent": {
       "europe": "ヨーロッパ",

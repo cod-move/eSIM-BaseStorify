@@ -78,7 +78,8 @@
       "countries": "{count} ülke",
       "viewAll": "Tüm destinasyonları gör",
       "empty": "Henüz satışta destinasyon yok.",
-      "numbers": "Numaralı eSIM"
+      "numbers": "Numaralı eSIM",
+      "allContinents": "Tümü"
     },
     "continent": {
       "europe": "Avrupa",

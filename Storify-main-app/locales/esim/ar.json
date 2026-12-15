@@ -78,7 +78,8 @@
       "countries": "{count} دولة",
       "viewAll": "عرض كل الوجهات",
       "empty": "لا توجد وجهات معروضة للبيع بعد.",
-      "numbers": "eSIM برقم"
+      "numbers": "eSIM برقم",
+      "allContinents": "الكل"
     },
     "continent": {
       "europe": "أوروبا",

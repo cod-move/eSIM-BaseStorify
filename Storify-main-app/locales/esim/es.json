@@ -78,7 +78,8 @@
       "countries": "{count} países",
       "viewAll": "Ver todos los destinos",
       "empty": "Todavía no hay destinos a la venta.",
-      "numbers": "eSIM con número"
+      "numbers": "eSIM con número",
+      "allContinents": "Todos"
     },
     "continent": {
       "europe": "Europa",

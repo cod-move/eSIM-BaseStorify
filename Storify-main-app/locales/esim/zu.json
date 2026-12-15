@@ -78,7 +78,8 @@
       "countries": "Amazwe angu-{count}",
       "viewAll": "Bona zonke izindawo",
       "empty": "Azikho izindawo ezidayiswayo okwamanje.",
-      "numbers": "I-eSIM yenombolo"
+      "numbers": "I-eSIM yenombolo",
+      "allContinents": "Konke"
     },
     "continent": {
       "europe": "IYurophu",

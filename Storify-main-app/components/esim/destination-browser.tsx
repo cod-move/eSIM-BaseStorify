@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 import Link from "@/components/language/link";
 import { Input } from "@/components/ui/input";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { cn } from "@/lib/utils";
-import { CONTINENTS, CONTINENT_LABELS } from "@/lib/esim/storefront/continents";
+import { CONTINENTS, CONTINENT_LABELS, type Continent } from "@/lib/esim/storefront/continents";
 import { DestinationCard, type BrowserDestination } from "@/components/esim/destination-card";
 
 export type { BrowserDestination } from "@/components/esim/destination-card";
@@ -17,7 +17,8 @@ export type { BrowserDestination } from "@/components/esim/destination-card";
  *
  * The overview page uses all of it: a search over every destination (a
  * country also finds the regional and global plans that cover it) and the
- * countries grouped by continent. The tabs block draws it without search,
+ * countries grouped by continent, with a row of continent chips that shows
+ * one continent's countries (or all of them). The tabs block draws it without search,
  * ungrouped, a few per tab, with a link to the overview.
  */
 
@@ -49,6 +50,7 @@ export function DestinationBrowser({
   const t = useFallbackTranslator(useTranslations());
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<Tab>("local");
+  const [continent, setContinent] = useState<Continent | "all">("all");
   const needle = query.trim().toLowerCase();
 
   const matches = useMemo(() => {
@@ -138,18 +140,14 @@ export function DestinationBrowser({
             </div>
           </div>
           {active === "local" && grouped ? (
-            <div className="space-y-8">
-              {CONTINENTS.map((continent) => {
-                const items = byTab("local").filter((destination) => (destination.continent ?? "other") === continent);
-                if (!items.length) return null;
-                return (
-                  <section key={continent} className="space-y-3">
-                    <h2 className="text-lg font-semibold">{t(`esim.continent.${continent}`, CONTINENT_LABELS[continent])}</h2>
-                    {grid(items)}
-                  </section>
-                );
-              })}
-            </div>
+            <ContinentGroups
+              countries={byTab("local")}
+              selected={continent}
+              onSelect={setContinent}
+              allLabel={t("esim.browse.allContinents", "All")}
+              labelOf={(entry) => t(`esim.continent.${entry}`, CONTINENT_LABELS[entry])}
+              grid={grid}
+            />
           ) : (
             grid(limit ? byTab(active).slice(0, limit) : byTab(active))
           )}
@@ -167,6 +165,69 @@ export function DestinationBrowser({
       ) : (
         <p className="text-sm text-muted-foreground">{t("esim.browse.empty", "No destinations are on sale yet.")}</p>
       )}
+    </div>
+  );
+}
+
+/**
+ * The countries under continent headings, with a row of continent chips
+ * (scrolling sideways on a phone): "All" shows every continent, a chip only
+ * its countries.
+ */
+function ContinentGroups({
+  countries,
+  selected,
+  onSelect,
+  allLabel,
+  labelOf,
+  grid,
+}: {
+  countries: BrowserDestination[];
+  selected: Continent | "all";
+  onSelect: (continent: Continent | "all") => void;
+  allLabel: string;
+  labelOf: (continent: Continent) => string;
+  grid: (items: BrowserDestination[]) => ReactNode;
+}) {
+  const groups = CONTINENTS.map((entry) => ({
+    continent: entry,
+    items: countries.filter((destination) => (destination.continent ?? "other") === entry),
+  })).filter((group) => group.items.length > 0);
+  // A continent that has no countries left falls back to all of them.
+  const current = groups.some((group) => group.continent === selected) ? selected : "all";
+  const shown = current === "all" ? groups : groups.filter((group) => group.continent === current);
+  const chip = (id: Continent | "all", label: string, count: number) => (
+    <button
+      key={id}
+      type="button"
+      aria-pressed={current === id}
+      onClick={() => onSelect(id)}
+      className={cn(
+        "shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+        current === id ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground",
+      )}
+    >
+      {label}
+      <span className="ms-1 text-xs opacity-70">{count}</span>
+    </button>
+  );
+
+  return (
+    <div className="space-y-6">
+      {groups.length > 1 ? (
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+          {chip("all", allLabel, countries.length)}
+          {groups.map((group) => chip(group.continent, labelOf(group.continent), group.items.length))}
+        </div>
+      ) : null}
+      <div className="space-y-8">
+        {shown.map((group) => (
+          <section key={group.continent} className="space-y-3">
+            <h2 className="text-lg font-semibold">{labelOf(group.continent)}</h2>
+            {grid(group.items)}
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

@@ -78,7 +78,8 @@
       "countries": "{count} Länder",
       "viewAll": "Alle Reiseziele anzeigen",
       "empty": "Noch keine Reiseziele im Angebot.",
-      "numbers": "Nummer-eSIM"
+      "numbers": "Nummer-eSIM",
+      "allContinents": "Alle"
     },
     "continent": {
       "europe": "Europa",

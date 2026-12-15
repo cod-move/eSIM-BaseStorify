@@ -78,7 +78,8 @@
       "countries": "Amazwe ali-{count}",
       "viewAll": "Jonga zonke iindawo",
       "empty": "Akukabikho ndawo ithengiswayo okwangoku.",
-      "numbers": "I-eSIM yenombolo"
+      "numbers": "I-eSIM yenombolo",
+      "allContinents": "Zonke"
     },
     "continent": {
       "europe": "EYurophu",
