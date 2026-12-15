@@ -71,15 +71,18 @@ export class MobiMatterAdapter implements EsimProviderAdapter {
     return { message: "MobiMatter credentials accepted", metadata: { products: products.length } as JsonObject };
   }
 
-  /** Only the product lines we sell (`SOLD_FAMILIES`, "3HK", by `productFamilyName`); the rest are left out. */
+  /**
+   * Only what we sell (`soldProduct`): the 3HK product line, and every product
+   * of the TSimTech and NextLink operators (`providerName`); the rest are left out.
+   */
   async *listPlans(): AsyncIterable<ProviderPlan> {
     const products = await this.products();
     // A list that names no product line cannot be filtered: stop rather than retire every plan.
     if (products.length && !products.some((product) => str(product.productFamilyName))) {
-      throw new ProviderError("invalid_response", "MobiMatter products have no productFamilyName, so the 3HK plans cannot be picked out", null, "mobimatter");
+      throw new ProviderError("invalid_response", "MobiMatter products have no productFamilyName, so the plans we sell cannot be picked out", null, "mobimatter");
     }
     for (const product of products) {
-      if (!soldFamily(product)) continue;
+      if (!soldProduct(product)) continue;
       const plan = mapProduct(product);
       if (plan) yield plan;
     }
@@ -484,13 +487,22 @@ export function mapOrder(order: JsonObject, orderId: string): ProviderEsim {
   };
 }
 
-/** MobiMatter product lines (`productFamilyName`) whose plans are sold; others are not synced. */
+/** MobiMatter product lines (`productFamilyName`) whose plans are sold. */
 export const SOLD_FAMILIES = ["3HK"];
+
+/**
+ * MobiMatter operators (`providerName`) whose plans are all sold, whatever
+ * their product line: TSimTech (TSIM-SingTel, TSIM-CMHK, …) and NextLink
+ * (TELNA_2, TELNA_8, …).
+ */
+export const SOLD_PROVIDERS = ["TSimTech", "NextLink"];
 
 const familyKey = (value: string) => value.replace(/[^a-z0-9]/gi, "").toUpperCase();
 
-/** Whether a MobiMatter product is from a product line we sell ("3HK", "3 HK"). */
-export const soldFamily = (product: JsonObject) => SOLD_FAMILIES.map(familyKey).includes(familyKey(str(product.productFamilyName)));
+/** Whether a MobiMatter product is sold: its product line ("3HK", "3 HK") or its operator ("TSimTech", "Next Link") is one we sell. */
+export const soldProduct = (product: JsonObject) =>
+  SOLD_FAMILIES.map(familyKey).includes(familyKey(str(product.productFamilyName))) ||
+  SOLD_PROVIDERS.map(familyKey).includes(familyKey(str(product.providerName)));
 
 /**
  * ACTIVATION_POLICY is prose ("Package activates upon first data usage.",

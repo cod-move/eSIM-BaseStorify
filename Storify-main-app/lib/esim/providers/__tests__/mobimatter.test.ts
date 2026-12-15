@@ -63,7 +63,7 @@ describe("MobiMatter catalogue", () => {
     assert.deepEqual(breakoutCountries("somewhere"), [], "what cannot be read is left out");
   });
 
-  it("syncs only the 3HK product line, and refuses a list that names none", async () => {
+  it("syncs the 3HK product line and the TSimTech and NextLink operators only, and refuses a list that names no line", async () => {
     const list = (products: JsonObject[]) =>
       adapter({ "GET /mobimatter/api/v2/products": () => ({ body: { isSuccess: true, result: products } }) }).mm;
     const products = [
@@ -72,10 +72,15 @@ describe("MobiMatter catalogue", () => {
       { ...PRODUCT, productId: "MM-JP-7", productFamilyName: "Docomo" },
       { ...PRODUCT, productId: "MM-JP-8", productFamilyName: "" },
       { ...PRODUCT, productId: "MM-HK-3", productFamilyName: "3HK", productCategory: "esim_addon" },
+      { ...PRODUCT, productId: "MM-SG-1", productFamilyName: "TSIM-SingTel", providerName: "TSimTech" },
+      { ...PRODUCT, productId: "MM-US-1", productFamilyName: "TELNA_2", providerName: "NextLink" },
+      { ...PRODUCT, productId: "MM-US-2", productFamilyName: "TELNA_8", providerName: "Next Link", productCategory: "esim_addon" },
+      { ...PRODUCT, productId: "MM-MY-1", productFamilyName: "TSIM-UMobile", providerName: "U Mobile" },
+      { ...PRODUCT, productId: "MM-AS-1", productFamilyName: "Airalo-Asialink", providerName: "Airalo" },
     ];
     const synced: string[] = [];
     for await (const plan of list(products).listPlans()) synced.push(plan.providerPlanId);
-    assert.deepEqual(synced, ["MM-HK-1|esim_realtime", "MM-HK-2|esim_realtime"]);
+    assert.deepEqual(synced, ["MM-HK-1|esim_realtime", "MM-HK-2|esim_realtime", "MM-SG-1|esim_realtime", "MM-US-1|esim_realtime"]);
     const unnamed = list([{ ...PRODUCT, productFamilyName: undefined as unknown as JsonValue }]);
     await assert.rejects(async () => {
       for await (const _plan of unnamed.listPlans()) void _plan;
