@@ -34,7 +34,7 @@ export interface HiddenProductRef {
 
 export interface HiddenProductSpec {
   productType: string;
-  settingsKey: "topupProductId" | "walletProductId" | "migratedProductId" | "paymentFeeProductId" | "numberProductId" | "numberTopupProductId";
+  settingsKey: "topupProductId" | "walletProductId" | "migratedProductId" | "paymentFeeProductId" | "numberProductId" | "numberTopupProductId" | "giftCardProductId";
   name: string;
   handle: string;
   shortDescription: string;

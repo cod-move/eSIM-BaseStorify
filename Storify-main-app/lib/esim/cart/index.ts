@@ -33,6 +33,8 @@ import { kycState, variantsNeedingKyc } from "@/lib/esim/kyc/service";
 import { unsellableVariants } from "@/lib/esim/cart/plan-check";
 import { feeLineMethod, isPaymentFeeVariant, paymentFeeFor } from "@/lib/esim/payments/fee-line";
 import { codeLinesRefusal } from "@/lib/esim/codes/stock";
+import { isGiftCardVariant } from "@/lib/esim/gift-cards/product";
+import { giftCardLine, giftChoiceOf } from "@/lib/esim/gift-cards/line";
 
 /**
  * The eSIM side of patch point P10: what Storify's cart and checkout ask about
@@ -135,6 +137,13 @@ export async function esimCartLine(
       if (typeof topup === "string") throw new LineAttributesError(topup);
       return { lineAttributes: { ...topup.lineAttributes }, price: toUnits(topup.priceMinor), variantName: topup.label, singleUnit: true };
     }
+    if (await isGiftCardVariant(line.variantId)) {
+      if ((line.quantity ?? 1) !== 1) throw new LineAttributesError("A gift card is bought one at a time");
+      const gift = await giftCardLine(giftChoiceOf(requested?.giftCard), context.userId);
+      if (typeof gift === "string") throw new LineAttributesError(gift);
+      return { lineAttributes: { ...gift.lineAttributes }, price: toUnits(gift.priceMinor), variantName: gift.label, singleUnit: true };
+    }
+    if (requested?.giftCard) throw new LineAttributesError("This product is not a gift card");
     if (await isWalletVariant(line.variantId)) {
       if ((line.quantity ?? 1) !== 1) throw new LineAttributesError("Add one amount at a time");
       const wallet = await walletLine(requested?.wallet, context.userId);
@@ -233,6 +242,19 @@ export async function esimLinePrices<T extends { productId?: unknown; variantId?
     if (typeof wallet === "string") throw cartRefusal(wallet);
     item.lineAttributes = wallet.lineAttributes;
     prices.set(item, toUnits(wallet.priceMinor));
+  }
+  for (const item of items) {
+    if (!(await isGiftCardVariant(item.variantId))) continue;
+    // A gift card is checked out on its own (lib/esim/wallet/park.ts); a number card's number is held from here.
+    const attributes = item.lineAttributes && typeof item.lineAttributes === "object" ? (item.lineAttributes as EsimLineAttributes) : {};
+    const gift = items.length !== 1
+      ? "Check out a gift card on its own: remove the other items from your cart, or the gift card"
+      : (item.quantity ?? 1) !== 1
+        ? "A gift card is bought one at a time"
+        : await giftCardLine(giftChoiceOf(attributes.giftCard), context.userId ?? undefined, { reserve: true });
+    if (typeof gift === "string") throw cartRefusal(gift);
+    item.lineAttributes = gift.lineAttributes;
+    prices.set(item, toUnits(gift.priceMinor));
   }
   for (const item of items) {
     if (!(await isTopupVariant(item.variantId))) continue;

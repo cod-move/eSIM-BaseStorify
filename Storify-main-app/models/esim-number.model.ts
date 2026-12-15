@@ -50,7 +50,8 @@ export interface IEsimNumber extends mongoose.Document {
   premiumMinor: number;
   status: EsimNumberStatus;
   /** Who it is held for while they pay (NUM-04). */
-  reservation?: { customer: mongoose.Types.ObjectId; until: Date; order?: mongoose.Types.ObjectId } | null;
+  /** `giftCard`: held for a gift card until it is redeemed or closed (lib/esim/gift-cards); not anyone's to buy meanwhile. */
+  reservation?: { customer: mongoose.Types.ObjectId; until: Date; order?: mongoose.Types.ObjectId; giftCard?: mongoose.Types.ObjectId | null } | null;
   customer?: mongoose.Types.ObjectId | null;
   order?: mongoose.Types.ObjectId | null;
   soldAt?: Date | null;
@@ -113,6 +114,7 @@ const EsimNumberSchema = new Schema<IEsimNumber>(
           customer: { type: Schema.Types.ObjectId, ref: "User", required: true },
           until: { type: Date, required: true },
           order: { type: Schema.Types.ObjectId, ref: "Order" },
+          giftCard: { type: Schema.Types.ObjectId, ref: "EsimGiftCard", default: null },
         },
         { _id: false },
       ),

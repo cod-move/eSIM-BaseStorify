@@ -23,6 +23,7 @@ import { planProducts, type PlannedProduct, type VariantPlan } from "@/lib/esim/
 import { ensureCategory } from "@/lib/esim/catalog/category";
 import { ensureTopupProduct } from "@/lib/esim/topup/product";
 import { ensureWalletProduct } from "@/lib/esim/wallet/product";
+import { ensureGiftCardProduct } from "@/lib/esim/gift-cards/product";
 import { coverImages, coverPath } from "@/lib/esim/catalog/cover";
 import { shopperDataType } from "@/lib/esim/catalog/data-kind";
 import { unlimitedMinKbps } from "@/lib/esim/catalog/data-kind-setting";
@@ -408,6 +409,7 @@ export async function publishProducts(options: { productSlugs?: string[]; status
   if (planned.length) {
     await ensureTopupProduct().catch((error) => console.error("[esim] top-up product could not be created:", error));
     await ensureWalletProduct().catch((error) => console.error("[esim] wallet product could not be created:", error));
+    await ensureGiftCardProduct().catch((error) => console.error("[esim] gift card product could not be created:", error));
   }
   // The destination pages read the catalogue through their own cache.
   try {

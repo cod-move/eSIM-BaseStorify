@@ -27,6 +27,7 @@ import { ensureChargeTransaction } from "@/lib/payments/payment-transactions";
 import { notifyOrderCreatedParticipants } from "@/lib/notifications/notifications";
 import { resolveOrderItemCost } from "@/lib/products/item-cost";
 import { orderLineVariantSnapshot } from "@/lib/orders/order-line-variant";
+import { withLineDays } from "@/lib/esim/cart/line-attributes"; // [esim-patch] P10
 import { quantizeToCurrency, roundMoney } from "@/lib/intl/money";
 import { computeTax, type TaxLine } from "@/lib/tax/tax-engine";
 import {
@@ -51,6 +52,8 @@ type AdminOrderLineInput = {
    * for less. Absent, the catalog's.
    */
   price?: number;
+  // [esim-patch] P10 the line's eSIM options (days, a number), copied to the order line: a gift card's redemption order.
+  lineAttributes?: Record<string, unknown>;
 };
 
 export type ResolvedAdminOrderLine = AdminOrderLineInput & {
@@ -341,7 +344,10 @@ export async function createAdminOrder(params: {
         taxRate: lineTaxes.getTaxRate?.(item),
         tax: lineTaxes.getTax?.(item),
         taxParts: lineTaxes.getTaxParts?.(item),
-        ...variantSnapshotOf.get(item),
+        // [esim-patch] P10 eSIM options on the line, and the variant named as bought (the days chosen).
+        ...(item.lineAttributes
+          ? { lineAttributes: item.lineAttributes, ...withLineDays(item, variantSnapshotOf.get(item) ?? {}) }
+          : variantSnapshotOf.get(item)),
       })),
       subOrders: subOrdersToSave,
       shippingAddress: params.shippingAddress,

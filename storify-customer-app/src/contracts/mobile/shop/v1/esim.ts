@@ -1282,3 +1282,111 @@ export const EsimCodeRevealInput = z.object({}).strict();
 export type EsimCodeRevealInput = z.infer<typeof EsimCodeRevealInput>;
 export const EsimCodeRevealed = z.object({ code: z.string() });
 export type EsimCodeRevealed = z.infer<typeof EsimCodeRevealed>;
+
+/*
+ * Gift cards (the website's /account/esims/gift-cards).
+ *
+ * GET /me/esim-gift-cards: the cards the shopper bought and redeemed, and
+ * what they may buy. Buying is a cart line, checked out on its own: PUT
+ * /cart/lines with `shop.product` and `lineAttributes.giftCard` —
+ * `{ kind: "balance", amount }` (cents, between `min` and `max`),
+ * `{ kind: "plan", variantId, days? }` or `{ kind: "number" }` — each with an
+ * optional `message`. The cart prices it; paying makes the card.
+ *
+ * POST /me/esim-gift-cards/check `{ code }`: what a code gives. POST
+ * /me/esim-gift-cards/redeem `{ code }`: redeems it. POST
+ * /me/esim-gift-cards/{id}/reveal: a bought card's full code. POST
+ * /me/esim-gift-cards/{id}/cancel: cancels a bought card nobody redeemed
+ * (refunded to the balance). GET /me/esim-gift-cards/plans?q=: plans a card can
+ * hold, by destination name.
+ */
+export const ESIM_GIFT_KINDS = ["balance", "plan", "number"] as const;
+export const ESIM_GIFT_STATUSES = ["active", "redeeming", "redeemed", "cancelled", "expired"] as const;
+
+export const EsimGiftCard = z.object({
+  id: z.string(),
+  kind: z.enum(ESIM_GIFT_KINDS),
+  status: z.enum(ESIM_GIFT_STATUSES),
+  /** The code's last four characters. */
+  last4: z.string(),
+  /** "$20.00 balance", "Japan · 5GB / 7 days", "A phone number". */
+  title: z.string(),
+  value: Money,
+  message: z.string().optional(),
+  createdAt: z.string(),
+  expiresAt: z.string(),
+  redeemedAt: z.string().optional(),
+  canCancel: z.boolean(),
+  /** What a cancelled or expired card gave back to the buyer's balance. */
+  refund: Money.optional(),
+  redeemOrder: z.object({ id: z.string(), orderNumber: z.string() }).optional(),
+});
+export type EsimGiftCard = z.infer<typeof EsimGiftCard>;
+
+export const EsimGiftCards = z.object({
+  bought: z.array(EsimGiftCard),
+  redeemed: z.array(EsimGiftCard),
+  shop: z.object({
+    enabled: z.boolean(),
+    kinds: z.array(z.enum(ESIM_GIFT_KINDS)),
+    min: Money,
+    max: Money,
+    presets: z.array(Money),
+    expiryDays: z.number().int(),
+    /** The cart line's product, when buying is on. */
+    product: z.object({ productId: z.string(), variantId: z.string() }).optional(),
+    /** Ordinary numbers in stock, and what a number card costs now. */
+    numbers: z.object({ inStock: z.number().int(), price: Money.optional() }),
+  }),
+});
+export type EsimGiftCards = z.infer<typeof EsimGiftCards>;
+
+export const EsimGiftCodeRequest = z.object({ code: z.string().trim().min(1).max(40) });
+export type EsimGiftCodeRequest = z.infer<typeof EsimGiftCodeRequest>;
+
+export const EsimGiftCheck = z.object({
+  kind: z.enum(ESIM_GIFT_KINDS),
+  title: z.string(),
+  value: Money,
+  message: z.string().optional(),
+  expiresAt: z.string(),
+});
+export type EsimGiftCheck = z.infer<typeof EsimGiftCheck>;
+
+export const EsimGiftRedeemResult = z.object({
+  kind: z.enum(ESIM_GIFT_KINDS),
+  title: z.string(),
+  value: Money,
+  /** A plan or number card: the order it was given as (at no charge). */
+  orderId: z.string().optional(),
+  orderNumber: z.string().optional(),
+});
+export type EsimGiftRedeemResult = z.infer<typeof EsimGiftRedeemResult>;
+
+export const EsimGiftEmptyInput = z.object({}).strict();
+export type EsimGiftEmptyInput = z.infer<typeof EsimGiftEmptyInput>;
+export const EsimGiftCode = z.object({ code: z.string() });
+export type EsimGiftCode = z.infer<typeof EsimGiftCode>;
+export const EsimGiftCancelResult = z.object({ refund: Money.optional() });
+export type EsimGiftCancelResult = z.infer<typeof EsimGiftCancelResult>;
+
+export const EsimGiftPlansQuery = z.object({ q: z.string().max(60).optional() });
+export type EsimGiftPlansQuery = z.infer<typeof EsimGiftPlansQuery>;
+export const EsimGiftPlans = z.object({
+  products: z.array(
+    z.object({
+      productId: z.string(),
+      title: z.string(),
+      variants: z.array(
+        z.object({
+          variantId: z.string(),
+          name: z.string(),
+          /** The fixed plan's price; for a day-priced plan, its default days' price. */
+          price: Money,
+          perDay: z.object({ minDays: z.number().int(), maxDays: z.number().int(), defaultDays: z.number().int(), pricePerDay: Money }).optional(),
+        }),
+      ),
+    }),
+  ),
+});
+export type EsimGiftPlans = z.infer<typeof EsimGiftPlans>;

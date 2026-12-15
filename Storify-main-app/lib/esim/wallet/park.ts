@@ -8,6 +8,7 @@ import { findTopupProduct } from "@/lib/esim/topup/product";
 import { findNumberTopupProduct } from "@/lib/esim/numbers/product";
 import { findPaymentFeeProduct } from "@/lib/esim/payments/fee-line";
 import { mixesTopup } from "@/lib/esim/wallet/mixed";
+import { findGiftCardProduct } from "@/lib/esim/gift-cards/product";
 
 /**
  * A top-up is checked out on its own: an eSIM's data top-up (TOP-03), a
@@ -28,9 +29,9 @@ async function walletVariantId(): Promise<string | null> {
   return (await findWalletProduct())?.variantId ?? null;
 }
 
-/** The variants of the three top-up products that exist. */
+/** The variants of the three top-up products and the gift card product that exist: each is checked out on its own. */
 async function topupVariantIds(): Promise<Set<string>> {
-  const products = await Promise.all([findTopupProduct(), findNumberTopupProduct(), findWalletProduct()]);
+  const products = await Promise.all([findTopupProduct(), findNumberTopupProduct(), findWalletProduct(), findGiftCardProduct()]);
   return new Set(products.flatMap((product) => (product?.variantId ? [String(product.variantId)] : [])));
 }
 

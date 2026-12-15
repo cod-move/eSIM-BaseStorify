@@ -27,6 +27,8 @@ import { restoreAfterTopupOrder } from "@/lib/esim/wallet/park";
 import { runTelegramDeletions } from "@/lib/esim/telegram/deletions";
 import { EsimCodeOrder } from "@/models/esim-code.model";
 import { enqueueOrderCodes, processCodeJobs, sweepUnqueuedCodeOrders } from "@/lib/esim/codes/fulfil";
+import { findGiftCardProduct } from "@/lib/esim/gift-cards/product";
+import { giftCardsDue, issueOrderGiftCards, runGiftCardHousekeeping } from "@/lib/esim/gift-cards/service";
 
 /**
  * The two ways eSIM fulfilment is driven. Payment settlement calls the first
@@ -41,12 +43,16 @@ import { enqueueOrderCodes, processCodeJobs, sweepUnqueuedCodeOrders } from "@/l
  * `esimFulfilOrder`, which credits it after the response.
  */
 export async function esimQueueOrder(orderId: string): Promise<number> {
-  return (await enqueueOrderFulfillment(orderId)) + (await enqueueOrderTopups(orderId)) + (await enqueueOrderNumbers(orderId)) + (await enqueueOrderNumberTopups(orderId)) + (await enqueueOrderCodes(orderId)) + (await walletTopupsDue(orderId));
+  return (await enqueueOrderFulfillment(orderId)) + (await enqueueOrderTopups(orderId)) + (await enqueueOrderNumbers(orderId)) + (await enqueueOrderNumberTopups(orderId)) + (await enqueueOrderCodes(orderId)) + (await walletTopupsDue(orderId)) + (await giftCardsDue(orderId));
 }
 
 /** Buy the order's queued eSIMs and make its top-ups now, then deliver if they all settled. */
 export async function esimFulfilOrder(orderId: string) {
   const wallet = await creditWalletTopups(orderId);
+  const giftCards = await issueOrderGiftCards(orderId).catch((error) => {
+    console.error("Gift cards could not be made:", error);
+    return 0;
+  });
   const numbers = await processNumberJobs({ orderId });
   const codes = await processCodeJobs({ orderId });
   const numberOps = await processNumberOps({ orderId, budgetMs: 10_000 });
@@ -56,7 +62,7 @@ export async function esimFulfilOrder(orderId: string) {
   await settleOrderDelivery(orderId);
   // The lines set aside for a top-up go back in the shopper's cart.
   await restoreAfterTopupOrder(orderId).catch(console.error);
-  return { ...result, topups, wallet, numbers, numberOps, codes };
+  return { ...result, topups, wallet, giftCards, numbers, numberOps, codes };
 }
 
 /** How far back the cron looks for paid orders whose jobs were never queued. */
@@ -81,7 +87,8 @@ async function sweepUnqueuedOrders(): Promise<number> {
   const numberTopupProduct = await findNumberTopupProduct();
   if (numberTopupProduct) linked.add(numberTopupProduct.variantId);
   const walletProduct = await findWalletProduct();
-  if (!linked.size && !walletProduct) return codeLines;
+  const giftProduct = await findGiftCardProduct();
+  if (!linked.size && !walletProduct && !giftProduct) return codeLines;
   const orders = await Order.find({ paymentStatus: PAYMENT_STATUS.PAID, updatedAt: { $gte: since } })
     .select({ "items.variantId": 1 })
     .lean<Array<{ _id: Types.ObjectId; items: Array<{ variantId?: unknown }> }>>();
@@ -90,6 +97,15 @@ async function sweepUnqueuedOrders(): Promise<number> {
   if (walletProduct) {
     for (const order of orders.filter((entry) => entry.items.some((item) => String(item.variantId ?? "") === walletProduct.variantId))) {
       added += (await creditWalletTopups(order._id)).credited;
+    }
+  }
+  // A gift card never made (the same): made now. Idempotent.
+  if (giftProduct) {
+    for (const order of orders.filter((entry) => entry.items.some((item) => String(item.variantId ?? "") === giftProduct.variantId))) {
+      added += await issueOrderGiftCards(order._id).catch((error) => {
+        console.error("Gift card sweep failed:", error);
+        return 0;
+      });
     }
   }
   const withEsim = orders.filter((order) => order.items.some((item) => linked.has(String(item.variantId ?? ""))));
@@ -131,6 +147,11 @@ export async function runFulfilmentCron() {
   const numberRequests = await processNumberRequests({ limit: 50, budgetMs: 10_000 });
   // NUM-04: holds nobody paid for go back on sale.
   const released = await releaseExpiredReservations();
+  // Gift cards past their day run out (a bought one is refunded to its buyer).
+  const giftCards = await runGiftCardHousekeeping().catch((error) => {
+    console.error("Gift card housekeeping failed:", error);
+    return { expired: 0, unstuck: 0 };
+  });
   // The Telegram rewards group: check-ins and the bot's answers whose time is up are deleted.
   const telegramDeleted = await runTelegramDeletions().catch((error) => {
     console.error("Telegram message deletion failed:", error);
@@ -140,5 +161,5 @@ export async function runFulfilmentCron() {
   for (const orderId of new Set([...result.orders, ...topups.orders, ...numbers.orders, ...numberOps.orders, ...codes.orders, ...(await unrefundedOrders())])) {
     deliveries[orderId] = await settleOrderDelivery(orderId);
   }
-  return { swept, ...result, topups, codes, numbers: { ...numbers, released, ops: numberOps, transfers: cardTransfers, adjustments: cardAdjustments, requests: numberRequests }, telegramDeleted, deliveries };
+  return { swept, ...result, topups, codes, giftCards, numbers: { ...numbers, released, ops: numberOps, transfers: cardTransfers, adjustments: cardAdjustments, requests: numberRequests }, telegramDeleted, deliveries };
 }

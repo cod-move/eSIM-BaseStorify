@@ -68,12 +68,16 @@ export interface IEsimSettings extends mongoose.Document {
   numberProductId: mongoose.Types.ObjectId | null;
   /** The hidden store product a number's recharge or data package is sold as (lib/esim/numbers/product.ts). */
   numberTopupProductId: mongoose.Types.ObjectId | null;
+  /** The hidden store product a gift card is sold as (lib/esim/gift-cards/product.ts). */
+  giftCardProductId: mongoose.Types.ObjectId | null;
   /** Payment fees per checkout method (lib/esim/payments/fee-rules.ts): cents and percent. */
   paymentFees: Array<{ method: string; fixedMinor: number; percent: number }>;
   /** How checkout lists its payment methods (lib/esim/payments/checkout-display.ts): order, default and icons. */
   checkoutDisplay: { order: string[]; defaultMethod: string | null; icons: Array<{ method: string; url: string }>; webHidden: string[]; appHidden: string[] };
   /** Wallet top-ups (WAL-01): on/off, the amounts allowed and the fee, in cents and percent. */
   wallet: { enabled: boolean; minMinor: number; maxMinor: number; feeFixedMinor: number; feePercent: number };
+  /** Gift cards (lib/esim/gift-cards): whether shoppers may buy them, the kinds offered, how long they last, the balance amounts. */
+  giftCards?: { enabled: boolean; kinds: string[]; expiryDays: number; balanceMinMinor: number; balanceMaxMinor: number } | null;
   /** Paying in another currency (lib/esim/payments/pay-currency.ts): offered currencies, the default and the markup. */
   payCurrency: { enabled: string[]; defaultCurrency: string; markupPercent: number };
   /** Referrals (REF-02/06): see lib/esim/referral/rules.ts for what each setting means. */
@@ -148,6 +152,7 @@ const EsimSettingsSchema = new Schema<IEsimSettings>(
     paymentFeeProductId: { type: Schema.Types.ObjectId, ref: "Product", default: null },
     numberProductId: { type: Schema.Types.ObjectId, ref: "Product", default: null },
     numberTopupProductId: { type: Schema.Types.ObjectId, ref: "Product", default: null },
+    giftCardProductId: { type: Schema.Types.ObjectId, ref: "Product", default: null },
     paymentFees: {
       type: [
         {
@@ -181,6 +186,13 @@ const EsimSettingsSchema = new Schema<IEsimSettings>(
       maxMinor: { type: Number, default: 100_000, min: 100 },
       feeFixedMinor: { type: Number, default: 0, min: 0 },
       feePercent: { type: Number, default: 0, min: 0, max: 50 },
+    },
+    giftCards: {
+      enabled: { type: Boolean, default: true },
+      kinds: { type: [{ type: String, enum: ["balance", "plan", "number"] }], default: ["balance", "plan", "number"] },
+      expiryDays: { type: Number, default: 365, min: 1, max: 3650 },
+      balanceMinMinor: { type: Number, default: 500, min: 100 },
+      balanceMaxMinor: { type: Number, default: 50_000, min: 100 },
     },
     referral: {
       enabled: { type: Boolean, default: false },

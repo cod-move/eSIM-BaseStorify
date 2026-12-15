@@ -42,6 +42,8 @@ export interface NumberLineSnapshot extends NumberLineChoice {
   /** The package's price in the card currency. */
   packetMinor?: number;
   packetUsdMinor: number;
+  /** Set on the line of a gift card's redemption order (lib/esim/gift-cards): the card the number is held for. Never taken from a request. */
+  giftCard?: string;
 }
 
 /**

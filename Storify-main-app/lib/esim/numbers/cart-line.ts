@@ -45,7 +45,7 @@ function obtainable(userId: string, now: Date): Record<string, unknown> {
   return {
     $or: [
       { status: "available" },
-      { status: "reserved", "reservation.customer": new mongoose.Types.ObjectId(userId) },
+      { status: "reserved", "reservation.customer": new mongoose.Types.ObjectId(userId), "reservation.giftCard": null },
       { status: "reserved", "reservation.until": { $lt: now } },
     ],
   };

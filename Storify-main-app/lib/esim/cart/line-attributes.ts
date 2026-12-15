@@ -3,6 +3,8 @@ import { daysPriceMinor } from "@/lib/esim/pricing/day-discount";
 import { parseNumberChoice, type NumberLineChoice, type NumberLineSnapshot } from "@/lib/esim/numbers/line";
 import type { NumberTopupChoice, NumberTopupSnapshot } from "@/lib/esim/numbers/topup-choice";
 import { parseNumberTopupChoice } from "@/lib/esim/numbers/topup-choice";
+import { giftChoiceFrom, type GiftCardChoice } from "@/lib/esim/gift-cards/rules";
+import type { GiftCardLineSnapshot } from "@/lib/esim/gift-cards/line";
 
 /**
  * What a cart or order line carries in its generic `lineAttributes` field
@@ -21,6 +23,9 @@ import { parseNumberTopupChoice } from "@/lib/esim/numbers/topup-choice";
  *   priced snapshot and adds `label`.
  * - `numberTopup`: credit or a data package for a number the shopper owns
  *   (NUM-08/09, lib/esim/numbers/topup.ts); settled the same way.
+ * - `giftCard`: a gift card (lib/esim/gift-cards/line.ts): balance, a plan
+ *   or a number. Settled to what the card gives; a balance card's line also
+ *   gets `wallet` and `walletFee: 0` from the server (booked as owed).
  *
  * A cart holds one line per variant, as Storify's cart does. Adding the same
  * variant again with other days replaces the days (the shopper changed their
@@ -38,6 +43,7 @@ export interface EsimLineAttributes {
   activateOn?: string;
   number?: NumberLineChoice | NumberLineSnapshot;
   numberTopup?: NumberTopupChoice | NumberTopupSnapshot;
+  giftCard?: GiftCardChoice | GiftCardLineSnapshot;
 }
 
 /** The earliest and latest start date a shopper may pick: from tomorrow, up to 180 days ahead (UTC days). */
@@ -95,6 +101,12 @@ export function parseLineAttributes(input: unknown): EsimLineAttributes | null {
       } catch (error) {
         throw new LineAttributesError(error instanceof Error ? error.message : "Choose the number to top up");
       }
+    } else if (key === "giftCard") {
+      try {
+        parsed.giftCard = giftChoiceFrom(value);
+      } catch (error) {
+        throw new LineAttributesError(error instanceof Error ? error.message : "Choose what the gift card gives");
+      }
     } else if (key === "topup") {
       if (typeof value !== "string" || !/^[a-f0-9]{24}$/i.test(value)) throw new LineAttributesError("Unknown top-up");
       parsed.topup = value;
@@ -104,6 +116,10 @@ export function parseLineAttributes(input: unknown): EsimLineAttributes | null {
   }
   if (parsed.days !== undefined && parsed.topup !== undefined) {
     throw new LineAttributesError("A top-up takes no number of days");
+  }
+  if (parsed.giftCard !== undefined) {
+    // A gift card takes nothing else; the server adds the rest (a stored balance line's `wallet` is its own).
+    return { giftCard: parsed.giftCard };
   }
   if (parsed.wallet !== undefined && (parsed.days !== undefined || parsed.topup !== undefined || parsed.activateOn !== undefined)) {
     throw new LineAttributesError("A wallet top-up takes no other options");
@@ -186,7 +202,7 @@ export function withLineDays<S extends VariantSnapshot>(line: { lineAttributes?:
   const attributes = line.lineAttributes && typeof line.lineAttributes === "object"
     ? (line.lineAttributes as EsimLineAttributes)
     : undefined;
-  const label = (attributes?.topup || attributes?.wallet || attributes?.number || attributes?.numberTopup) && typeof attributes.label === "string" ? attributes.label : null;
+  const label = (attributes?.topup || attributes?.wallet || attributes?.number || attributes?.numberTopup || attributes?.giftCard) && typeof attributes.label === "string" ? attributes.label : null;
   if (label) {
     return {
       ...snapshot,

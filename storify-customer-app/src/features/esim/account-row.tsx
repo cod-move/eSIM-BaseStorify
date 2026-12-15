@@ -76,6 +76,14 @@ export function useEsimAccountRows() {
         onPress={() => router.push('/account/esims/referrals')}
       />
     ),
+    giftCards: (
+      <NavRow
+        key="gift-cards"
+        icon="tag"
+        title={t('giftCards.title')}
+        onPress={() => router.push('/account/esims/gift-cards')}
+      />
+    ),
     verification: (
       <NavRow
         key="verification"

@@ -1,9 +1,11 @@
 import "server-only";
 
+import type { QueryFilter } from "mongoose";
+
 import { mongoose } from "@/lib/db";
 import { ORDER_STATUS, PAYMENT_STATUS } from "@/config/app.config";
 import { Order } from "@/models";
-import { EsimNumber } from "@/models/esim-number.model";
+import { EsimNumber, type IEsimNumber } from "@/models/esim-number.model";
 import { EsimNumberOrder, type IEsimNumberOrder } from "@/models/esim-number-order.model";
 import { findNumberProduct } from "@/lib/esim/numbers/product";
 import type { EsimLineAttributes } from "@/lib/esim/cart/line-attributes";
@@ -61,7 +63,7 @@ export async function enqueueOrderNumbers(orderId: unknown): Promise<number> {
       ? "The order line names no number"
       : !customer
         ? "A number needs an account; the order has none"
-        : !(priceMinor > 0)
+        : !(priceMinor > 0) && !line?.giftCard
           ? "The line was not charged"
           : null;
     const fields = {
@@ -93,16 +95,18 @@ async function handOver(job: IEsimNumberOrder, now: Date): Promise<boolean> {
   if (!job.number || !job.customer) return false;
   const mine = await EsimNumber.exists({ _id: job.number, customer: job.customer, order: job.order });
   if (mine) return true;
+  const anyOf: QueryFilter<IEsimNumber>[] = [
+    { status: "available" },
+    { status: "reserved", "reservation.customer": job.customer, "reservation.giftCard": null },
+    { status: "reserved", "reservation.until": { $lt: now } },
+  ];
+  // A gift card's number, held for the card this order redeems (lib/esim/gift-cards).
+  if (job.line?.giftCard && mongoose.isValidObjectId(job.line.giftCard)) {
+    anyOf.push({ status: "reserved", "reservation.giftCard": new mongoose.Types.ObjectId(job.line.giftCard) });
+  }
+  const free: QueryFilter<IEsimNumber> = { _id: job.number, customer: null, $or: anyOf };
   const taken = await EsimNumber.findOneAndUpdate(
-    {
-      _id: job.number,
-      customer: null,
-      $or: [
-        { status: "available" },
-        { status: "reserved", "reservation.customer": job.customer },
-        { status: "reserved", "reservation.until": { $lt: now } },
-      ],
-    },
+    free,
     { $set: { status: "sold", customer: job.customer, order: job.order, soldAt: now, reservation: null } },
     { returnDocument: "after" },
   ).lean();

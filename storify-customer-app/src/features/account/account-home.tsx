@@ -99,6 +99,7 @@ export function ShopperAccount({ shopper }: { shopper: Shopper }) {
         {esimRows.balance}
         {esimRows.rewards}
         {esimRows.invite}
+        {esimRows.giftCards}
       </MenuGroup>
       <MenuGroup title={groups.account}>
         <NavRow icon="user" title={t('profile')} onPress={go('/account/profile')} />

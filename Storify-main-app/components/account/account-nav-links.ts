@@ -77,6 +77,13 @@ export const dashboardLinks: AccountNavLink[] = [
     href: "/account/esims/referrals",
     icon: UserPlus,
   },
+  // [esim-patch] P11 Gift cards: buy one, redeem one.
+  {
+    labelKey: "esim.giftCards.title",
+    labelFallback: "Gift cards",
+    href: "/account/esims/gift-cards",
+    icon: Gift,
+  },
   {
     labelKey: "common.notifications",
     href: "/account/notifications",
