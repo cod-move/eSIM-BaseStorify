@@ -1171,7 +1171,7 @@
       "seeBalance": "Duba ma'auni na",
       "redeemedNumber": "Ana kunna lambar wayarka. Za ta bayyana a eSIM ɗina nan ba da jimawa ba.",
       "redeemedPlan": "Ana fitar da eSIM ɗinka. Zai bayyana a eSIM ɗina nan ba da jimawa ba.",
-      "kindBalance": "Ma'auni",
+      "kindBalance": "Kuɗin kyauta",
       "kindPlan": "Tsarin eSIM",
       "kindNumber": "Lambar waya",
       "buy": "Sayi katin kyauta",
@@ -1200,7 +1200,8 @@
       "noPlans": "Ba a sami tsari ba.",
       "perDay": "{price}/rana",
       "days": "Kwanaki",
-      "daysRange": "Tsakanin kwanaki {min} da {max}"
+      "daysRange": "Tsakanin kwanaki {min} da {max}",
+      "kindBalanceHint": "Da zarar an fanshe shi, kuɗin kyautar zai shiga ma'aunin walat ɗin wanda aka ba kai tsaye."
     }
   },
   "admin": {

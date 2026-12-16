@@ -1171,7 +1171,7 @@
       "seeBalance": "Angalia salio langu",
       "redeemedNumber": "Namba yako ya simu inawashwa. Itaonekana kwenye eSIM Zangu baada ya muda mfupi.",
       "redeemedPlan": "eSIM yako inatolewa. Itaonekana kwenye eSIM Zangu baada ya muda mfupi.",
-      "kindBalance": "Salio",
+      "kindBalance": "Pesa za zawadi",
       "kindPlan": "Kifurushi cha eSIM",
       "kindNumber": "Namba ya simu",
       "buy": "Nunua kadi ya zawadi",
@@ -1200,7 +1200,8 @@
       "noPlans": "Hakuna vifurushi vilivyopatikana.",
       "perDay": "{price}/siku",
       "days": "Siku",
-      "daysRange": "Kati ya siku {min} na {max}"
+      "daysRange": "Kati ya siku {min} na {max}",
+      "kindBalanceHint": "Zikikombolewa, pesa za zawadi huingia moja kwa moja kwenye salio la pochi la mpokeaji."
     }
   },
   "admin": {

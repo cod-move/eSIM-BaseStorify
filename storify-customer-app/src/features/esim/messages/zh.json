@@ -620,7 +620,7 @@
     "pageOf": "第 {page} / {pages} 页",
     "giftCards": {
       "title": "礼品卡",
-      "description": "礼品卡可以给兑换的人余额、一个 eSIM 套餐或一个手机号码。",
+      "description": "礼品卡可以给兑换的人一笔礼金、一个 eSIM 套餐或一个手机号码。",
       "bought": "我购买的礼品卡",
       "noneBought": "你还没有购买过礼品卡。",
       "redeemedTitle": "我兑换的礼品卡",
@@ -633,7 +633,7 @@
       "seeBalance": "查看余额",
       "redeemedNumber": "你的手机号码正在开通，稍后会出现在「我的 eSIM」里。",
       "redeemedPlan": "你的 eSIM 正在开卡，稍后会出现在「我的 eSIM」里。",
-      "kindBalance": "余额",
+      "kindBalance": "赠送礼金",
       "kindPlan": "eSIM 套餐",
       "kindNumber": "手机号码",
       "buy": "购买礼品卡",
@@ -680,7 +680,9 @@
       "searching": "搜索中…",
       "copy": "复制",
       "keep": "保留",
-      "failed": "出错了，请再试一次。"
-    }
+      "failed": "出错了，请再试一次。",
+      "kindBalanceHint": "礼金兑换后直接进入对方的钱包余额。"
+    },
+    "menuShopping": "购物与服务"
   }
 }

@@ -196,9 +196,9 @@ export const giftCardPlansRoute = defineRoute({
   cache: { kind: "private" },
   input: EsimGiftPlansQuery,
   output: EsimGiftPlans,
-  handler: async ({ input }) => {
+  handler: async ({ input, locale }) => {
     await connectDB();
-    const products = await searchGiftPlans(input.q ?? "");
+    const products = await searchGiftPlans(input.q ?? "", { locale });
     return {
       products: products.map((product) => ({
         productId: product.productId,

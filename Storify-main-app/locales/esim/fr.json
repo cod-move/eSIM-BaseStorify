@@ -1171,7 +1171,7 @@
       "seeBalance": "Voir mon solde",
       "redeemedNumber": "Votre numéro est en cours d'activation. Il apparaîtra dans Mes eSIM dans un instant.",
       "redeemedPlan": "Votre eSIM est en cours d'émission. Elle apparaîtra dans Mes eSIM dans un instant.",
-      "kindBalance": "Solde",
+      "kindBalance": "Argent cadeau",
       "kindPlan": "Forfait eSIM",
       "kindNumber": "Numéro de téléphone",
       "buy": "Acheter une carte cadeau",
@@ -1200,7 +1200,8 @@
       "noPlans": "Aucun forfait trouvé.",
       "perDay": "{price}/jour",
       "days": "Jours",
-      "daysRange": "Entre {min} et {max} jours"
+      "daysRange": "Entre {min} et {max} jours",
+      "kindBalanceHint": "Une fois utilisé, l'argent cadeau est versé directement sur le solde du portefeuille du destinataire."
     }
   },
   "admin": {

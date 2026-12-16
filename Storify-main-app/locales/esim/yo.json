@@ -1171,7 +1171,7 @@
       "seeBalance": "Wo àkọọ́lẹ̀ mi",
       "redeemedNumber": "A ń ṣí nọ́mbà fóònù rẹ. Yóò hàn nínú eSIM mi láìpẹ́.",
       "redeemedPlan": "A ń fún ọ ní eSIM rẹ. Yóò hàn nínú eSIM mi láìpẹ́.",
-      "kindBalance": "Àkọọ́lẹ̀",
+      "kindBalance": "Owó ẹ̀bùn",
       "kindPlan": "Ètò eSIM",
       "kindNumber": "Nọ́mbà fóònù",
       "buy": "Ra káàdì ẹ̀bùn",
@@ -1200,7 +1200,8 @@
       "noPlans": "A kò rí ètò kankan.",
       "perDay": "{price}/ọjọ́",
       "days": "Ọjọ́",
-      "daysRange": "Láàrín ọjọ́ {min} sí {max}"
+      "daysRange": "Láàrín ọjọ́ {min} sí {max}",
+      "kindBalanceHint": "Ní kété tí a bá rà á padà, owó ẹ̀bùn náà yóò lọ tààrà sínú iye owó àpamọ́wọ́ ẹni tí ó gbà á."
     }
   },
   "admin": {

@@ -25,6 +25,7 @@ import { useSetCartLine } from '@/features/cart/use-cart';
 import { useErrorMessage } from '@/i18n/use-error-message';
 
 import {
+  giftPlanSearchable,
   useCancelEsimGiftCard,
   useCheckEsimGiftCard,
   useEsimGiftPlans,
@@ -273,6 +274,9 @@ function BuyPanel({ shop }: { shop: EsimGiftCards['shop'] }) {
 
       {kind === 'balance' ? (
         <>
+          <Text variant="caption" className="text-muted">
+            {t('kindBalanceHint')}
+          </Text>
           <View className="flex-row flex-wrap gap-2">
             {shop.presets.map((preset) => (
               <Chip
@@ -393,7 +397,7 @@ function PlanPicker({
         autoCorrect={false}
       />
       {plans.isFetching ? <Text variant="caption">{t('searching')}</Text> : null}
-      {query.trim().length >= 2 && plans.isSuccess && products.length === 0 ? (
+      {giftPlanSearchable(query) && plans.isSuccess && products.length === 0 ? (
         <Text variant="caption" className="text-muted">
           {t('noPlans')}
         </Text>

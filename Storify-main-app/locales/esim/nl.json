@@ -1171,7 +1171,7 @@
       "seeBalance": "Mijn saldo bekijken",
       "redeemedNumber": "Je telefoonnummer wordt geactiveerd. Het verschijnt zo bij Mijn eSIM's.",
       "redeemedPlan": "Je eSIM wordt uitgegeven. Hij verschijnt zo bij Mijn eSIM's.",
-      "kindBalance": "Saldo",
+      "kindBalance": "Geldcadeau",
       "kindPlan": "eSIM-bundel",
       "kindNumber": "Telefoonnummer",
       "buy": "Cadeaukaart kopen",
@@ -1200,7 +1200,8 @@
       "noPlans": "Geen bundels gevonden.",
       "perDay": "{price}/dag",
       "days": "Dagen",
-      "daysRange": "Tussen {min} en {max} dagen"
+      "daysRange": "Tussen {min} en {max} dagen",
+      "kindBalanceHint": "Na inwisselen gaat het geldcadeau direct naar het walletsaldo van de ontvanger."
     }
   },
   "admin": {

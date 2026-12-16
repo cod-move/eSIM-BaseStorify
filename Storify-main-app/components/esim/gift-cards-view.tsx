@@ -210,7 +210,7 @@ function BuyCard({ shop, formatMinor }: { shop: GiftCardsPage["shop"]; formatMin
 
   const label = (entry: GiftKind) =>
     entry === "balance"
-      ? t("esim.giftCards.kindBalance", "Balance")
+      ? t("esim.giftCards.kindBalance", "Gift money")
       : entry === "plan"
         ? t("esim.giftCards.kindPlan", "eSIM plan")
         : t("esim.giftCards.kindNumber", "Phone number");
@@ -264,6 +264,9 @@ function BuyCard({ shop, formatMinor }: { shop: GiftCardsPage["shop"]; formatMin
         </div>
         {kind === "balance" ? (
           <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              {t("esim.giftCards.kindBalanceHint", "Once redeemed, the gift money goes straight into the recipient's wallet balance.")}
+            </p>
             {presets.length ? (
               <div className="flex flex-wrap gap-2">
                 {presets.map((value) => (

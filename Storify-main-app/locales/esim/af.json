@@ -1171,7 +1171,7 @@
       "seeBalance": "Sien my saldo",
       "redeemedNumber": "Jou telefoonnommer word opgestel. Dit sal binnekort onder My eSIM’s verskyn.",
       "redeemedPlan": "Jou eSIM word uitgereik. Dit sal binnekort onder My eSIM’s verskyn.",
-      "kindBalance": "Saldo",
+      "kindBalance": "Geskenkgeld",
       "kindPlan": "eSIM-pakket",
       "kindNumber": "Telefoonnommer",
       "buy": "Koop ’n geskenkkaart",
@@ -1200,7 +1200,8 @@
       "noPlans": "Geen pakkette gevind nie.",
       "perDay": "{price}/dag",
       "days": "Dae",
-      "daysRange": "Tussen {min} en {max} dae"
+      "daysRange": "Tussen {min} en {max} dae",
+      "kindBalanceHint": "Sodra dit ingewissel is, gaan die geskenkgeld direk na die ontvanger se beursiesaldo."
     }
   },
   "admin": {

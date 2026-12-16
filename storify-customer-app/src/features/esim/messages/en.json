@@ -633,7 +633,7 @@
       "seeBalance": "See my balance",
       "redeemedNumber": "Your phone number is being set up. It will appear in My eSIMs in a moment.",
       "redeemedPlan": "Your eSIM is being issued. It will appear in My eSIMs in a moment.",
-      "kindBalance": "Balance",
+      "kindBalance": "Gift money",
       "kindPlan": "eSIM plan",
       "kindNumber": "Phone number",
       "buy": "Buy a gift card",
@@ -680,7 +680,9 @@
       "searching": "Searching…",
       "copy": "Copy",
       "keep": "Keep it",
-      "failed": "Something went wrong. Please try again."
-    }
+      "failed": "Something went wrong. Please try again.",
+      "kindBalanceHint": "Once redeemed, the gift money goes straight into the recipient's wallet balance."
+    },
+    "menuShopping": "Shopping & help"
   }
 }

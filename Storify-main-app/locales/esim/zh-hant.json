@@ -1168,7 +1168,7 @@
     },
     "giftCards": {
       "title": "禮品卡",
-      "description": "禮品卡可以給兌換的人餘額、一個 eSIM 方案或一個手機號碼。",
+      "description": "禮品卡可以給兌換的人一筆禮金、一個 eSIM 套餐或一個手機號碼。",
       "bought": "我購買的禮品卡",
       "noneBought": "你還沒有購買過禮品卡。",
       "redeemedTitle": "我兌換的禮品卡",
@@ -1182,7 +1182,7 @@
       "seeBalance": "查看餘額",
       "redeemedNumber": "你的手機號碼正在開通，稍後會出現在「我的 eSIM」裡。",
       "redeemedPlan": "你的 eSIM 正在開卡，稍後會出現在「我的 eSIM」裡。",
-      "kindBalance": "餘額",
+      "kindBalance": "贈送禮金",
       "kindPlan": "eSIM 方案",
       "kindNumber": "手機號碼",
       "buy": "購買禮品卡",
@@ -1211,7 +1211,8 @@
       "noPlans": "沒有找到方案。",
       "perDay": "{price}/天",
       "days": "天數",
-      "daysRange": "{min} 到 {max} 天"
+      "daysRange": "{min} 到 {max} 天",
+      "kindBalanceHint": "禮金兌換後直接進入對方的錢包餘額。"
     }
   },
   "admin": {
@@ -2246,7 +2247,7 @@
       "codesVendorHint": "只能設定你自己的商品。因卡密不足而退款（或你在這裡改為退款）的那件，退款從這筆訂單應付給你的金額裡扣除。",
       "codesAdminHint": "這裡只能設定平台自營商品；子商戶在自己後台的「商品 → 卡密」設定他們的商品，他們的卡密商品也會列在這裡，並標出商戶名稱。",
       "codesSeller": "商戶：{name}",
-      "giftKindBalance": "餘額",
+      "giftKindBalance": "贈送禮金",
       "giftKindPlan": "eSIM 方案",
       "giftKindNumber": "手機號碼",
       "giftActive": "有效",
@@ -2260,7 +2261,7 @@
       "giftCancel": "取消禮品卡",
       "giftCancelledToast": "禮品卡已取消",
       "giftAll": "全部",
-      "giftCardsHint": "禮品卡卡密可兌換餘額、eSIM 方案或手機號碼。顧客在結帳頁購買；這裡生成的卡免費。顧客購買的卡被取消或過期時，金額退回買家餘額。",
+      "giftCardsHint": "禮品卡卡密可兌換禮金（進入錢包餘額）、eSIM 方案或手機號碼。顧客在結帳頁購買；這裡生成的卡免費。顧客購買的卡被取消或過期時，金額退回買家餘額。",
       "giftMake": "生成禮品卡",
       "giftSearch": "卡密後 4 碼、電子郵件、訂單號或備註",
       "giftAllKinds": "全部類型",
@@ -2294,8 +2295,9 @@
       "giftShopHint": "登入的顧客在「我的 eSIM → 禮品卡」購買，並在結帳頁付款。不影響這裡生成的卡。",
       "giftShopEnabled": "允許顧客購買禮品卡",
       "giftExpiryDays": "有效天數",
-      "giftBalanceMin": "餘額卡最小金額",
-      "giftBalanceMax": "餘額卡最大金額"
+      "giftBalanceMin": "禮金卡最小金額",
+      "giftBalanceMax": "禮金卡最大金額",
+      "giftKindBalanceHint": "禮金兌換後直接進入對方的錢包餘額。"
     },
     "sidebar": {
       "esim": "eSIM",

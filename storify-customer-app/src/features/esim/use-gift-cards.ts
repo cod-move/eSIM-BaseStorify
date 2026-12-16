@@ -63,7 +63,11 @@ export function useCancelEsimGiftCard() {
   });
 }
 
-/** Plans a card can hold, once the shopper typed two letters. */
+/** Two letters, or one character of a script without spaces ("日"). */
+export const giftPlanSearchable = (query: string) =>
+  query.trim().length >= 2 || /[^\u0000-\u024f]/.test(query.trim());
+
+/** Plans a card can hold, once the shopper typed enough (`giftPlanSearchable`). */
 export function useEsimGiftPlans(q: string) {
   const locale = useLocale();
   const query = q.trim();
@@ -71,6 +75,6 @@ export function useEsimGiftPlans(q: string) {
     queryKey: queryKeys.esimGiftPlans(locale, query),
     queryFn: ({ signal }) => searchEsimGiftPlans(locale, query, signal),
     staleTime: STALE.private,
-    enabled: query.length >= 2,
+    enabled: giftPlanSearchable(query),
   });
 }

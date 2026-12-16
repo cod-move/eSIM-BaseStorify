@@ -1171,7 +1171,7 @@
       "seeBalance": "Bona ibhalansi yami",
       "redeemedNumber": "Inombolo yakho yocingo iyasethwa. Izovela ku-eSIM zami maduze.",
       "redeemedPlan": "I-eSIM yakho iyakhishwa. Izovela ku-eSIM zami maduze.",
-      "kindBalance": "Ibhalansi",
+      "kindBalance": "Imali yesipho",
       "kindPlan": "Uhlelo lwe-eSIM",
       "kindNumber": "Inombolo yocingo",
       "buy": "Thenga ikhadi lesipho",
@@ -1200,7 +1200,8 @@
       "noPlans": "Azikho izinhlelo ezitholakele.",
       "perDay": "{price}/ngosuku",
       "days": "Izinsuku",
-      "daysRange": "Phakathi kwezinsuku ezingu-{min} no-{max}"
+      "daysRange": "Phakathi kwezinsuku ezingu-{min} no-{max}",
+      "kindBalanceHint": "Uma isihlengiwe, imali yesipho ingena ngqo kubhalansi yesikhwama somamukeli."
     }
   },
   "admin": {

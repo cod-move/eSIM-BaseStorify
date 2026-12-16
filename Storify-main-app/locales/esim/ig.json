@@ -1171,7 +1171,7 @@
       "seeBalance": "Lee ego fọdụrụ m",
       "redeemedNumber": "A na-emeghe nọmba ekwentị gị. Ọ ga-apụta na eSIM m n'oge na-adịghị anya.",
       "redeemedPlan": "A na-enye eSIM gị. Ọ ga-apụta na eSIM m n'oge na-adịghị anya.",
-      "kindBalance": "Ego fọdụrụ",
+      "kindBalance": "Ego onyinye",
       "kindPlan": "Atụmatụ eSIM",
       "kindNumber": "Nọmba ekwentị",
       "buy": "Zụta kaadị onyinye",
@@ -1200,7 +1200,8 @@
       "noPlans": "Ahụghị atụmatụ ọ bụla.",
       "perDay": "{price}/ụbọchị",
       "days": "Ụbọchị",
-      "daysRange": "N'etiti ụbọchị {min} na {max}"
+      "daysRange": "N'etiti ụbọchị {min} na {max}",
+      "kindBalanceHint": "Ozugbo a gbapụtara ya, ego onyinye ahụ na-abanye ozugbo n'ego obere akpa onye nnata."
     }
   },
   "admin": {

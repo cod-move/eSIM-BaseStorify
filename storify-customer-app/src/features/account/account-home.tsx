@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Button } from '@/components/ui/button';
+import { Divider } from '@/components/ui/divider'; // [esim-patch] P23
 import { Icon } from '@/components/ui/icon';
 import { NavRow, RowGroup } from '@/components/ui/rows';
 import { SectionHeader } from '@/components/ui/section-header';
@@ -12,13 +13,18 @@ import { Text } from '@/components/ui/text';
 import { useSignOut } from '@/features/auth/use-sign-out';
 
 import { AccountBell } from './account-bell';
-import { AccountPicture, Avatar, QuickTile, Tile } from './account-parts';
+import { AccountPicture, Avatar, Tile } from './account-parts';
 import { PolicyRows } from './policy-rows';
 import { MessagesTile } from './tiles/messages-tile';
 import { usePreferencesRow } from './tiles/preferences-row';
-import { ReturnsTile } from './tiles/returns-tile';
-import { ReviewsTile } from './tiles/reviews-tile';
-import { MenuGroup, useEsimAccountRows, useMenuGroupTitles } from '@/features/esim/account-row'; // [esim-patch] P23
+// [esim-patch] P23 the eSIM module's tiles and rows; returns and the old quick tiles are off the tab.
+import {
+  EsimPurchaseTile,
+  EsimQuickTiles,
+  MenuGroup,
+  useEsimAccountRows,
+  useMenuGroupTitles,
+} from '@/features/esim/account-row';
 
 const WISHLIST = '/account/wishlist';
 const ORDERS = '/account/orders';
@@ -32,6 +38,7 @@ type Shopper = { name: string; imageUrl: string | undefined };
 /** The signed-in Account tab. */
 export function ShopperAccount({ shopper }: { shopper: Shopper }) {
   const t = useTranslations('account');
+  const tReviews = useTranslations('myReviews'); // [esim-patch] P23
   const router = useRouter();
   const go = (href: Href) => () => router.push(href);
   const preferencesRow = usePreferencesRow();
@@ -62,23 +69,19 @@ export function ShopperAccount({ shopper }: { shopper: Shopper }) {
         <MessagesTile />
       </View>
 
-      <View className="flex-row gap-2.5">
-        <QuickTile picture="wishlist" label={t('wishlist')} onPress={go(WISHLIST)} />
-        <View className="flex-1">
-          <ReviewsTile />
-        </View>
-        <QuickTile picture="coupons" label={t('coupons')} onPress={go(PROMOS)} />
-        <QuickTile picture="help" label={t('help')} onPress={go(HELP)} />
-      </View>
+      {/* [esim-patch] P23 balance, rewards, invite and gift cards up top; wishlist, reviews, coupons and help in a group below. */}
+      <EsimQuickTiles />
 
       <View className="gap-3">
         {/* Over the wash, "View All" is `foreground`: the `link` colour loses its contrast there. */}
         <SectionHeader title={t('purchases')} onViewAll={go(ORDERS)} linkTone="foreground" />
         <View className="flex-row rounded-xl bg-surface">
+          {/* [esim-patch] P23 My eSIMs before Order History; the returns tile hidden. */}
+          <EsimPurchaseTile />
+          <Divider vertical className="my-4" />
           <View className="flex-1">
             <Tile picture="orders" label={t('orderHistory')} onPress={go(ORDERS)} />
           </View>
-          <ReturnsTile />
         </View>
         <Pressable
           accessibilityRole="button"
@@ -93,13 +96,12 @@ export function ShopperAccount({ shopper }: { shopper: Shopper }) {
         </Pressable>
       </View>
 
-      {/* [esim-patch] P23 eSIM; wallet & rewards; account & security; the app; the policies. */}
-      <MenuGroup title={groups.esim}>{esimRows.esims}</MenuGroup>
-      <MenuGroup title={groups.wallet}>
-        {esimRows.balance}
-        {esimRows.rewards}
-        {esimRows.invite}
-        {esimRows.giftCards}
+      {/* [esim-patch] P23 shopping & help; account & security; the app; the policies. */}
+      <MenuGroup title={groups.shopping}>
+        <NavRow icon="heart" title={t('wishlist')} onPress={go(WISHLIST)} />
+        <NavRow icon="star" title={tReviews('tile')} onPress={go('/account/reviews')} />
+        <NavRow icon="ticket" title={t('coupons')} onPress={go(PROMOS)} />
+        <NavRow icon="help" title={t('help')} onPress={go(HELP)} />
       </MenuGroup>
       <MenuGroup title={groups.account}>
         <NavRow icon="user" title={t('profile')} onPress={go('/account/profile')} />

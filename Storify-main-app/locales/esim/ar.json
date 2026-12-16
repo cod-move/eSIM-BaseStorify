@@ -1171,7 +1171,7 @@
       "seeBalance": "عرض رصيدي",
       "redeemedNumber": "يجري تفعيل رقم هاتفك. سيظهر في شرائح eSIM الخاصة بي بعد قليل.",
       "redeemedPlan": "يجري إصدار شريحة eSIM الخاصة بك. ستظهر في شرائح eSIM الخاصة بي بعد قليل.",
-      "kindBalance": "الرصيد",
+      "kindBalance": "مبلغ هدية",
       "kindPlan": "باقة eSIM",
       "kindNumber": "رقم هاتف",
       "buy": "شراء بطاقة هدية",
@@ -1200,7 +1200,8 @@
       "noPlans": "لم يتم العثور على باقات.",
       "perDay": "{price}/يوم",
       "days": "الأيام",
-      "daysRange": "بين {min} و{max} يومًا"
+      "daysRange": "بين {min} و{max} يومًا",
+      "kindBalanceHint": "بعد الاسترداد، يُضاف مبلغ الهدية مباشرة إلى رصيد محفظة المستلم."
     }
   },
   "admin": {

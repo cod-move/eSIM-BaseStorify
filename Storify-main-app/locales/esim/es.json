@@ -1171,7 +1171,7 @@
       "seeBalance": "Ver mi saldo",
       "redeemedNumber": "Estamos activando tu número de teléfono. Aparecerá en Mis eSIM en un momento.",
       "redeemedPlan": "Estamos emitiendo tu eSIM. Aparecerá en Mis eSIM en un momento.",
-      "kindBalance": "Saldo",
+      "kindBalance": "Dinero de regalo",
       "kindPlan": "Plan eSIM",
       "kindNumber": "Número de teléfono",
       "buy": "Comprar una tarjeta regalo",
@@ -1200,7 +1200,8 @@
       "noPlans": "No se encontraron planes.",
       "perDay": "{price}/día",
       "days": "Días",
-      "daysRange": "Entre {min} y {max} días"
+      "daysRange": "Entre {min} y {max} días",
+      "kindBalanceHint": "Al canjearlo, el dinero de regalo va directamente al saldo de la billetera del destinatario."
     }
   },
   "admin": {

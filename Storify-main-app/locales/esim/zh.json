@@ -1168,7 +1168,7 @@
     },
     "giftCards": {
       "title": "礼品卡",
-      "description": "礼品卡可以给兑换的人余额、一个 eSIM 套餐或一个手机号码。",
+      "description": "礼品卡可以给兑换的人一笔礼金、一个 eSIM 套餐或一个手机号码。",
       "bought": "我购买的礼品卡",
       "noneBought": "你还没有购买过礼品卡。",
       "redeemedTitle": "我兑换的礼品卡",
@@ -1182,7 +1182,7 @@
       "seeBalance": "查看余额",
       "redeemedNumber": "你的手机号码正在开通，稍后会出现在「我的 eSIM」里。",
       "redeemedPlan": "你的 eSIM 正在开卡，稍后会出现在「我的 eSIM」里。",
-      "kindBalance": "余额",
+      "kindBalance": "赠送礼金",
       "kindPlan": "eSIM 套餐",
       "kindNumber": "手机号码",
       "buy": "购买礼品卡",
@@ -1211,7 +1211,8 @@
       "noPlans": "没有找到套餐。",
       "perDay": "{price}/天",
       "days": "天数",
-      "daysRange": "{min} 到 {max} 天"
+      "daysRange": "{min} 到 {max} 天",
+      "kindBalanceHint": "礼金兑换后直接进入对方的钱包余额。"
     }
   },
   "admin": {
@@ -2246,7 +2247,7 @@
       "codesVendorHint": "只能设置你自己的商品。因卡密不足而退款（或你在这里改为退款）的那件，退款从这笔订单应付给你的金额里扣除。",
       "codesAdminHint": "这里只能设置平台自营商品；子商户在自己后台的「商品 → 卡密」设置他们的商品，他们的卡密商品也会列在这里，并标出商户名称。",
       "codesSeller": "商户：{name}",
-      "giftKindBalance": "余额",
+      "giftKindBalance": "赠送礼金",
       "giftKindPlan": "eSIM 套餐",
       "giftKindNumber": "手机号码",
       "giftActive": "有效",
@@ -2260,7 +2261,7 @@
       "giftCancel": "取消礼品卡",
       "giftCancelledToast": "礼品卡已取消",
       "giftAll": "全部",
-      "giftCardsHint": "礼品卡卡密可兑换余额、eSIM 套餐或手机号码。顾客在结账页购买；这里生成的卡免费。顾客购买的卡被取消或过期时，金额退回买家余额。",
+      "giftCardsHint": "礼品卡卡密可兑换礼金（进入钱包余额）、eSIM 套餐或手机号码。顾客在结账页购买；这里生成的卡免费。顾客购买的卡被取消或过期时，金额退回买家余额。",
       "giftMake": "生成礼品卡",
       "giftSearch": "卡密后 4 位、邮箱、订单号或备注",
       "giftAllKinds": "全部类型",
@@ -2294,8 +2295,9 @@
       "giftShopHint": "登录的顾客在「我的 eSIM → 礼品卡」购买，并在结账页付款。不影响这里生成的卡。",
       "giftShopEnabled": "允许顾客购买礼品卡",
       "giftExpiryDays": "有效天数",
-      "giftBalanceMin": "余额卡最小金额",
-      "giftBalanceMax": "余额卡最大金额"
+      "giftBalanceMin": "礼金卡最小金额",
+      "giftBalanceMax": "礼金卡最大金额",
+      "giftKindBalanceHint": "礼金兑换后直接进入对方的钱包余额。"
     },
     "sidebar": {
       "esim": "eSIM",

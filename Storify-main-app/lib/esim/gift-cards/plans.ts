@@ -4,7 +4,8 @@ import { mongoose } from "@/lib/db";
 import { PRODUCT_STATUS } from "@/config/app.config";
 import { Product } from "@/models";
 import { EsimProductLink } from "@/models/esim-product-link.model";
-import { escapeRegExp } from "@/lib/strings";
+import { listDestinations } from "@/lib/esim/storefront/catalog";
+import { localizeDestinations } from "@/lib/esim/storefront/destination-names";
 import { linePriceMinor, lineVariantName } from "@/lib/esim/cart/line-attributes";
 import { unsellableVariants } from "@/lib/esim/cart/plan-check";
 import { variantsNeedingKyc } from "@/lib/esim/kyc/service";
@@ -72,29 +73,66 @@ export interface GiftPlanOption {
   }>;
 }
 
-/** Products whose title has the words typed, with their variants, for the "choose a plan" box. */
-export async function searchGiftPlans(query: string, limit = 12): Promise<GiftPlanOption[]> {
-  const words = query.trim().split(/\s+/).filter(Boolean).slice(0, 5);
+/** A search reduced to compare it: no accents or case. */
+const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+const countryNames = new Map<string, Map<string, string>>();
+/** Country names by code in `locale`, worked out once per language. */
+function countryNameOf(locale: string, code: string): string {
+  let names = countryNames.get(locale);
+  if (!names) countryNames.set(locale, (names = new Map()));
+  let name = names.get(code);
+  if (name === undefined) {
+    try {
+      name = new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? "";
+    } catch {
+      name = "";
+    }
+    names.set(code, name);
+  }
+  return name;
+}
+
+/**
+ * Destinations matching the words typed, with their plans, for the "choose a
+ * plan" box. Searched in the cached storefront catalogue (no database scan),
+ * by the destination's name in `locale` and in English and by the names of
+ * the countries it covers in both: "日本", "Japon" and "Japan" all find
+ * Japan. A destination named after the words comes before one that only
+ * covers such a country (a region or the world).
+ */
+export async function searchGiftPlans(query: string, { limit = 12, locale = "en" }: { limit?: number; locale?: string } = {}): Promise<GiftPlanOption[]> {
+  const words = fold(query.trim()).split(/\s+/).filter(Boolean).slice(0, 5);
   if (!words.length) return [];
-  const products = await Product.find({
-    productType: "esim",
-    status: PRODUCT_STATUS.ACTIVE,
-    $and: words.map((word) => ({ $or: [{ title: { $regex: escapeRegExp(word), $options: "i" } }, { name: { $regex: escapeRegExp(word), $options: "i" } }] })),
-  })
-    .select({ title: 1, name: 1, images: 1 })
-    .sort({ title: 1 })
-    .limit(limit)
-    .lean<ProductRow[]>();
-  if (!products.length) return [];
-  const links = await EsimProductLink.find({ product: { $in: products.map((product) => product._id) } })
+  const language = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en";
+  const destinations = await localizeDestinations(await listDestinations(), language);
+  const scored = destinations
+    .map((destination) => {
+      const names = fold(`${destination.name} ${destination.englishName}`);
+      const countries = destination.countries
+        .map((country) => fold(`${country.name} ${countryNameOf(language, country.code)} ${country.code.length === 2 ? countryNameOf("en", country.code) : ""}`))
+        .join(" | ");
+      if (!words.every((word) => names.includes(word) || countries.includes(word))) return null;
+      const byName = words.every((word) => names.includes(word));
+      const exact = [destination.name, destination.englishName].some((name) => fold(name) === words.join(" "));
+      // Named after the words first (exactly, then in part), a single country before a region, fewer countries first.
+      const rank = (exact ? 0 : byName ? 1 : 2) * 10 + (destination.scope === "local" ? 0 : destination.scope === "global" ? 2 : 1);
+      return { destination, rank };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
+    .sort((a, b) => a.rank - b.rank || a.destination.countries.length - b.destination.countries.length || a.destination.name.localeCompare(b.destination.name, language))
+    .slice(0, limit)
+    .map((entry) => entry.destination);
+  if (!scored.length) return [];
+  const links = await EsimProductLink.find({ product: { $in: scored.map((destination) => new mongoose.Types.ObjectId(destination.productId)) } })
     .select({ product: 1, variants: 1 })
     .lean();
   const linkOf = new Map(links.map((link) => [String(link.product), link]));
   const variantIds = links.flatMap((link) => link.variants.map((variant) => String(variant.variantId)));
   const [gone, kyc] = await Promise.all([unsellableVariants(variantIds), variantsNeedingKyc(variantIds)]);
-  return products
-    .map((product) => {
-      const link = linkOf.get(String(product._id));
+  return scored
+    .map((destination) => {
+      const link = linkOf.get(destination.productId);
       const variants = (link?.variants ?? [])
         .filter((variant) => !gone.has(String(variant.variantId)) && !kyc.has(String(variant.variantId)))
         .map((variant) => ({
@@ -111,7 +149,7 @@ export async function searchGiftPlans(query: string, limit = 12): Promise<GiftPl
               }
             : null,
         }));
-      return { productId: String(product._id), title: titleOf(product), image: product.images?.[0] ?? null, variants };
+      return { productId: destination.productId, title: destination.name, image: destination.image, variants };
     })
     .filter((product) => product.variants.length > 0);
 }

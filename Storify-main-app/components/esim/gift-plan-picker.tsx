@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Loader2, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +16,9 @@ import type { GiftPlanOption } from "@/lib/esim/gift-cards/plans";
  * page and the admin's "Make gift cards" form, each with its own search
  * route. Prices shown are a preview; the server prices the card again.
  */
+
+/** Two letters, or one character of a script without spaces ("日"). */
+const searchable = (words: string) => words.length >= 2 || /[^\u0000-\u024f]/.test(words);
 
 export interface GiftPlanChoice {
   variantId: string;
@@ -36,6 +39,7 @@ export function GiftPlanPicker({
   formatMinor: (minor: number) => string;
 }) {
   const t = useFallbackTranslator(useTranslations());
+  const locale = useLocale();
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState<GiftPlanOption[]>([]);
   const [loading, setLoading] = useState(false);
@@ -44,12 +48,12 @@ export function GiftPlanPicker({
 
   useEffect(() => {
     const words = query.trim();
-    if (words.length < 2) return;
+    if (!searchable(words)) return;
     let live = true;
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const response = await fetch(`${searchUrl}?q=${encodeURIComponent(words)}`);
+        const response = await fetch(`${searchUrl}?q=${encodeURIComponent(words)}&locale=${encodeURIComponent(locale)}`);
         const json = (await response.json()) as { data?: { products?: GiftPlanOption[] } };
         if (live) setProducts(json.data?.products ?? []);
       } catch {
@@ -62,7 +66,7 @@ export function GiftPlanPicker({
       live = false;
       clearTimeout(timer);
     };
-  }, [query, searchUrl]);
+  }, [query, searchUrl, locale]);
 
   const choose = (product: GiftPlanOption, variant: GiftPlanOption["variants"][number], days: number | null) => {
     setPicked({ product, variant });
@@ -88,7 +92,7 @@ export function GiftPlanPicker({
         />
         {loading ? <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" /> : null}
       </div>
-      {query.trim().length >= 2 && !loading && !products.length ? (
+      {searchable(query.trim()) && !loading && !products.length ? (
         <p className="text-sm text-muted-foreground">{t("esim.giftCards.noPlans", "No plans found.")}</p>
       ) : null}
       {products.length ? (

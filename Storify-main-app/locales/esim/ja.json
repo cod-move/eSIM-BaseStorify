@@ -1171,7 +1171,7 @@
       "seeBalance": "残高を見る",
       "redeemedNumber": "電話番号を開通しています。まもなく「マイeSIM」に表示されます。",
       "redeemedPlan": "eSIMを発行しています。まもなく「マイeSIM」に表示されます。",
-      "kindBalance": "残高",
+      "kindBalance": "ギフトマネー",
       "kindPlan": "eSIMプラン",
       "kindNumber": "電話番号",
       "buy": "ギフトカードを購入",
@@ -1200,7 +1200,8 @@
       "noPlans": "プランが見つかりません。",
       "perDay": "{price}/日",
       "days": "日数",
-      "daysRange": "{min}〜{max} 日"
+      "daysRange": "{min}〜{max} 日",
+      "kindBalanceHint": "引き換えると、ギフトマネーは受け取った方のウォレット残高に直接加算されます。"
     }
   },
   "admin": {

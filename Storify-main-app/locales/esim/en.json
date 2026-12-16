@@ -1182,7 +1182,7 @@
       "seeBalance": "See my balance",
       "redeemedNumber": "Your phone number is being set up. It will appear in My eSIMs in a moment.",
       "redeemedPlan": "Your eSIM is being issued. It will appear in My eSIMs in a moment.",
-      "kindBalance": "Balance",
+      "kindBalance": "Gift money",
       "kindPlan": "eSIM plan",
       "kindNumber": "Phone number",
       "buy": "Buy a gift card",
@@ -1211,7 +1211,8 @@
       "noPlans": "No plans found.",
       "perDay": "{price}/day",
       "days": "Days",
-      "daysRange": "Between {min} and {max} days"
+      "daysRange": "Between {min} and {max} days",
+      "kindBalanceHint": "Once redeemed, the gift money goes straight into the recipient's wallet balance."
     }
   },
   "admin": {
@@ -2246,7 +2247,7 @@
       "codesVendorHint": "Only your own products can be set up. A unit refunded because no code was left (or that you refund here) comes off what you are paid for the order.",
       "codesAdminHint": "Only the platform's own products can be set up here; merchants set up theirs on their own Card codes page (Products → Card codes). Their pools are listed here too, with the merchant's name.",
       "codesSeller": "Merchant: {name}",
-      "giftKindBalance": "Balance",
+      "giftKindBalance": "Gift money",
       "giftKindPlan": "eSIM plan",
       "giftKindNumber": "Phone number",
       "giftActive": "Active",
@@ -2260,7 +2261,7 @@
       "giftCancel": "Cancel card",
       "giftCancelledToast": "Gift card cancelled",
       "giftAll": "All",
-      "giftCardsHint": "Codes that give balance, an eSIM plan or a phone number. Shoppers buy them at checkout; cards made here are free. A shopper's card that is cancelled or runs out goes back to the buyer's balance.",
+      "giftCardsHint": "Codes that give gift money (into the wallet balance), an eSIM plan or a phone number. Shoppers buy them at checkout; cards made here are free. A shopper's card that is cancelled or runs out goes back to the buyer's balance.",
       "giftMake": "Make gift cards",
       "giftSearch": "Last 4 of code, email, order or note",
       "giftAllKinds": "All kinds",
@@ -2294,8 +2295,9 @@
       "giftShopHint": "Signed-in shoppers buy gift cards under My eSIMs → Gift cards and pay at checkout. Cards made here are not affected.",
       "giftShopEnabled": "Shoppers can buy gift cards",
       "giftExpiryDays": "Days a card lasts",
-      "giftBalanceMin": "Smallest balance card",
-      "giftBalanceMax": "Largest balance card"
+      "giftBalanceMin": "Smallest gift money card",
+      "giftBalanceMax": "Largest gift money card",
+      "giftKindBalanceHint": "Once redeemed, the gift money goes straight into the recipient's wallet balance."
     },
     "sidebar": {
       "esim": "eSIM",

@@ -68,7 +68,7 @@ export function EsimGiftCardsAdmin({ list, settings, filters, canManage }: Props
 
   const kindLabel = (kind: GiftKind) =>
     kind === "balance"
-      ? t("admin.esim.giftKindBalance", "Balance")
+      ? t("admin.esim.giftKindBalance", "Gift money")
       : kind === "plan"
         ? t("admin.esim.giftKindPlan", "eSIM plan")
         : t("admin.esim.giftKindNumber", "Phone number");
@@ -399,7 +399,7 @@ function MakeGiftCardsDialog({ numbersInStock, onClose, onMade }: { numbersInSto
             {(["balance", "plan", "number"] as const).map((entry) => (
               <Button key={entry} type="button" size="sm" variant={kind === entry ? "default" : "outline"} onClick={() => setKind(entry)}>
                 {entry === "balance"
-                  ? t("admin.esim.giftKindBalance", "Balance")
+                  ? t("admin.esim.giftKindBalance", "Gift money")
                   : entry === "plan"
                     ? t("admin.esim.giftKindPlan", "eSIM plan")
                     : t("admin.esim.giftKindNumber", "Phone number")}
@@ -408,6 +408,9 @@ function MakeGiftCardsDialog({ numbersInStock, onClose, onMade }: { numbersInSto
           </div>
           {kind === "balance" ? (
             <div className="max-w-xs space-y-1.5">
+              <p className="text-sm text-muted-foreground">
+                {t("admin.esim.giftKindBalanceHint", "Once redeemed, the gift money goes straight into the recipient's wallet balance.")}
+              </p>
               <Label htmlFor="gift-amount">{t("admin.esim.giftAmount", "Amount (USD)")}</Label>
               <Input id="gift-amount" type="number" min={0.01} step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} />
             </div>
@@ -516,7 +519,7 @@ function GiftSettingsCard({ settings, canManage }: { settings: GiftCardSettings;
             <label key={kind} className="flex items-center gap-2 text-sm">
               <Checkbox checked={value.kinds.includes(kind)} disabled={!canManage} onCheckedChange={(on) => toggleKind(kind, on === true)} />
               {kind === "balance"
-                ? t("admin.esim.giftKindBalance", "Balance")
+                ? t("admin.esim.giftKindBalance", "Gift money")
                 : kind === "plan"
                   ? t("admin.esim.giftKindPlan", "eSIM plan")
                   : t("admin.esim.giftKindNumber", "Phone number")}
@@ -537,8 +540,8 @@ function GiftSettingsCard({ settings, canManage }: { settings: GiftCardSettings;
               onChange={(event) => setValue({ ...value, expiryDays: Math.max(1, Math.round(Number(event.target.value)) || 1) })}
             />
           </div>
-          {dollars("balanceMinMinor", t("admin.esim.giftBalanceMin", "Smallest balance card"))}
-          {dollars("balanceMaxMinor", t("admin.esim.giftBalanceMax", "Largest balance card"))}
+          {dollars("balanceMinMinor", t("admin.esim.giftBalanceMin", "Smallest gift money card"))}
+          {dollars("balanceMaxMinor", t("admin.esim.giftBalanceMax", "Largest gift money card"))}
         </div>
         {canManage ? (
           <Button onClick={save} disabled={!changed || saving}>

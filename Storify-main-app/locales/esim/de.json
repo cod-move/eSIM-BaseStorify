@@ -1171,7 +1171,7 @@
       "seeBalance": "Mein Guthaben",
       "redeemedNumber": "Ihre Telefonnummer wird eingerichtet. Sie erscheint gleich unter Meine eSIMs.",
       "redeemedPlan": "Ihre eSIM wird ausgestellt. Sie erscheint gleich unter Meine eSIMs.",
-      "kindBalance": "Guthaben",
+      "kindBalance": "Geldgeschenk",
       "kindPlan": "eSIM-Tarif",
       "kindNumber": "Telefonnummer",
       "buy": "Geschenkkarte kaufen",
@@ -1200,7 +1200,8 @@
       "noPlans": "Keine Tarife gefunden.",
       "perDay": "{price}/Tag",
       "days": "Tage",
-      "daysRange": "Zwischen {min} und {max} Tagen"
+      "daysRange": "Zwischen {min} und {max} Tagen",
+      "kindBalanceHint": "Nach dem Einlösen wird das Geldgeschenk direkt dem Wallet-Guthaben des Empfängers gutgeschrieben."
     }
   },
   "admin": {

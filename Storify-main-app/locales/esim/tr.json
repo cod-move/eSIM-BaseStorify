@@ -1171,7 +1171,7 @@
       "seeBalance": "Bakiyemi gör",
       "redeemedNumber": "Telefon numaranız etkinleştiriliyor. Birazdan eSIM'lerim bölümünde görünecek.",
       "redeemedPlan": "eSIM'iniz oluşturuluyor. Birazdan eSIM'lerim bölümünde görünecek.",
-      "kindBalance": "Bakiye",
+      "kindBalance": "Hediye para",
       "kindPlan": "eSIM paketi",
       "kindNumber": "Telefon numarası",
       "buy": "Hediye kartı satın al",
@@ -1200,7 +1200,8 @@
       "noPlans": "Paket bulunamadı.",
       "perDay": "{price}/gün",
       "days": "Gün",
-      "daysRange": "{min} ile {max} gün arası"
+      "daysRange": "{min} ile {max} gün arası",
+      "kindBalanceHint": "Kullanıldığında hediye para doğrudan alıcının cüzdan bakiyesine eklenir."
     }
   },
   "admin": {
