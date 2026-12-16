@@ -222,6 +222,12 @@ export async function getDestination(slug: string, scope: "local" | "multi"): Pr
   return destination;
 }
 
+/** Destinations with their variants by URL slug, in one read of the cached catalogue (gift card plan lists). */
+export async function destinationDetails(slugs: readonly string[]): Promise<DestinationDetail[]> {
+  const wanted = new Set(slugs);
+  return (await cachedCatalog()).filter((destination) => wanted.has(destination.slug));
+}
+
 /** The regions and the world, with their plans: what a country's page adds from. */
 export async function multiDestinations(): Promise<DestinationDetail[]> {
   return (await cachedCatalog()).filter((destination) => destination.scope !== "local");

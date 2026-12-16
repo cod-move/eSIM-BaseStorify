@@ -4,7 +4,7 @@ import { mongoose } from "@/lib/db";
 import { PRODUCT_STATUS } from "@/config/app.config";
 import { Product } from "@/models";
 import { EsimProductLink } from "@/models/esim-product-link.model";
-import { listDestinations } from "@/lib/esim/storefront/catalog";
+import { destinationDetails, listDestinations } from "@/lib/esim/storefront/catalog";
 import { localizeDestinations } from "@/lib/esim/storefront/destination-names";
 import { linePriceMinor, lineVariantName } from "@/lib/esim/cart/line-attributes";
 import { unsellableVariants } from "@/lib/esim/cart/plan-check";
@@ -184,22 +184,22 @@ export async function giftDestinationPlans(slug: string, locale: string): Promis
   return (await withPlans([named]))[0] ?? { productId: destination.productId, title: named.name, image: destination.image, variants: [] };
 }
 
-/** The destinations with the plans of each a card can hold (on sale, no identity check); those left with none dropped. */
-async function withPlans(destinations: Array<{ productId: string; name: string; image: string | null }>): Promise<GiftPlanOption[]> {
+/**
+ * The destinations with the plans of each a card can hold, from the cached
+ * catalogue like the destination pages (no supplier is asked here; the plan
+ * chosen is checked when the card is bought, `giftPlanOf`), less those
+ * needing an identity check; destinations left with none dropped.
+ */
+async function withPlans(destinations: Array<{ slug: string; productId: string; name: string; image: string | null }>): Promise<GiftPlanOption[]> {
   if (!destinations.length) return [];
-  const links = await EsimProductLink.find({ product: { $in: destinations.map((destination) => new mongoose.Types.ObjectId(destination.productId)) } })
-    .select({ product: 1, variants: 1 })
-    .lean();
-  const linkOf = new Map(links.map((link) => [String(link.product), link]));
-  const variantIds = links.flatMap((link) => link.variants.map((variant) => String(variant.variantId)));
-  const [gone, kyc] = await Promise.all([unsellableVariants(variantIds), variantsNeedingKyc(variantIds)]);
+  const details = new Map((await destinationDetails(destinations.map((destination) => destination.slug))).map((detail) => [detail.slug, detail]));
+  const kyc = await variantsNeedingKyc([...details.values()].flatMap((detail) => detail.variants.map((variant) => variant.variantId)));
   return destinations
     .map((destination) => {
-      const link = linkOf.get(destination.productId);
-      const variants = (link?.variants ?? [])
-        .filter((variant) => !gone.has(String(variant.variantId)) && !kyc.has(String(variant.variantId)))
+      const variants = (details.get(destination.slug)?.variants ?? [])
+        .filter((variant) => !kyc.has(variant.variantId))
         .map((variant) => ({
-          variantId: String(variant.variantId),
+          variantId: variant.variantId,
           name: variant.name,
           priceMinor: variant.priceMinor,
           perDay: variant.perDay
