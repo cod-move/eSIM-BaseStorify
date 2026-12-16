@@ -63,7 +63,17 @@
       "retry": "Probeer weer",
       "view": "Aansig",
       "viewCards": "Kaarte",
-      "viewList": "Lys"
+      "viewList": "Lys",
+      "packages": "Datapakkette",
+      "packageUsed": "{amount} gebruik",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "Nog nie begin nie",
+      "packageStatus": {
+        "new": "Nie begin nie",
+        "active": "In gebruik",
+        "depleted": "Opgebruik",
+        "expired": "Verval"
+      }
     },
     "browse": {
       "title": "eSIM-bestemmings",

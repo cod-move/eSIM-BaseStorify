@@ -21,6 +21,8 @@ import { formatStorePrice } from "@/lib/esim/topup/format";
 import { esimCoverage } from "@/lib/esim/account/coverage";
 import { Flag } from "@/components/esim/flag";
 
+const PACKAGE_STATUS_TEXT = { new: "Not started", active: "In use", depleted: "Used up", expired: "Expired" } as const;
+
 interface PageProps {
   params: Promise<{ locale: string; id: string }>;
 }
@@ -59,6 +61,8 @@ export default async function AccountEsimPage({ params }: PageProps) {
   const lpa = code?.startsWith("LPA:") ? code : smdpAddress && matchingId ? `LPA:1$${smdpAddress}$${matchingId}` : null;
   const percent = remainingPercent(esim.usage?.totalBytes, esim.usage?.remainingBytes);
   const unlimited = esim.dataType !== "total" && esim.dataType !== "lifetime";
+  // The plan and each add-on on their own, when the supplier lists them (USR-04).
+  const packages = esim.usage?.packages ?? [];
   const vpn = esim.bundles.find((bundle) => bundle.type === "vpn");
   const row = (label: string, value: string | null | undefined) =>
     value ? (
@@ -124,6 +128,41 @@ export default async function AccountEsimPage({ params }: PageProps) {
           {row(tr("esim.account.updatedAt", "Last updated"), esim.lastUsageUpdateAt ? dateTime.format(esim.lastUsageUpdateAt) : null)}
           {esim.usage?.stale ? (
             <p className="text-xs text-muted-foreground">{tr("esim.account.stale", "The network may report usage with a delay.")}</p>
+          ) : null}
+          {packages.length > 1 ? (
+            <div className="space-y-2 border-t pt-3">
+              <p className="text-sm font-medium">{tr("esim.account.packages", "Data packages")}</p>
+              {packages.map((pkg, index) => {
+                const left = pkg.totalBytes ? Math.max(pkg.totalBytes - pkg.usedBytes, 0) : null;
+                return (
+                  <div key={index} className="space-y-1.5 rounded-lg border p-3">
+                    <div className="flex items-start justify-between gap-3 text-sm">
+                      <span className="font-medium">{pkg.name || tr("esim.account.usage", "Data")}</span>
+                      <span className="shrink-0 text-xs text-muted-foreground">{tr(`esim.account.packageStatus.${pkg.status}`, PACKAGE_STATUS_TEXT[pkg.status])}</span>
+                    </div>
+                    {pkg.totalBytes && left !== null ? (
+                      <>
+                        <UsageBar percent={remainingPercent(pkg.totalBytes, left) ?? 0} />
+                        <div className="flex justify-between text-xs">
+                          <span>{tr("esim.account.left", "{amount} left", { amount: formatBytes(left) })}</span>
+                          <span className="text-muted-foreground">{tr("esim.account.ofTotal", "of {amount}", { amount: formatBytes(pkg.totalBytes) })}</span>
+                        </div>
+                      </>
+                    ) : (
+                      <p className="text-xs">{tr("esim.account.packageUsed", "{amount} used", { amount: formatBytes(pkg.usedBytes) })}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      {pkg.activatedAt
+                        ? tr("esim.account.packageDates", "{start} – {end}", {
+                            start: date.format(pkg.activatedAt),
+                            end: pkg.expiresAt ? date.format(pkg.expiresAt) : "…",
+                          })
+                        : tr("esim.account.packageNotStarted", "Not started yet")}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
           ) : null}
         </CardContent>
       </Card>

@@ -67,7 +67,17 @@
       "retry": "Try again",
       "view": "View",
       "viewCards": "Cards",
-      "viewList": "List"
+      "viewList": "List",
+      "packages": "Data packages",
+      "packageUsed": "{amount} used",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "Not started yet",
+      "packageStatus": {
+        "new": "Not started",
+        "active": "In use",
+        "depleted": "Used up",
+        "expired": "Expired"
+      }
     },
     "browse": {
       "title": "eSIM destinations",

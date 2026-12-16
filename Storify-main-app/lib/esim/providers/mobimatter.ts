@@ -20,6 +20,7 @@ import {
   type PurchaseResult,
   type TopupInput,
   type TopupResult,
+  usagePackageStatus,
 } from "./types";
 
 /**
@@ -141,6 +142,20 @@ export class MobiMatterAdapter implements EsimProviderAdapter {
       syncedAt: null,
       stale: null,
       raw: info,
+      // The plan and each add-on, each in parts ("Roaming Data 40GB", "Social Data 5GB") with its own dates.
+      packages: packages
+        .map((row) => {
+          const total = num(row.totalAllowanceMb);
+          const pkg = {
+            name: strOrNull(row.name),
+            totalBytes: total && total > 0 ? Math.round(total * 1024 * 1024) : null,
+            usedBytes: Math.round((num(row.usedMb) ?? 0) * 1024 * 1024),
+            activatedAt: date(row.activationDate),
+            expiresAt: date(row.expirationDate),
+          };
+          return { ...pkg, status: usagePackageStatus(pkg) };
+        })
+        .sort((a, b) => (a.activatedAt ?? "").localeCompare(b.activatedAt ?? "")),
     };
   }
 

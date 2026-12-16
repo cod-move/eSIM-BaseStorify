@@ -685,6 +685,13 @@
       "choosePlan": "Choose a destination and plan",
       "back": "Back"
     },
-    "menuShopping": "Shopping & help"
+    "menuShopping": "Shopping & help",
+    "packages": "Data packages",
+    "packageDates": "{start} – {end}",
+    "packageNotStarted": "Not started yet",
+    "packageStatusNew": "Not started",
+    "packageStatusActive": "In use",
+    "packageStatusDepleted": "Used up",
+    "packageStatusExpired": "Expired"
   }
 }

@@ -63,7 +63,17 @@
       "retry": "Opnieuw proberen",
       "view": "Weergave",
       "viewCards": "Kaarten",
-      "viewList": "Lijst"
+      "viewList": "Lijst",
+      "packages": "Databundels",
+      "packageUsed": "{amount} verbruikt",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "Nog niet gestart",
+      "packageStatus": {
+        "new": "Niet gestart",
+        "active": "In gebruik",
+        "depleted": "Op",
+        "expired": "Verlopen"
+      }
     },
     "browse": {
       "title": "eSIM-bestemmingen",

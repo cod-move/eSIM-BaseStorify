@@ -30,6 +30,7 @@ import {
   type PurchaseResult,
   type TopupInput,
   type TopupResult,
+  usagePackageStatus,
 } from "./types";
 
 /**
@@ -562,7 +563,20 @@ export function mapEsimDetail(data: JsonObject, now = new Date()): ProviderUsage
   else if (packages.length) lifecycleStatus = "expired";
   else if (all.length) lifecycleStatus = "cancelled";
   else lifecycleStatus = null;
-  return { totalBytes, usedBytes, remainingBytes, lifecycleStatus, expiresAt, syncedAt: now.toISOString(), stale: false, raw: data };
+  // Each package bought on the card (the plan, renewals, day passes), oldest first.
+  const listed = [...packages]
+    .sort((a, b) => (begins(a) ?? "9999").localeCompare(begins(b) ?? "9999"))
+    .map((pkg) => {
+      const one = {
+        name: str(pkg.name) || null,
+        totalBytes: bytes(pkg.flows, str(pkg.unit) || "GB") ?? null,
+        usedBytes: bytes(pkg.usedMb ?? pkg.usedMB, "MB") ?? 0,
+        activatedAt: begins(pkg),
+        expiresAt: endOrByDays(pkg),
+      };
+      return { ...one, status: completed(pkg) ? ("expired" as const) : usagePackageStatus(one, now) };
+    });
+  return { totalBytes, usedBytes, remainingBytes, lifecycleStatus, expiresAt, syncedAt: now.toISOString(), stale: false, raw: data, packages: listed };
 }
 
 /**

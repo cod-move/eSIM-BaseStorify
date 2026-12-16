@@ -60,6 +60,15 @@ export interface IEsimProfile extends mongoose.Document {
     expiresAt: Date | null;
     syncedAt: Date | null;
     stale: boolean | null;
+    /** The packages behind the totals, as the supplier lists them (the plan and each add-on); empty when it gives one figure. */
+    packages?: Array<{
+      name: string | null;
+      totalBytes: number | null;
+      usedBytes: number;
+      activatedAt: Date | null;
+      expiresAt: Date | null;
+      status: "new" | "active" | "depleted" | "expired";
+    }>;
   } | null;
   fulfilledAt: Date | null;
   expiresAt: Date | null;
@@ -221,6 +230,22 @@ const EsimProfileSchema = new Schema<IEsimProfile>(
           expiresAt: date,
           syncedAt: date,
           stale: { type: Boolean, default: null },
+          packages: {
+            type: [
+              new Schema(
+                {
+                  name: { type: String, default: null },
+                  totalBytes: { type: Number, default: null },
+                  usedBytes: { type: Number, default: 0 },
+                  activatedAt: date,
+                  expiresAt: date,
+                  status: { type: String, enum: ["new", "active", "depleted", "expired"], default: "new" },
+                },
+                { _id: false },
+              ),
+            ],
+            default: undefined,
+          },
         },
         { _id: false },
       ),

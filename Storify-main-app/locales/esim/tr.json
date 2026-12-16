@@ -63,7 +63,17 @@
       "retry": "Tekrar dene",
       "view": "Görünüm",
       "viewCards": "Kartlar",
-      "viewList": "Liste"
+      "viewList": "Liste",
+      "packages": "Veri paketleri",
+      "packageUsed": "{amount} kullanıldı",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "Henüz başlamadı",
+      "packageStatus": {
+        "new": "Başlamadı",
+        "active": "Kullanımda",
+        "depleted": "Bitti",
+        "expired": "Süresi doldu"
+      }
     },
     "browse": {
       "title": "eSIM destinasyonları",

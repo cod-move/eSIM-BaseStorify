@@ -17,7 +17,7 @@ import { CancelEsim } from './cancel-esim';
 import { DeleteEsim } from './delete-esim';
 import { EsimStatus } from './esim-status';
 import { installCodes } from './install-codes';
-import { UsageBar } from './usage-bar';
+import { UsageBar, UsagePackages } from './usage-bar';
 import { useRefreshEsim } from './use-esims';
 
 /**
@@ -63,6 +63,7 @@ export function EsimDetailView({ esim }: { esim: EsimDetail }) {
             ) : null}
           </View>
         ) : null}
+        {esim.usage?.packages?.length ? <UsagePackages packages={esim.usage.packages} /> : null}
         {esim.status !== 'issuing' && esim.status !== 'failed' && esim.status !== 'cancelled' ? (
           <Button
             label={t('refresh')}

@@ -63,7 +63,17 @@
       "retry": "Zama futhi",
       "view": "Ukubuka",
       "viewCards": "Amakhadi",
-      "viewList": "Uhlu"
+      "viewList": "Uhlu",
+      "packages": "Amaphakheji wedatha",
+      "packageUsed": "{amount} isetshenzisiwe",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "Ayikaqali",
+      "packageStatus": {
+        "new": "Ayiqalanga",
+        "active": "Iyasebenza",
+        "depleted": "Iphelile",
+        "expired": "Iphelelwe yisikhathi"
+      }
     },
     "browse": {
       "title": "Izindawo ze-eSIM",

@@ -47,6 +47,21 @@ export const DataAmount = z.object({
 });
 export type DataAmount = z.infer<typeof DataAmount>;
 
+/** One package on an eSIM: the plan, or an add-on bought later, with its own allowance and dates. */
+export const EsimUsagePackage = z.object({
+  name: z.string().optional(),
+  /** Left out for no fixed allowance. */
+  total: DataAmount.optional(),
+  used: DataAmount,
+  remaining: DataAmount.optional(),
+  /** 0–100, left out when there is no allowance. */
+  remainingPercent: z.number().optional(),
+  startedAt: z.string().optional(),
+  expiresAt: z.string().optional(),
+  status: z.enum(["new", "active", "depleted", "expired"]),
+});
+export type EsimUsagePackage = z.infer<typeof EsimUsagePackage>;
+
 export const EsimUsage = z.object({
   /** No allowance to measure against: only `used` is meaningful. */
   unlimited: z.boolean(),
@@ -59,6 +74,8 @@ export const EsimUsage = z.object({
   syncedAt: z.string().optional(),
   /** The supplier's last answer is old (it could not be reached since). */
   stale: z.boolean(),
+  /** The plan and each add-on on their own, oldest first; left out when the supplier gives one figure. */
+  packages: z.array(EsimUsagePackage).optional(),
 });
 export type EsimUsage = z.infer<typeof EsimUsage>;
 

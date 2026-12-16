@@ -63,7 +63,17 @@
       "retry": "Reintentar",
       "view": "Vista",
       "viewCards": "Tarjetas",
-      "viewList": "Lista"
+      "viewList": "Lista",
+      "packages": "Paquetes de datos",
+      "packageUsed": "{amount} usados",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "Aún no ha empezado",
+      "packageStatus": {
+        "new": "Sin empezar",
+        "active": "En uso",
+        "depleted": "Agotado",
+        "expired": "Caducado"
+      }
     },
     "browse": {
       "title": "Destinos eSIM",

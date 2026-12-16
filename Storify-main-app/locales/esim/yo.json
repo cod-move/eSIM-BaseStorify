@@ -63,7 +63,17 @@
       "retry": "Gbiyanju lẹẹkansi",
       "view": "Wiwo",
       "viewCards": "Awọn kaadi",
-      "viewList": "Àkójọ"
+      "viewList": "Àkójọ",
+      "packages": "Àwọn àpò dátà",
+      "packageUsed": "A ti lo {amount}",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "Kò tíì bẹ̀rẹ̀",
+      "packageStatus": {
+        "new": "Kò tíì bẹ̀rẹ̀",
+        "active": "Ó ń ṣiṣẹ́",
+        "depleted": "Ó ti tán",
+        "expired": "Ó ti parí"
+      }
     },
     "browse": {
       "title": "Àwọn ibi tí eSIM ń lọ",

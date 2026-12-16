@@ -67,7 +67,17 @@
       "retry": "重試",
       "view": "顯示方式",
       "viewCards": "卡片",
-      "viewList": "列表"
+      "viewList": "列表",
+      "packages": "流量包",
+      "packageUsed": "已用 {amount}",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "尚未開始",
+      "packageStatus": {
+        "new": "未開始",
+        "active": "使用中",
+        "depleted": "已用完",
+        "expired": "已過期"
+      }
     },
     "browse": {
       "title": "eSIM 目的地",

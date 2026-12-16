@@ -63,7 +63,17 @@
       "retry": "फिर से कोशिश करें",
       "view": "दृश्य",
       "viewCards": "कार्ड",
-      "viewList": "सूची"
+      "viewList": "सूची",
+      "packages": "डेटा पैक",
+      "packageUsed": "{amount} इस्तेमाल हुआ",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "अभी शुरू नहीं हुआ",
+      "packageStatus": {
+        "new": "शुरू नहीं हुआ",
+        "active": "चालू",
+        "depleted": "खत्म",
+        "expired": "समाप्त"
+      }
     },
     "browse": {
       "title": "eSIM गंतव्य",

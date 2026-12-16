@@ -63,7 +63,17 @@
       "retry": "আবার চেষ্টা করুন",
       "view": "দেখার ধরন",
       "viewCards": "কার্ড",
-      "viewList": "তালিকা"
+      "viewList": "তালিকা",
+      "packages": "ডেটা প্যাক",
+      "packageUsed": "{amount} ব্যবহৃত",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "এখনও শুরু হয়নি",
+      "packageStatus": {
+        "new": "শুরু হয়নি",
+        "active": "চালু আছে",
+        "depleted": "শেষ",
+        "expired": "মেয়াদোত্তীর্ণ"
+      }
     },
     "browse": {
       "title": "eSIM গন্তব্য",

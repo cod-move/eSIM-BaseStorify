@@ -63,7 +63,17 @@
       "retry": "Nwaa ọzọ",
       "view": "Nlele",
       "viewCards": "Kaadị",
-      "viewList": "Ndepụta"
+      "viewList": "Ndepụta",
+      "packages": "Ngwugwu data",
+      "packageUsed": "Ejirila {amount}",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "Ọ malitebeghị",
+      "packageStatus": {
+        "new": "Amalitebeghị",
+        "active": "Na-arụ ọrụ",
+        "depleted": "Ejiri ya gwụ",
+        "expired": "Agwụla"
+      }
     },
     "browse": {
       "title": "Ebe eSIM",

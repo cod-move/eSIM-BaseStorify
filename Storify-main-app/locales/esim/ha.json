@@ -63,7 +63,17 @@
       "retry": "Sake gwadawa",
       "view": "Kallo",
       "viewCards": "Katuna",
-      "viewList": "Jeri"
+      "viewList": "Jeri",
+      "packages": "Fakitin bayanai",
+      "packageUsed": "An yi amfani da {amount}",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "Bai fara ba tukuna",
+      "packageStatus": {
+        "new": "Bai fara ba",
+        "active": "Ana amfani",
+        "depleted": "Ya ƙare",
+        "expired": "Wa'adi ya ƙare"
+      }
     },
     "browse": {
       "title": "Wuraren eSIM",

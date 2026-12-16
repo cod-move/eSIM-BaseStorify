@@ -63,7 +63,17 @@
       "retry": "Jaribu tena",
       "view": "Mwonekano",
       "viewCards": "Kadi",
-      "viewList": "Orodha"
+      "viewList": "Orodha",
+      "packages": "Vifurushi vya data",
+      "packageUsed": "{amount} imetumika",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "Bado haijaanza",
+      "packageStatus": {
+        "new": "Haijaanza",
+        "active": "Inatumika",
+        "depleted": "Imekwisha",
+        "expired": "Muda umeisha"
+      }
     },
     "browse": {
       "title": "Maeneo ya eSIM",

@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import type { EsimDestination, EsimDestinationDetail, EsimDetail, EsimSummary, EsimUsage } from "@/contracts/mobile/shop/v1/esim";
+import type { EsimDestination, EsimDestinationDetail, EsimDetail, EsimSummary, EsimUsage, EsimUsagePackage } from "@/contracts/mobile/shop/v1/esim";
 import { toMoney } from "@/lib/api-core/shop/money";
 import type { Destination, DestinationDetail } from "@/lib/esim/storefront/catalog";
 import { formatBytes, remainingPercent } from "@/lib/esim/account/display";
@@ -27,6 +27,23 @@ function usageOf(view: EsimView): EsimUsage | undefined {
     ...(percent === null ? {} : { remainingPercent: percent }),
     ...(usage.syncedAt ? { syncedAt: iso(usage.syncedAt) } : {}),
     stale: Boolean(usage.stale),
+    ...((usage.packages?.length ?? 0) > 1 ? { packages: usage.packages!.map(packageOf) } : {}),
+  };
+}
+
+function packageOf(pkg: NonNullable<NonNullable<EsimView["usage"]>["packages"]>[number]): EsimUsagePackage {
+  const total = pkg.totalBytes && pkg.totalBytes > 0 ? pkg.totalBytes : null;
+  const left = total === null ? null : Math.max(total - pkg.usedBytes, 0);
+  const percent = total === null || left === null ? null : remainingPercent(total, left);
+  return {
+    ...(pkg.name ? { name: pkg.name } : {}),
+    ...(total === null ? {} : { total: amount(total) }),
+    used: amount(pkg.usedBytes),
+    ...(left === null ? {} : { remaining: amount(left) }),
+    ...(percent === null ? {} : { remainingPercent: percent }),
+    ...(pkg.activatedAt ? { startedAt: iso(pkg.activatedAt) } : {}),
+    ...(pkg.expiresAt ? { expiresAt: iso(pkg.expiresAt) } : {}),
+    status: pkg.status,
   };
 }
 

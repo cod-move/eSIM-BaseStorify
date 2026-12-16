@@ -685,6 +685,13 @@
       "choosePlan": "選擇目的地和方案",
       "back": "返回"
     },
-    "menuShopping": "購物與服務"
+    "menuShopping": "購物與服務",
+    "packages": "流量包",
+    "packageDates": "{start} – {end}",
+    "packageNotStarted": "尚未開始",
+    "packageStatusNew": "未開始",
+    "packageStatusActive": "使用中",
+    "packageStatusDepleted": "已用完",
+    "packageStatusExpired": "已過期"
   }
 }

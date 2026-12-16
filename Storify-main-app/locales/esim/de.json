@@ -63,7 +63,17 @@
       "retry": "Erneut versuchen",
       "view": "Ansicht",
       "viewCards": "Karten",
-      "viewList": "Liste"
+      "viewList": "Liste",
+      "packages": "Datenpakete",
+      "packageUsed": "{amount} verbraucht",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "Noch nicht gestartet",
+      "packageStatus": {
+        "new": "Nicht gestartet",
+        "active": "Aktiv",
+        "depleted": "Aufgebraucht",
+        "expired": "Abgelaufen"
+      }
     },
     "browse": {
       "title": "eSIM-Reiseziele",

@@ -63,7 +63,17 @@
       "retry": "حاول مرة أخرى",
       "view": "العرض",
       "viewCards": "بطاقات",
-      "viewList": "قائمة"
+      "viewList": "قائمة",
+      "packages": "باقات البيانات",
+      "packageUsed": "تم استخدام {amount}",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "لم تبدأ بعد",
+      "packageStatus": {
+        "new": "لم تبدأ",
+        "active": "قيد الاستخدام",
+        "depleted": "مستنفدة",
+        "expired": "منتهية"
+      }
     },
     "browse": {
       "title": "وجهات eSIM",

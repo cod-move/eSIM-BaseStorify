@@ -260,6 +260,18 @@ export async function refreshEsimProfile(profile: IEsimProfile): Promise<{ refre
       expiresAt: toDate(usage.expiresAt),
       syncedAt: toDate(usage.syncedAt) ?? now,
       stale: usage.stale,
+      ...(usage.packages?.length
+        ? {
+            packages: usage.packages.map((pkg) => ({
+              name: pkg.name,
+              totalBytes: pkg.totalBytes,
+              usedBytes: pkg.usedBytes,
+              activatedAt: toDate(pkg.activatedAt),
+              expiresAt: toDate(pkg.expiresAt),
+              status: pkg.status,
+            })),
+          }
+        : {}),
     };
     if (usage.lifecycleStatus) profile.set("lifecycle.status", usage.lifecycleStatus);
     if (usage.expiresAt) profile.expiresAt = toDate(usage.expiresAt);

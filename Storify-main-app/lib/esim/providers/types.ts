@@ -208,6 +208,29 @@ export interface ProviderUsage {
   /** The provider's own snapshot may lag; it says so. */
   stale: boolean | null;
   raw: JsonObject;
+  /**
+   * The packages behind the totals, for a supplier that says (the plan and each
+   * add-on, each with its own allowance and dates): the eSIM page lists them
+   * instead of only the sum. Left out where the supplier gives one figure.
+   */
+  packages?: ProviderUsagePackage[];
+}
+
+export interface ProviderUsagePackage {
+  name: string | null;
+  /** Null for no fixed allowance (unlimited) or none given. */
+  totalBytes: number | null;
+  usedBytes: number;
+  activatedAt: string | null;
+  expiresAt: string | null;
+  status: "new" | "active" | "depleted" | "expired";
+}
+
+/** A package's status from its figures and dates. */
+export function usagePackageStatus(pkg: Pick<ProviderUsagePackage, "totalBytes" | "usedBytes" | "activatedAt" | "expiresAt">, now = new Date()): ProviderUsagePackage["status"] {
+  if (pkg.expiresAt && Date.parse(pkg.expiresAt) <= now.getTime()) return "expired";
+  if (pkg.totalBytes && pkg.usedBytes >= pkg.totalBytes) return "depleted";
+  return pkg.activatedAt ? "active" : "new";
 }
 
 export interface ProviderTopupPlan {

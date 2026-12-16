@@ -167,6 +167,30 @@ describe("MobiMatter usage and top-ups", () => {
     assert.equal(usage.expiresAt, "2099-01-01T00:00:00.000Z");
   });
 
+  it("lists the plan and each add-on on their own, oldest first", async () => {
+    const { mm } = adapter({
+      "GET /mobimatter/api/v2/provider/info/ORD-1": () => ({
+        body: {
+          result: {
+            esim: { status: "ACTIVE" },
+            packages: [
+              { name: "Add-on 40GB", activationDate: "2098-02-01T00:00:00Z", expirationDate: "2099-02-01T00:00:00Z", totalAllowanceMb: 40960, usedMb: 0 },
+              { name: "Plan 40GB", activationDate: "2098-01-01T00:00:00Z", expirationDate: "2099-01-01T00:00:00Z", totalAllowanceMb: 40960, usedMb: 40960 },
+            ],
+          },
+        },
+      }),
+    });
+    const usage = await mm.getUsage({ providerEsimId: "ORD-1", simId: null, iccid: null });
+    assert.deepEqual(
+      usage.packages?.map((pkg) => [pkg.name, pkg.totalBytes, pkg.status, pkg.expiresAt]),
+      [
+        ["Plan 40GB", 40960 * 1024 * 1024, "depleted", "2099-01-01T00:00:00.000Z"],
+        ["Add-on 40GB", 40960 * 1024 * 1024, "active", "2099-02-01T00:00:00.000Z"],
+      ],
+    );
+  });
+
   it("offers the family's add-ons and completes the add-on order once", async () => {
     let completed = 0;
     let state = "Created";

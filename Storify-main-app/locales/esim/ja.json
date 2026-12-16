@@ -63,7 +63,17 @@
       "retry": "再試行",
       "view": "表示",
       "viewCards": "カード",
-      "viewList": "リスト"
+      "viewList": "リスト",
+      "packages": "データパッケージ",
+      "packageUsed": "{amount} 使用済み",
+      "packageDates": "{start} – {end}",
+      "packageNotStarted": "まだ開始していません",
+      "packageStatus": {
+        "new": "未開始",
+        "active": "利用中",
+        "depleted": "使い切り",
+        "expired": "期限切れ"
+      }
     },
     "browse": {
       "title": "eSIMの渡航先",
