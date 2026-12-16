@@ -1201,7 +1201,10 @@
       "perDay": "{price}/ụbọchị",
       "days": "Ụbọchị",
       "daysRange": "N'etiti ụbọchị {min} na {max}",
-      "kindBalanceHint": "Ozugbo a gbapụtara ya, ego onyinye ahụ na-abanye ozugbo n'ego obere akpa onye nnata."
+      "kindBalanceHint": "Ozugbo a gbapụtara ya, ego onyinye ahụ na-abanye ozugbo n'ego obere akpa onye nnata.",
+      "choosePlan": "Họrọ ebe na atụmatụ",
+      "changePlan": "Gbanwee atụmatụ",
+      "back": "Laghachi"
     }
   },
   "admin": {

@@ -123,6 +123,10 @@ cp -a <旧的上传目录>/. /www/wwwroot/codsim/shared/uploads/ 2>/dev/null || 
 
 `.env` 里必须有 `CRON_SECRET`（至少 16 位随机串，例如 `openssl rand -hex 32` 生成），定时任务靠它鉴权。
 
+换服务器时，还要把数据库搬过来，见文末「从旧服务器迁移数据库」。
+
+旧服务器的 `.env` 要整份复制，不要只抄几项。里面的加密密钥用来解开库里加密保存的内容（激活码、礼品卡卡密、第三方账号等），新服务器的密钥不一样就读不出来。
+
 ### 第 2 步：nginx 本机 3000 端口
 
 1. 新建切换用的文件，先指向 blue：
@@ -187,23 +191,27 @@ bash /www/wwwroot/codsim/current/tools/deploy/bluegreen.sh status
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/api/settings/public    # 应该是 200
 ```
 
-### 第 4 步：宝塔站点 + 反向代理
+### 第 4 步：宝塔反向代理站点
 
-1. 「网站 → 添加站点」：填域名（例如 `www.example.com` 和 `example.com`），PHP 版本选「纯静态」，不建数据库。根目录随意（例如 `/www/wwwroot/codsim-site`），不会用到。
-2. 站点「设置 → SSL」：申请或部署证书，打开「强制 HTTPS」。
-3. 站点「设置 → 反向代理 → 添加反向代理」：
+新版宝塔在「网站」页直接建反向代理站点，不用先建网站再加代理。
+
+1. 「网站 → 反向代理 → 添加反向代理」：
+   - 域名：填全部域名，一行一个（例如 `www.example.com` 和 `example.com`）
    - 目标 URL：`http://127.0.0.1:3000`
    - 发送域名：`$host`
-   - 缓存：**关闭**（网页内容因人而异，不能缓存）
-4. 保存后，在反向代理的「配置文件」里确认有这几行，缺的补上：
+   - 备注随意（例如 `codsim`）
+2. 在列表里点这个站点的「设置」：
+   - 「SSL」：申请或部署证书，打开「强制 HTTPS」。
+   - 如果代理设置里有「缓存」选项，保持**关闭**（网页内容因人而异，不能缓存）。
+3. 在站点的「配置文件」（或反向代理的配置文件）里确认有这几行，缺的补上：
    ```nginx
    proxy_set_header Host $host;
    proxy_set_header X-Real-IP $remote_addr;
    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
    proxy_set_header X-Forwarded-Proto $scheme;
    ```
-5. 如果网站要上传较大的文件，在站点「配置文件」里把 `client_max_body_size` 调大（第 2 步的文件里是 50m，两边取一致）。
-6. 打开网站，随便点几个页面，确认正常。
+4. 如果网站要上传较大的文件，在站点「配置文件」里把 `client_max_body_size` 调大（第 2 步的文件里是 50m，两边取一致）。
+5. 打开网站，随便点几个页面，确认正常。
 
 `.env` 里的 `BETTER_AUTH_URL`、`NEXT_PUBLIC_APP_URL` 要写成这个站点的 HTTPS 地址。改了 `.env` 要重新部署一次才生效。
 
@@ -276,6 +284,33 @@ pm2 save
 确认几天没有问题后，可以在面板里删除原 Node 项目（删除前确认不会连同站点和 SSL 证书一起删掉）和旧代码目录。
 
 > 已经按旧版文档设置好的服务器（`upstream` 和 3000 端口那段直接写在站点配置文件里），效果与本文相同，不用改。以后不要再给这个站点添加宝塔「反向代理」，否则会和手写的转发冲突。
+
+---
+
+## 从旧服务器迁移数据库
+
+数据库是 MongoDB，用 `mongodump` 导出、`mongorestore` 导入。命令在 MongoDB Database Tools 里，宝塔装的 MongoDB 一般自带；没有的话装 `mongodb-database-tools`。下面的 `<…>` 按两台服务器 `.env` 里的 `MONGODB_URI`、`MONGODB_DB_NAME` 填写（例如库名 `esim_product`）。
+
+1. **新服务器先装好 MongoDB**（宝塔「软件商店」），版本不要比旧服务器低。建好账号，把新的连接串写进 `shared/.env` 的 `MONGODB_URI`。
+2. **试迁一次**（网站照常运行），看导出、导入要多久，以及数据对不对：
+   ```bash
+   # 旧服务器上导出成一个压缩文件
+   mongodump --uri="<旧的 MONGODB_URI>" --db=<库名> --gzip --archive=/root/codsim-db.gz
+   # 传到新服务器
+   scp /root/codsim-db.gz root@<新服务器IP>:/root/
+   # 新服务器上导入；--drop 会先清空同名集合，只在新库上用
+   mongorestore --uri="<新的 MONGODB_URI>" --gzip --archive=/root/codsim-db.gz --drop
+   ```
+   导入会顺带建好索引。完成后在新服务器上执行第 3 步，用 `curl http://127.0.0.1:3000/api/settings/public` 和后台页面核对数据。
+3. **正式切换**（这几分钟里的新订单不能丢，所以先停旧站再导出）：
+   1. 旧服务器停掉网站程序和定时任务：停 pm2 或 Node 项目，停 esim-fulfillment 守护进程；定时任务先 `crontab -l > /root/crontab.bak` 备份，再 `crontab -r` 清空。
+   2. 按上面的命令再导出、传输、导入一次（带 `--drop`，覆盖试迁的数据）。
+   3. 把上传目录也同步一次：`rsync -a <旧的上传目录>/ root@<新服务器IP>:/www/wwwroot/codsim/shared/uploads/`
+   4. 在新服务器上执行 `bluegreen.sh deploy`，或 `pm2 restart` 在线那一份。打开网站，抽查订单、余额、我的 eSIM。
+   5. 域名的 DNS 改指新服务器。DNS 生效前还有访客会打到旧服务器，可以让旧服务器的宝塔站点暂时反向代理到新服务器 IP，或者先挂维护页。
+4. 新服务器上做第 5～7 步（定时任务、常驻任务、开机自启）。旧服务器的数据库和文件先留几天，确认没问题再删。
+
+> 不要让两台服务器同时跑定时任务或 esim-fulfillment：两边会各自开卡、扣费、发通知。
 
 ---
 

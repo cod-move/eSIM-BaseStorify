@@ -1201,7 +1201,10 @@
       "perDay": "{price}/siku",
       "days": "Siku",
       "daysRange": "Kati ya siku {min} na {max}",
-      "kindBalanceHint": "Zikikombolewa, pesa za zawadi huingia moja kwa moja kwenye salio la pochi la mpokeaji."
+      "kindBalanceHint": "Zikikombolewa, pesa za zawadi huingia moja kwa moja kwenye salio la pochi la mpokeaji.",
+      "choosePlan": "Chagua mahali na kifurushi",
+      "changePlan": "Badilisha kifurushi",
+      "back": "Rudi"
     }
   },
   "admin": {

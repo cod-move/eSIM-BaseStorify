@@ -681,7 +681,9 @@
       "copy": "复制",
       "keep": "保留",
       "failed": "出错了，请再试一次。",
-      "kindBalanceHint": "礼金兑换后直接进入对方的钱包余额。"
+      "kindBalanceHint": "礼金兑换后直接进入对方的钱包余额。",
+      "choosePlan": "选择目的地和套餐",
+      "back": "返回"
     },
     "menuShopping": "购物与服务"
   }

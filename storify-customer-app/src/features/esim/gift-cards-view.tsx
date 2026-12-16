@@ -1,6 +1,6 @@
 import { setStringAsync } from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useFormatter, useTranslations } from 'use-intl';
 
@@ -9,6 +9,7 @@ import { useTabBarHeight } from '@/components/shell/tab-bar';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
+import { SearchField } from '@/components/ui/search-field';
 import { SegmentedTabs } from '@/components/ui/segmented-tabs';
 import { Sheet } from '@/components/ui/sheet';
 import { Stepper } from '@/components/ui/stepper';
@@ -20,18 +21,20 @@ import type {
   EsimGiftCards,
   EsimGiftCheck,
   EsimGiftPlans,
+  EsimDestination,
 } from '@/contracts/mobile/shop/v1/esim';
 import { useSetCartLine } from '@/features/cart/use-cart';
 import { useErrorMessage } from '@/i18n/use-error-message';
 
+import { DestinationFlag } from './destination-flag';
 import {
-  giftPlanSearchable,
   useCancelEsimGiftCard,
   useCheckEsimGiftCard,
   useEsimGiftPlans,
   useRedeemEsimGiftCard,
   useRevealEsimGiftCard,
 } from './use-gift-cards';
+import { useEsimDestinations } from './use-destinations';
 import { centsOf } from './wallet-view';
 
 type Tab = 'redeem' | 'buy' | 'mine';
@@ -351,68 +354,124 @@ function PlanPicker({
   onDays: (days: number) => void;
 }) {
   const t = useTranslations('esim.giftCards');
-  const [text, setText] = useState('');
-  const [query, setQuery] = useState('');
-  useEffect(() => {
-    const timer = setTimeout(() => setQuery(text), 350);
-    return () => clearTimeout(timer);
-  }, [text]);
-  const plans = useEsimGiftPlans(query);
+  const [open, setOpen] = useState(false);
 
-  if (chosen) {
-    const perDay = chosen.variant.perDay;
-    return (
-      <View className="gap-2 rounded-lg bg-background p-3">
-        <Text variant="caption" className="text-muted">
-          {chosen.title}
-        </Text>
-        <Text variant="subheading">{chosen.variant.name}</Text>
-        {perDay ? (
-          <>
-            <Text variant="caption">{t('perDay', { price: perDay.pricePerDay.formatted })}</Text>
-            <View className="flex-row items-center justify-between">
-              <Text>{t('days')}</Text>
-              <Stepper value={days} onChange={onDays} min={perDay.minDays} max={perDay.maxDays} />
-            </View>
-            <Text variant="caption" className="text-muted">
-              {t('daysRange', { min: perDay.minDays, max: perDay.maxDays })}
-            </Text>
-          </>
-        ) : (
-          <Text variant="subheading">{t('youPay', { price: chosen.variant.price.formatted })}</Text>
-        )}
-        <Button label={t('changePlan')} variant="outline" onPress={() => onChoose(null)} />
-      </View>
-    );
-  }
-
-  const products = plans.data?.products ?? [];
   return (
-    <View className="gap-2">
-      <TextField
-        label={t('searchPlan')}
-        value={text}
-        onChangeText={setText}
-        on="surface"
-        autoCorrect={false}
-      />
-      {plans.isFetching ? <Text variant="caption">{t('searching')}</Text> : null}
-      {giftPlanSearchable(query) && plans.isSuccess && products.length === 0 ? (
-        <Text variant="caption" className="text-muted">
-          {t('noPlans')}
-        </Text>
-      ) : null}
-      {products.map((product) => (
-        <View key={product.productId} className="gap-1">
-          <Text variant="label" className="text-muted">
-            {product.title}
+    <>
+      {chosen ? (
+        <View className="gap-2 rounded-lg bg-background p-3">
+          <Text variant="caption" className="text-muted">
+            {chosen.title}
           </Text>
-          {product.variants.map((variant) => (
+          <Text variant="subheading">{chosen.variant.name}</Text>
+          {chosen.variant.perDay ? (
+            <>
+              <Text variant="caption">
+                {t('perDay', { price: chosen.variant.perDay.pricePerDay.formatted })}
+              </Text>
+              <View className="flex-row items-center justify-between">
+                <Text>{t('days')}</Text>
+                <Stepper
+                  value={days}
+                  onChange={onDays}
+                  min={chosen.variant.perDay.minDays}
+                  max={chosen.variant.perDay.maxDays}
+                />
+              </View>
+              <Text variant="caption" className="text-muted">
+                {t('daysRange', {
+                  min: chosen.variant.perDay.minDays,
+                  max: chosen.variant.perDay.maxDays,
+                })}
+              </Text>
+            </>
+          ) : (
+            <Text variant="subheading">
+              {t('youPay', { price: chosen.variant.price.formatted })}
+            </Text>
+          )}
+          <Button label={t('changePlan')} variant="outline" onPress={() => setOpen(true)} />
+        </View>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setOpen(true)}
+          className="min-h-12 flex-row items-center gap-3 rounded-lg bg-background px-4 py-3 active:opacity-80">
+          <Icon name="globe" size={20} />
+          <Text className="flex-1">{t('choosePlan')}</Text>
+          <Icon name="chevron-right" size={20} directional />
+        </Pressable>
+      )}
+      <PlanSheet
+        visible={open}
+        onClose={() => setOpen(false)}
+        onChoose={(choice) => {
+          onChoose(choice);
+          setOpen(false);
+        }}
+      />
+    </>
+  );
+}
+
+type DestinationTab = 'local' | 'regional' | 'global';
+
+/**
+ * Where the card is for, then which plan: the destinations come from the
+ * list the shop already loads (GET /esim/destinations, filtered here as the
+ * shopper types), the plans one destination at a time.
+ */
+function PlanSheet({
+  visible,
+  onClose,
+  onChoose,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  onChoose: (choice: { variant: PlanVariant; title: string }) => void;
+}) {
+  const t = useTranslations('esim.giftCards');
+  const tEsim = useTranslations('esim');
+  const destinations = useEsimDestinations();
+  const [tab, setTab] = useState<DestinationTab>('local');
+  const [query, setQuery] = useState('');
+  const [destination, setDestination] = useState<EsimDestination | null>(null);
+  const plans = useEsimGiftPlans(destination?.slug ?? null);
+
+  const shown = useMemo(() => {
+    const lists = destinations.data;
+    if (!lists) return [];
+    const words = query.trim().toLowerCase();
+    if (!words) return lists[tab];
+    return [...lists.local, ...lists.regional, ...lists.global].filter(
+      (entry) =>
+        entry.name.toLowerCase().includes(words) ||
+        entry.countries.some((code) => code.toLowerCase() === words)
+    );
+  }, [destinations.data, tab, query]);
+
+  const product = plans.data?.products[0];
+  return (
+    <Sheet
+      visible={visible}
+      size="tall"
+      title={destination ? destination.name : t('choosePlan')}
+      onClose={onClose}
+      onBack={destination ? () => setDestination(null) : undefined}>
+      {destination ? (
+        <View className="gap-2">
+          {plans.isPending ? <Text variant="caption">{t('searching')}</Text> : null}
+          {plans.isSuccess && !product?.variants.length ? (
+            <Text variant="caption" className="text-muted">
+              {t('noPlans')}
+            </Text>
+          ) : null}
+          {product?.variants.map((variant) => (
             <Pressable
               key={variant.variantId}
               accessibilityRole="button"
               onPress={() => onChoose({ variant, title: product.title })}
-              className="flex-row items-center gap-2 rounded-lg bg-background px-3 py-2 active:opacity-80">
+              className="flex-row items-center gap-2 rounded-lg bg-background px-3 py-3 active:opacity-80">
               <Text className="flex-1" numberOfLines={2}>
                 {variant.name}
               </Text>
@@ -424,8 +483,48 @@ function PlanPicker({
             </Pressable>
           ))}
         </View>
-      ))}
-    </View>
+      ) : (
+        <View className="gap-3">
+          <SearchField
+            label={tEsim('searchDestinations')}
+            placeholder={tEsim('searchDestinations')}
+            value={query}
+            onChangeText={setQuery}
+          />
+          {query.trim() ? null : (
+            <SegmentedTabs
+              label={tEsim('destinationKinds')}
+              value={tab}
+              onChange={setTab}
+              tabs={[
+                { value: 'local', label: tEsim('countries') },
+                { value: 'regional', label: tEsim('regions') },
+                { value: 'global', label: tEsim('global') },
+              ]}
+            />
+          )}
+          {destinations.isPending ? <Text variant="caption">{t('searching')}</Text> : null}
+          {destinations.isSuccess && shown.length === 0 ? (
+            <Text variant="caption" className="text-muted">
+              {tEsim('noDestinations')}
+            </Text>
+          ) : null}
+          {shown.map((entry) => (
+            <Pressable
+              key={`${entry.pathScope}:${entry.slug}`}
+              accessibilityRole="button"
+              onPress={() => setDestination(entry)}
+              className="min-h-12 flex-row items-center gap-3 rounded-lg bg-background px-3 py-2 active:opacity-80">
+              <DestinationFlag destination={entry} size={28} />
+              <Text className="flex-1" numberOfLines={1}>
+                {entry.name}
+              </Text>
+              <Icon name="chevron-right" size={18} directional />
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </Sheet>
   );
 }
 

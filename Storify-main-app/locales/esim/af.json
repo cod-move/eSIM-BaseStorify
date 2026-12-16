@@ -1201,7 +1201,10 @@
       "perDay": "{price}/dag",
       "days": "Dae",
       "daysRange": "Tussen {min} en {max} dae",
-      "kindBalanceHint": "Sodra dit ingewissel is, gaan die geskenkgeld direk na die ontvanger se beursiesaldo."
+      "kindBalanceHint": "Sodra dit ingewissel is, gaan die geskenkgeld direk na die ontvanger se beursiesaldo.",
+      "choosePlan": "Kies 'n bestemming en plan",
+      "changePlan": "Verander plan",
+      "back": "Terug"
     }
   },
   "admin": {

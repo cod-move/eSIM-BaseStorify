@@ -19,7 +19,7 @@ import { esimFulfilOrder, esimQueueOrder } from "@/lib/esim/fulfillment";
 import { runAfterResponse } from "@/lib/esim/admin/route";
 import { cancelGiftCard, checkGiftCode, redeemGiftCard, revealGiftCode, type GiftCardRow } from "@/lib/esim/gift-cards/service";
 import { giftCardsPage, GIFT_REFUSALS } from "@/lib/esim/gift-cards/shopper";
-import { searchGiftPlans } from "@/lib/esim/gift-cards/plans";
+import { giftDestinationPlans, searchGiftPlans } from "@/lib/esim/gift-cards/plans";
 import { linePriceMinor } from "@/lib/esim/cart/line-attributes";
 
 /**
@@ -187,7 +187,7 @@ export const cancelGiftCardRoute = defineRoute({
   },
 });
 
-/** GET /me/esim-gift-cards/plans?q= */
+/** GET /me/esim-gift-cards/plans?slug= (one destination's plans) or ?q= (search, older app versions) */
 export const giftCardPlansRoute = defineRoute({
   id: "me.esimGiftCards.plans",
   method: "GET",
@@ -198,7 +198,8 @@ export const giftCardPlansRoute = defineRoute({
   output: EsimGiftPlans,
   handler: async ({ input, locale }) => {
     await connectDB();
-    const products = await searchGiftPlans(input.q ?? "", { locale });
+    const one = input.slug ? await giftDestinationPlans(input.slug, locale) : null;
+    const products = input.slug ? (one ? [one] : []) : await searchGiftPlans(input.q ?? "", { locale });
     return {
       products: products.map((product) => ({
         productId: product.productId,

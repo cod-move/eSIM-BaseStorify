@@ -1201,7 +1201,10 @@
       "perDay": "{price}/ọjọ́",
       "days": "Ọjọ́",
       "daysRange": "Láàrín ọjọ́ {min} sí {max}",
-      "kindBalanceHint": "Ní kété tí a bá rà á padà, owó ẹ̀bùn náà yóò lọ tààrà sínú iye owó àpamọ́wọ́ ẹni tí ó gbà á."
+      "kindBalanceHint": "Ní kété tí a bá rà á padà, owó ẹ̀bùn náà yóò lọ tààrà sínú iye owó àpamọ́wọ́ ẹni tí ó gbà á.",
+      "choosePlan": "Yan ibi tí o ń lọ àti ètò",
+      "changePlan": "Yí ètò padà",
+      "back": "Padà"
     }
   },
   "admin": {

@@ -300,7 +300,7 @@ function BuyCard({ shop, formatMinor }: { shop: GiftCardsPage["shop"]; formatMin
             </div>
           </div>
         ) : kind === "plan" ? (
-          <GiftPlanPicker searchUrl="/api/esim/me/gift-cards/plans" value={plan} onChange={setPlan} formatMinor={formatMinor} />
+          <GiftPlanPicker baseUrl="/api/esim/me/gift-cards" value={plan} onChange={setPlan} formatMinor={formatMinor} />
         ) : (
           <p className="rounded-lg border bg-muted/30 p-3 text-sm">
             {shop.numbers.inStock > 0

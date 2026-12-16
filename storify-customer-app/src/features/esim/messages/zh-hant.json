@@ -681,7 +681,9 @@
       "copy": "複製",
       "keep": "保留",
       "failed": "出錯了，請再試一次。",
-      "kindBalanceHint": "禮金兌換後直接進入對方的錢包餘額。"
+      "kindBalanceHint": "禮金兌換後直接進入對方的錢包餘額。",
+      "choosePlan": "選擇目的地和方案",
+      "back": "返回"
     },
     "menuShopping": "購物與服務"
   }

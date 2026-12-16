@@ -1370,7 +1370,8 @@ export type EsimGiftCode = z.infer<typeof EsimGiftCode>;
 export const EsimGiftCancelResult = z.object({ refund: Money.optional() });
 export type EsimGiftCancelResult = z.infer<typeof EsimGiftCancelResult>;
 
-export const EsimGiftPlansQuery = z.object({ q: z.string().max(60).optional() });
+/** `slug`: one destination's plans (from GET /esim/destinations); `q`: the older search by words. */
+export const EsimGiftPlansQuery = z.object({ q: z.string().max(60).optional(), slug: z.string().max(120).optional() });
 export type EsimGiftPlansQuery = z.infer<typeof EsimGiftPlansQuery>;
 export const EsimGiftPlans = z.object({
   products: z.array(

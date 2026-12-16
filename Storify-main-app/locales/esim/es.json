@@ -1201,7 +1201,10 @@
       "perDay": "{price}/día",
       "days": "Días",
       "daysRange": "Entre {min} y {max} días",
-      "kindBalanceHint": "Al canjearlo, el dinero de regalo va directamente al saldo de la billetera del destinatario."
+      "kindBalanceHint": "Al canjearlo, el dinero de regalo va directamente al saldo de la billetera del destinatario.",
+      "choosePlan": "Elige un destino y un plan",
+      "changePlan": "Cambiar plan",
+      "back": "Atrás"
     }
   },
   "admin": {

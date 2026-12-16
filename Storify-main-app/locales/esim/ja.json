@@ -1201,7 +1201,10 @@
       "perDay": "{price}/日",
       "days": "日数",
       "daysRange": "{min}〜{max} 日",
-      "kindBalanceHint": "引き換えると、ギフトマネーは受け取った方のウォレット残高に直接加算されます。"
+      "kindBalanceHint": "引き換えると、ギフトマネーは受け取った方のウォレット残高に直接加算されます。",
+      "choosePlan": "渡航先とプランを選ぶ",
+      "changePlan": "プランを変更",
+      "back": "戻る"
     }
   },
   "admin": {

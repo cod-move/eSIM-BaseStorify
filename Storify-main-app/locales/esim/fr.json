@@ -1201,7 +1201,10 @@
       "perDay": "{price}/jour",
       "days": "Jours",
       "daysRange": "Entre {min} et {max} jours",
-      "kindBalanceHint": "Une fois utilisé, l'argent cadeau est versé directement sur le solde du portefeuille du destinataire."
+      "kindBalanceHint": "Une fois utilisé, l'argent cadeau est versé directement sur le solde du portefeuille du destinataire.",
+      "choosePlan": "Choisir une destination et un forfait",
+      "changePlan": "Changer de forfait",
+      "back": "Retour"
     }
   },
   "admin": {

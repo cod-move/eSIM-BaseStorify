@@ -27,8 +27,8 @@ export const esimsKeys = {
   esimCodeList: (locale: string) => ['private', locale, 'esims', 'codes'] as const,
   /** Gift cards: the shopper's own, and the plans a card can hold. */
   esimGiftCards: (locale: string) => ['private', locale, 'esims', 'gift-cards'] as const,
-  esimGiftPlans: (locale: string, q: string) =>
-    ['private', locale, 'esims', 'gift-plans', q] as const,
+  esimGiftPlans: (locale: string, slug: string) =>
+    ['private', locale, 'esims', 'gift-plans', slug] as const,
   esimNumber: (locale: string, id: string) => ['private', locale, 'esims', 'number', id] as const,
   /** One number's reads from the network: `part` services, data-limit, history-7, diagnostics. */
   esimNumberPart: (locale: string, id: string, part: string) =>

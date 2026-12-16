@@ -1201,7 +1201,10 @@
       "perDay": "{price}/Tag",
       "days": "Tage",
       "daysRange": "Zwischen {min} und {max} Tagen",
-      "kindBalanceHint": "Nach dem Einlösen wird das Geldgeschenk direkt dem Wallet-Guthaben des Empfängers gutgeschrieben."
+      "kindBalanceHint": "Nach dem Einlösen wird das Geldgeschenk direkt dem Wallet-Guthaben des Empfängers gutgeschrieben.",
+      "choosePlan": "Reiseziel und Tarif wählen",
+      "changePlan": "Tarif ändern",
+      "back": "Zurück"
     }
   },
   "admin": {

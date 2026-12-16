@@ -74,7 +74,11 @@ export interface GiftPlanOption {
 }
 
 /** A search reduced to compare it: no accents or case. */
-const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 
 const countryNames = new Map<string, Map<string, string>>();
 /** Country names by code in `locale`, worked out once per language. */
@@ -104,13 +108,15 @@ function countryNameOf(locale: string, code: string): string {
 export async function searchGiftPlans(query: string, { limit = 12, locale = "en" }: { limit?: number; locale?: string } = {}): Promise<GiftPlanOption[]> {
   const words = fold(query.trim()).split(/\s+/).filter(Boolean).slice(0, 5);
   if (!words.length) return [];
-  const language = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en";
+  const language = languageOf(locale);
   const destinations = await localizeDestinations(await listDestinations(), language);
   const scored = destinations
     .map((destination) => {
       const names = fold(`${destination.name} ${destination.englishName}`);
       const countries = destination.countries
-        .map((country) => fold(`${country.name} ${countryNameOf(language, country.code)} ${country.code.length === 2 ? countryNameOf("en", country.code) : ""}`))
+        .map((country) =>
+          fold(`${country.name} ${countryNameOf(language, country.code)} ${country.code.length === 2 ? countryNameOf("en", country.code) : ""}`),
+        )
         .join(" | ");
       if (!words.every((word) => names.includes(word) || countries.includes(word))) return null;
       const byName = words.every((word) => names.includes(word));
@@ -120,17 +126,74 @@ export async function searchGiftPlans(query: string, { limit = 12, locale = "en"
       return { destination, rank };
     })
     .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
-    .sort((a, b) => a.rank - b.rank || a.destination.countries.length - b.destination.countries.length || a.destination.name.localeCompare(b.destination.name, language))
+    .sort(
+      (a, b) =>
+        a.rank - b.rank || a.destination.countries.length - b.destination.countries.length || a.destination.name.localeCompare(b.destination.name, language),
+    )
     .slice(0, limit)
     .map((entry) => entry.destination);
-  if (!scored.length) return [];
-  const links = await EsimProductLink.find({ product: { $in: scored.map((destination) => new mongoose.Types.ObjectId(destination.productId)) } })
+  return withPlans(scored);
+}
+
+const languageOf = (locale: string) => (/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en");
+
+/** One destination the "choose a plan" dialog lists; the browser filters them itself. */
+export interface GiftDestination {
+  slug: string;
+  name: string;
+  /** The supplier's English name, when the shown one differs: searched too. */
+  englishName?: string;
+  emoji: string | null;
+  scope: string;
+  /** Names of the countries covered, in `locale` and in English, for search. */
+  countries: string[];
+}
+
+/**
+ * Every destination, named in `locale`, for the dialog's list: read from
+ * the cached storefront catalogue, so it costs no database query. Plans are
+ * asked for one destination at a time (`giftDestinationPlans`).
+ */
+export async function giftDestinations(locale: string): Promise<GiftDestination[]> {
+  const language = languageOf(locale);
+  const destinations = await localizeDestinations(await listDestinations(), language);
+  return destinations
+    .map((destination) => ({
+      slug: destination.slug,
+      name: destination.name,
+      ...(destination.englishName !== destination.name ? { englishName: destination.englishName } : {}),
+      emoji: destination.emoji,
+      scope: destination.scope,
+      countries: [
+        ...new Set(
+          destination.countries
+            .flatMap((country) => [country.name, countryNameOf(language, country.code), country.code.length === 2 ? countryNameOf("en", country.code) : ""])
+            .filter(Boolean),
+        ),
+      ],
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, language));
+}
+
+/** One destination's plans that a card can hold; null when there is no such destination. */
+export async function giftDestinationPlans(slug: string, locale: string): Promise<GiftPlanOption | null> {
+  const language = languageOf(locale);
+  const destination = (await listDestinations()).find((entry) => entry.slug === slug);
+  if (!destination) return null;
+  const [named] = await localizeDestinations([destination], language);
+  return (await withPlans([named]))[0] ?? { productId: destination.productId, title: named.name, image: destination.image, variants: [] };
+}
+
+/** The destinations with the plans of each a card can hold (on sale, no identity check); those left with none dropped. */
+async function withPlans(destinations: Array<{ productId: string; name: string; image: string | null }>): Promise<GiftPlanOption[]> {
+  if (!destinations.length) return [];
+  const links = await EsimProductLink.find({ product: { $in: destinations.map((destination) => new mongoose.Types.ObjectId(destination.productId)) } })
     .select({ product: 1, variants: 1 })
     .lean();
   const linkOf = new Map(links.map((link) => [String(link.product), link]));
   const variantIds = links.flatMap((link) => link.variants.map((variant) => String(variant.variantId)));
   const [gone, kyc] = await Promise.all([unsellableVariants(variantIds), variantsNeedingKyc(variantIds)]);
-  return scored
+  return destinations
     .map((destination) => {
       const link = linkOf.get(destination.productId);
       const variants = (link?.variants ?? [])

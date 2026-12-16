@@ -60,9 +60,10 @@ export function cancelEsimGiftCard(locale: string, id: string) {
 }
 
 /** Plans a card can hold, by destination name. */
-export function searchEsimGiftPlans(locale: string, q: string, signal: AbortSignal) {
+/** One destination's plans a card can hold; `slug` from GET /esim/destinations. */
+export function getEsimGiftPlans(locale: string, slug: string, signal: AbortSignal) {
   return api.data(
-    { locale, path: '/me/esim-gift-cards/plans', auth: 'user', query: { q }, signal },
+    { locale, path: '/me/esim-gift-cards/plans', auth: 'user', query: { slug }, signal },
     EsimGiftPlans
   );
 }

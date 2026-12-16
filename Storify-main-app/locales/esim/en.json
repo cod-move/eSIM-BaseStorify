@@ -1212,7 +1212,10 @@
       "perDay": "{price}/day",
       "days": "Days",
       "daysRange": "Between {min} and {max} days",
-      "kindBalanceHint": "Once redeemed, the gift money goes straight into the recipient's wallet balance."
+      "kindBalanceHint": "Once redeemed, the gift money goes straight into the recipient's wallet balance.",
+      "choosePlan": "Choose a destination and plan",
+      "changePlan": "Change plan",
+      "back": "Back"
     }
   },
   "admin": {

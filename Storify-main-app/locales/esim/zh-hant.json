@@ -1212,7 +1212,10 @@
       "perDay": "{price}/天",
       "days": "天數",
       "daysRange": "{min} 到 {max} 天",
-      "kindBalanceHint": "禮金兌換後直接進入對方的錢包餘額。"
+      "kindBalanceHint": "禮金兌換後直接進入對方的錢包餘額。",
+      "choosePlan": "選擇目的地和方案",
+      "changePlan": "更換方案",
+      "back": "返回"
     }
   },
   "admin": {

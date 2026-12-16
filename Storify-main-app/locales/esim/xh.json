@@ -1201,7 +1201,10 @@
       "perDay": "{price}/ngosuku",
       "days": "Iintsuku",
       "daysRange": "Phakathi kweentsuku ezingu-{min} no-{max}",
-      "kindBalanceHint": "Xa ihlawulelwe, imali yesipho ingena ngqo kwibhalansi yesipaji somamkeli."
+      "kindBalanceHint": "Xa ihlawulelwe, imali yesipho ingena ngqo kwibhalansi yesipaji somamkeli.",
+      "choosePlan": "Khetha indawo kunye nesicwangciso",
+      "changePlan": "Tshintsha isicwangciso",
+      "back": "Buyela emva"
     }
   },
   "admin": {

@@ -1201,7 +1201,10 @@
       "perDay": "{price}/dag",
       "days": "Dagen",
       "daysRange": "Tussen {min} en {max} dagen",
-      "kindBalanceHint": "Na inwisselen gaat het geldcadeau direct naar het walletsaldo van de ontvanger."
+      "kindBalanceHint": "Na inwisselen gaat het geldcadeau direct naar het walletsaldo van de ontvanger.",
+      "choosePlan": "Kies een bestemming en bundel",
+      "changePlan": "Bundel wijzigen",
+      "back": "Terug"
     }
   },
   "admin": {

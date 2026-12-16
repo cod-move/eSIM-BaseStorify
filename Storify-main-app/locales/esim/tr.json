@@ -1201,7 +1201,10 @@
       "perDay": "{price}/gün",
       "days": "Gün",
       "daysRange": "{min} ile {max} gün arası",
-      "kindBalanceHint": "Kullanıldığında hediye para doğrudan alıcının cüzdan bakiyesine eklenir."
+      "kindBalanceHint": "Kullanıldığında hediye para doğrudan alıcının cüzdan bakiyesine eklenir.",
+      "choosePlan": "Bir varış yeri ve paket seçin",
+      "changePlan": "Paketi değiştir",
+      "back": "Geri"
     }
   },
   "admin": {

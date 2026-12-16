@@ -1201,7 +1201,10 @@
       "perDay": "{price}/rana",
       "days": "Kwanaki",
       "daysRange": "Tsakanin kwanaki {min} da {max}",
-      "kindBalanceHint": "Da zarar an fanshe shi, kuɗin kyautar zai shiga ma'aunin walat ɗin wanda aka ba kai tsaye."
+      "kindBalanceHint": "Da zarar an fanshe shi, kuɗin kyautar zai shiga ma'aunin walat ɗin wanda aka ba kai tsaye.",
+      "choosePlan": "Zaɓi wuri da tsari",
+      "changePlan": "Canza tsari",
+      "back": "Koma"
     }
   },
   "admin": {

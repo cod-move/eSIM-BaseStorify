@@ -415,7 +415,7 @@ function MakeGiftCardsDialog({ numbersInStock, onClose, onMade }: { numbersInSto
               <Input id="gift-amount" type="number" min={0.01} step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} />
             </div>
           ) : kind === "plan" ? (
-            <GiftPlanPicker searchUrl="/api/esim/admin/gift-cards/plans" value={plan} onChange={setPlan} formatMinor={money} />
+            <GiftPlanPicker baseUrl="/api/esim/admin/gift-cards" value={plan} onChange={setPlan} formatMinor={money} />
           ) : (
             <p className="rounded-lg border bg-muted/30 p-3 text-sm">
               {t("admin.esim.giftNumberHint", "Each card holds a random ordinary number (no premium) with the smallest first credit. {count} in stock.", {

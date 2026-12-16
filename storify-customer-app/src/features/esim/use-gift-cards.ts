@@ -6,7 +6,7 @@ import {
   getEsimGiftCards,
   redeemEsimGiftCard,
   revealEsimGiftCard,
-  searchEsimGiftPlans,
+  getEsimGiftPlans,
 } from '@/api/endpoints/esim-gift-cards';
 import { STALE } from '@/api/query-client';
 import { queryKeys } from '@/api/query-keys';
@@ -63,18 +63,13 @@ export function useCancelEsimGiftCard() {
   });
 }
 
-/** Two letters, or one character of a script without spaces ("日"). */
-export const giftPlanSearchable = (query: string) =>
-  query.trim().length >= 2 || /[^\u0000-\u024f]/.test(query.trim());
-
-/** Plans a card can hold, once the shopper typed enough (`giftPlanSearchable`). */
-export function useEsimGiftPlans(q: string) {
+/** One destination's plans a card can hold, once the shopper opened it. */
+export function useEsimGiftPlans(slug: string | null) {
   const locale = useLocale();
-  const query = q.trim();
   return useQuery({
-    queryKey: queryKeys.esimGiftPlans(locale, query),
-    queryFn: ({ signal }) => searchEsimGiftPlans(locale, query, signal),
+    queryKey: queryKeys.esimGiftPlans(locale, slug ?? ''),
+    queryFn: ({ signal }) => getEsimGiftPlans(locale, slug ?? '', signal),
     staleTime: STALE.private,
-    enabled: giftPlanSearchable(query),
+    enabled: Boolean(slug),
   });
 }

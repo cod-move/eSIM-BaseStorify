@@ -681,7 +681,9 @@
       "copy": "Copy",
       "keep": "Keep it",
       "failed": "Something went wrong. Please try again.",
-      "kindBalanceHint": "Once redeemed, the gift money goes straight into the recipient's wallet balance."
+      "kindBalanceHint": "Once redeemed, the gift money goes straight into the recipient's wallet balance.",
+      "choosePlan": "Choose a destination and plan",
+      "back": "Back"
     },
     "menuShopping": "Shopping & help"
   }
