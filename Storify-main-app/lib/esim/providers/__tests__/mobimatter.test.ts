@@ -188,7 +188,7 @@ describe("MobiMatter usage and top-ups", () => {
     assert.deepEqual(plans.map((plan) => [plan.topupPlanId, plan.megabytes, plan.validityDays, plan.cost.amountMinor]), [["MM-ADD-1", 1024, 7, 300]]);
     const started = await mm.topup({ esim: { providerEsimId: "ORD-1", simId: null, iccid: null }, topupPlanId: "MM-ADD-1", idempotencyKey: "provider-topup:5" });
     assert.equal(started.status, "processing", "nothing is charged on create");
-    assert.deepEqual(JSON.parse(sent.filter((request) => request.method === "POST").at(-1)!.body!), { productId: "MM-ADD-1", productCategory: "esim_addon", label: "provider-topup:5", addOnIdentifier: "ORD-1" });
+    assert.deepEqual(JSON.parse(sent.filter((request) => request.method === "POST").at(-1)!.body!), { productId: "MM-ADD-1", productCategory: "esim_addon", label: "provider-topup:5", addOnOrderIdentifier: "ORD-1" });
     assert.equal((await mm.queryTopup(started.providerTopupId)).status, "completed");
     assert.equal((await mm.queryTopup(started.providerTopupId)).status, "completed");
     assert.equal(completed, 1);

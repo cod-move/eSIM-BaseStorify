@@ -173,7 +173,7 @@ export class MobiMatterAdapter implements EsimProviderAdapter {
   /** Creates the add-on order — nothing is charged yet. `queryTopup` completes it. */
   async topup(input: TopupInput): Promise<TopupResult> {
     const orderId = await this.orderIdOf(input.esim);
-    const topupOrderId = await this.createOrder({ productId: input.topupPlanId, productCategory: ADDON_CATEGORY, label: input.idempotencyKey, addOnIdentifier: orderId });
+    const topupOrderId = await this.createOrder({ productId: input.topupPlanId, productCategory: ADDON_CATEGORY, label: input.idempotencyKey, addOnOrderIdentifier: orderId });
     return { status: "processing", providerTopupId: topupOrderId, raw: { orderId: topupOrderId } };
   }
 
@@ -215,7 +215,7 @@ export class MobiMatterAdapter implements EsimProviderAdapter {
     return result(await this.call("GET", `/order/${encodeURIComponent(orderId)}`));
   }
 
-  private async createOrder(body: { productId: string; productCategory: string; label: string; addOnIdentifier?: string }): Promise<string> {
+  private async createOrder(body: { productId: string; productCategory: string; label: string; addOnOrderIdentifier?: string }): Promise<string> {
     const response = await this.call("POST", "/order", body);
     const created = result(response);
     const orderId = str(created.orderId) || str(response.orderId);
