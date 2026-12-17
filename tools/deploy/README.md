@@ -93,6 +93,7 @@ bash /www/wwwroot/codsim/current/tools/deploy/bluegreen.sh rollback   # 切回�
    ss -ltnp | grep ':3000 ' || echo "3000 空着"
    ```
    如果被宝塔「Node项目」占着，先看文末「从宝塔 Node 项目迁移过来」。
+5. 数据库装在本机的话，MongoDB 必须开成副本集 `rs0`，连接串带 `replicaSet=rs0`，见文末「MongoDB 开启副本集 rs0」。
 
 ### 第 1 步：建两份代码和共用目录
 
@@ -291,7 +292,7 @@ pm2 save
 
 数据库是 MongoDB，用 `mongodump` 导出、`mongorestore` 导入。命令在 MongoDB Database Tools 里，宝塔装的 MongoDB 一般自带；没有的话装 `mongodb-database-tools`。下面的 `<…>` 按两台服务器 `.env` 里的 `MONGODB_URI`、`MONGODB_DB_NAME` 填写（例如库名 `esim_product`）。
 
-1. **新服务器先装好 MongoDB**（宝塔「软件商店」），版本不要比旧服务器低。建好账号，把新的连接串写进 `shared/.env` 的 `MONGODB_URI`。
+1. **新服务器先装好 MongoDB**（宝塔「软件商店」），版本不要比旧服务器低，然后**按下面「MongoDB 开启副本集 rs0」一节开好副本集**，再把新的连接串写进 `shared/.env` 的 `MONGODB_URI`。连接串要带 `replicaSet=rs0`，否则下单等用到事务的功能会报错。
 2. **试迁一次**（网站照常运行），看导出、导入要多久，以及数据对不对：
    ```bash
    # 旧服务器上导出成一个压缩文件
@@ -311,6 +312,49 @@ pm2 save
 4. 新服务器上做第 5～7 步（定时任务、常驻任务、开机自启）。旧服务器的数据库和文件先留几天，确认没问题再删。
 
 > 不要让两台服务器同时跑定时任务或 esim-fulfillment：两边会各自开卡、扣费、发通知。
+
+## MongoDB 开启副本集 rs0
+
+程序里订单、库存、余额等多处写入用 MongoDB 事务，**事务只有副本集才支持**。单机模式下这些操作会直接报错 `MongoDB transactions are unavailable: this database is not a replica set`。新服务器装好 MongoDB 后、导入数据前，先把它变成单节点副本集 `rs0`（只有一台机器也可以，不需要第二台）。
+
+1. **准备密钥文件**（开了账号密码认证时，副本集必须有它，否则 mongod 起不来）：
+   ```bash
+   # 看 mongod 用哪个系统用户运行（宝塔一般是 mongo）
+   ps -o user= -C mongod
+   openssl rand -base64 756 > /www/server/mongodb/rs0.key
+   chmod 400 /www/server/mongodb/rs0.key
+   chown <上一步看到的用户>:<同一用户> /www/server/mongodb/rs0.key
+   ```
+   没开认证（只监听 127.0.0.1、不设密码）可以跳过这一步，下面配置里也不写 `keyFile`。
+2. **改配置**：宝塔「软件商店 → MongoDB → 设置 → 配置文件」（即 `/www/server/mongodb/config.conf`），加上下面两段。已有 `security:` 的，把 `keyFile` 加到原来那段里，不要写两个 `security:`：
+   ```yaml
+   replication:
+     replSetName: rs0
+   security:
+     authorization: enabled
+     keyFile: /www/server/mongodb/rs0.key
+   ```
+   同时确认 `net.bindIp` 是 `127.0.0.1`（数据库不要对公网开放）。保存后在宝塔里**重启 MongoDB**，启动失败就看 MongoDB 的日志。
+3. **初始化副本集**（只做一次）。`host` 必须写程序连接用的地址，即 `127.0.0.1:<端口>`：
+   ```bash
+   mongosh "mongodb://<管理员账号>:<密码>@127.0.0.1:27017/admin" --eval \
+     'rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27017"}]})'
+   ```
+   还没建过账号的话，先不带账号密码执行（本机第一次连接允许初始化），再建管理员账号：
+   ```bash
+   mongosh --eval 'db.getSiblingDB("admin").createUser({user: "<管理员账号>", pwd: passwordPrompt(), roles: ["root"]})'
+   ```
+4. **检查**：等几秒，下面的命令输出 `PRIMARY` 就好了：
+   ```bash
+   mongosh "mongodb://<管理员账号>:<密码>@127.0.0.1:27017/admin" --quiet --eval 'rs.status().members[0].stateStr'
+   ```
+5. **连接串**：`shared/.env` 里写成
+   ```
+   MONGODB_URI=mongodb://<账号>:<密码>@127.0.0.1:27017/<库名>?authSource=admin&replicaSet=rs0
+   ```
+   密码里有 `@ : / ? # %` 等符号要先做 URL 编码。改完 `.env` 后执行 `bluegreen.sh deploy`（或 `pm2 restart` 在线那一份）才会生效。
+
+之后照常用 `mongorestore` 导入（连接串同样带 `replicaSet=rs0`），导入会写到 PRIMARY 上。
 
 ---
 
