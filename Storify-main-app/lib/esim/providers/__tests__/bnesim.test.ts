@@ -135,6 +135,26 @@ describe("BNESIM purchase, step by step", () => {
     await assert.rejects(() => bnesim.queryPurchase("LIC-TX#P1"), (error: Error & { code?: string }) => error.code === "rejected");
     assert.throws(() => parseOrderId("no-plan"), /Not a BNESIM purchase reference/);
   });
+
+  it("delivers a scheduled eSIM whose card is ready while its activation is still pending", async () => {
+    let qr = "";
+    const { bnesim, sent } = adapter({
+      "POST /v2.0/enterprise/activation-transaction/get-status": () => ({ body: { activation_status: "PENDING" } }),
+      "POST /v2.0/enterprise/simcard/get-all": () => ({ body: { data: { sim_cards: [{ iccid: "8988000000000000003", products: [{ id: "P1" }] }] } } }),
+      "POST /v2.0/enterprise/simcard/get-detail": () => ({ body: { data: { simcard_details: { iccid: "8988000000000000003", license_cli: "CLI-1", ...(qr ? { qr_code: qr } : {}) } } } }),
+    });
+    const scheduled = { activationDate: "2027-06-15" };
+    assert.equal((await bnesim.queryPurchase("ESIM-TX|CLI-1#P1", scheduled)).status, "processing", "no QR code yet");
+    qr = LPA;
+    const done = await bnesim.queryPurchase("ESIM-TX|CLI-1#P1", scheduled);
+    assert.equal(done.status, "fulfilled");
+    assert.equal(done.esim?.iccid, "8988000000000000003");
+
+    // Without a start date a pending activation is only waited on.
+    const before = sent.length;
+    assert.equal((await bnesim.queryPurchase("ESIM-TX|CLI-1#P1")).status, "processing");
+    assert.equal(sent.length - before, 1, "only the status was asked");
+  });
 });
 
 describe("BNESIM usage and top-ups", () => {

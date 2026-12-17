@@ -120,7 +120,15 @@ export class BnesimAdapter implements EsimProviderAdapter {
     const status = await this.activationStatus(ref.transaction);
     const pending = (raw: JsonObject, id = providerOrderId): PurchaseResult => ({ status: "processing", providerOrderId: id, charged: null, esim: null, raw });
     if (status.state === "FAILED") throw new ProviderError("rejected", `BNESIM ${ref.licenseCli ? "eSIM" : "license"} activation failed`);
-    if (status.state !== "OK") return pending(status.raw);
+    if (status.state !== "OK") {
+      // An eSIM added with a scheduled start date can stay PENDING until that date. If its card
+      // is already on the license with a QR code, it is delivered now; the plan starts on the date.
+      if (ref.licenseCli && context.activationDate) {
+        const ready = await this.readyCard(ref.licenseCli, ref.planId, providerOrderId);
+        if (ready) return ready;
+      }
+      return pending(status.raw);
+    }
 
     let licenseCli = ref.licenseCli;
     if (!licenseCli) {
@@ -140,12 +148,17 @@ export class BnesimAdapter implements EsimProviderAdapter {
     }
 
     // Step 3: the card, once it has an ICCID and an activation code.
-    const card = findCard(await this.cards(licenseCli), ref.planId);
+    return (await this.readyCard(licenseCli, ref.planId, providerOrderId)) ?? pending(status.raw);
+  }
+
+  /** The license's card for this product, if it has an ICCID and an activation code yet. */
+  private async readyCard(licenseCli: string, planId: string, providerOrderId: string): Promise<PurchaseResult | null> {
+    const card = findCard(await this.cards(licenseCli), planId);
     const iccid = card ? str(card.iccid) : "";
-    if (!iccid) return pending(status.raw);
+    if (!iccid) return null;
     const detail = simcardOf(await this.detail(iccid));
     const esim = mapCard(detail, licenseCli);
-    if (!esim.installation.activationCode) return pending(withoutCatalogue(detail));
+    if (!esim.installation.activationCode) return null;
     return { status: "fulfilled", providerOrderId, charged: null, esim, raw: withoutCatalogue(detail) };
   }
 

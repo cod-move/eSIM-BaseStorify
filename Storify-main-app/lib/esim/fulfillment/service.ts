@@ -320,13 +320,27 @@ async function processOne(job: IEsimFulfillment, owner: string): Promise<IEsimFu
   const provider = plan ? await EsimProvider.findOne({ code: plan.providerCode }).select("+secretCredentials") : null;
   const now = new Date();
 
-  // Not bought yet and the order was refunded or cancelled since (USR-08): never buy it now.
-  if (job.state === "queued") {
+  // Not delivered yet and the order was refunded or cancelled since (USR-08): never buy it now, and
+  // stop waiting on a supplier order already placed — the shopper has their money back, so a card
+  // it may still deliver is not theirs. The note tells an admin to look for one at the supplier.
+  if (job.state === "queued" || job.state === "provider_pending") {
     const order = await Order.findById(job.order).select({ paymentStatus: 1, status: 1 }).lean<{ paymentStatus?: string; status?: string } | null>();
     if (!order || order.paymentStatus === PAYMENT_STATUS.REFUNDED || order.status === ORDER_STATUS.CANCELLED) {
+      const placed = job.state === "provider_pending" && job.providerOrderId;
+      const message = placed
+        ? `The order was cancelled or refunded while ${job.providerCode ?? "the supplier"} order ${job.providerOrderId} was still pending: check the supplier for a card`
+        : "The order was refunded";
       await EsimFulfillment.updateOne(
         { _id: job._id, "lease.owner": owner },
-        { $set: { state: "failed", lease: null, lastError: { code: "order_refunded", message: "The order was refunded", at: now }, refund: { state: "done", amount: 0, at: now, note: "order refunded in Storify" } } },
+        {
+          $set: {
+            state: "failed",
+            lease: null,
+            lastError: { code: "order_refunded", message, at: now },
+            refund: { state: "done", amount: 0, at: now, note: "order refunded in Storify" },
+          },
+          ...(placed ? { $push: { history: { at: now, event: "order_cancelled", detail: message } } } : {}),
+        },
       );
       return "failed";
     }
