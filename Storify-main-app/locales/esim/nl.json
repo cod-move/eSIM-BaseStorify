@@ -1215,6 +1215,32 @@
       "choosePlan": "Kies een bestemming en bundel",
       "changePlan": "Bundel wijzigen",
       "back": "Terug"
+    },
+    "emailChange": {
+      "button": "Wijzigen",
+      "title": "E-mailadres wijzigen",
+      "hint": "We sturen een 6-cijferige code naar het nieuwe adres. Zodra je die invult, log je in met het nieuwe adres en worden je andere apparaten afgemeld.",
+      "current": "Huidig e-mailadres: {email}",
+      "newEmail": "Nieuw e-mailadres",
+      "send": "Code versturen",
+      "sent": "We hebben een 6-cijferige code naar {email} gestuurd. Hij is 10 minuten geldig.",
+      "code": "Code",
+      "confirm": "E-mailadres wijzigen",
+      "resend": "Opnieuw versturen",
+      "resendIn": "Opnieuw versturen over {seconds} s",
+      "back": "Ander adres gebruiken",
+      "done": "Je e-mailadres is nu {email}",
+      "failed": "Er ging iets mis. Probeer het opnieuw.",
+      "reasons": {
+        "INVALID_EMAIL": "Voer een geldig e-mailadres in.",
+        "SAME_EMAIL": "Dit is al je e-mailadres.",
+        "EMAIL_TAKEN": "Een ander account gebruikt dit e-mailadres al.",
+        "NOT_ALLOWED": "Alleen de winkel kan het e-mailadres van dit account wijzigen. Neem contact op met support.",
+        "CODE_RESEND_WAIT": "Er is net een code verstuurd. Wacht even voordat je een nieuwe vraagt.",
+        "CODE_TOO_MANY": "Te veel codes aangevraagd. Probeer het over een uur opnieuw.",
+        "INVALID_CODE": "De code is onjuist of verlopen.",
+        "CODE_ATTEMPTS": "Te veel foute codes. Vraag een nieuwe aan."
+      }
     }
   },
   "admin": {

@@ -1215,6 +1215,32 @@
       "choosePlan": "Zaɓi wuri da tsari",
       "changePlan": "Canza tsari",
       "back": "Koma"
+    },
+    "emailChange": {
+      "button": "Canza",
+      "title": "Canza imel",
+      "hint": "Za mu aika lamba mai lambobi 6 zuwa sabon imel. Da zarar ka shigar da ita, za ka shiga da sabon imel, kuma za a fitar da sauran na'urorinka.",
+      "current": "Imel na yanzu: {email}",
+      "newEmail": "Sabon imel",
+      "send": "Aika lamba",
+      "sent": "Mun aika lamba mai lambobi 6 zuwa {email}. Tana aiki na mintuna 10.",
+      "code": "Lamba",
+      "confirm": "Canza imel",
+      "resend": "Sake aikawa",
+      "resendIn": "Sake aikawa bayan daƙiƙa {seconds}",
+      "back": "Yi amfani da wani imel",
+      "done": "Imel ɗinka yanzu shi ne {email}",
+      "failed": "Wani abu ya faru ba daidai ba. Sake gwadawa.",
+      "reasons": {
+        "INVALID_EMAIL": "Shigar da adireshin imel mai inganci.",
+        "SAME_EMAIL": "Wannan ya riga ya zama imel ɗinka.",
+        "EMAIL_TAKEN": "Wani asusu yana amfani da wannan imel.",
+        "NOT_ALLOWED": "Shago ne kaɗai zai iya canza imel na wannan asusu. Tuntuɓi tallafi.",
+        "CODE_RESEND_WAIT": "An aika lamba yanzu. Jira ɗan lokaci kafin ka sake nema.",
+        "CODE_TOO_MANY": "An nemi lambobi da yawa. Sake gwadawa bayan awa ɗaya.",
+        "INVALID_CODE": "Lambar ba daidai ba ce ko ta ƙare.",
+        "CODE_ATTEMPTS": "Lambobi marasa kyau sun yi yawa. Nemi sabuwa."
+      }
     }
   },
   "admin": {

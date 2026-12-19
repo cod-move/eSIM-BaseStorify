@@ -1215,6 +1215,32 @@
       "choosePlan": "Khetha indawo nohlelo",
       "changePlan": "Shintsha uhlelo",
       "back": "Emuva"
+    },
+    "emailChange": {
+      "button": "Shintsha",
+      "title": "Shintsha i-imeyili",
+      "hint": "Sizothumela ikhodi yezinombolo ezi-6 ku-imeyili entsha. Uma uyifaka, uzongena nge-imeyili entsha, futhi amanye amadivayisi akho azophuma.",
+      "current": "I-imeyili yamanje: {email}",
+      "newEmail": "I-imeyili entsha",
+      "send": "Thumela ikhodi",
+      "sent": "Sithumele ikhodi yezinombolo ezi-6 ku-{email}. Isebenza imizuzu eyi-10.",
+      "code": "Ikhodi",
+      "confirm": "Shintsha i-imeyili",
+      "resend": "Thumela futhi",
+      "resendIn": "Thumela futhi emizuzwaneni engu-{seconds}",
+      "back": "Sebenzisa enye i-imeyili",
+      "done": "I-imeyili yakho manje ithi {email}",
+      "failed": "Kukhona okungahambanga kahle. Zama futhi.",
+      "reasons": {
+        "INVALID_EMAIL": "Faka ikheli le-imeyili elivumelekile.",
+        "SAME_EMAIL": "Le se kuyi-imeyili yakho.",
+        "EMAIL_TAKEN": "Enye i-akhawunti isivele isebenzisa le imeyili.",
+        "NOT_ALLOWED": "I-imeyili yale akhawunti ingashintshwa yisitolo kuphela. Xhumana nosizo.",
+        "CODE_RESEND_WAIT": "Ikhodi isanda kuthunyelwa. Linda kancane ngaphambi kokucela enye.",
+        "CODE_TOO_MANY": "Kucelwe amakhodi amaningi kakhulu. Zama futhi ngemva kwehora.",
+        "INVALID_CODE": "Ikhodi ayilungile noma iphelelwe yisikhathi.",
+        "CODE_ATTEMPTS": "Amakhodi amaningi angalungile. Cela entsha."
+      }
     }
   },
   "admin": {

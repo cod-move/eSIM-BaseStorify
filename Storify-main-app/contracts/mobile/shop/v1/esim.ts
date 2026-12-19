@@ -1408,3 +1408,33 @@ export const EsimGiftPlans = z.object({
   ),
 });
 export type EsimGiftPlans = z.infer<typeof EsimGiftPlans>;
+
+/* ---------------- Sign-in email change ---------------- */
+
+/** POST /me/esim-email/code: a code is mailed to the new address. */
+export const EsimEmailCodeRequest = z.object({ email: z.string().trim().max(254) });
+export type EsimEmailCodeRequest = z.infer<typeof EsimEmailCodeRequest>;
+
+export const EsimEmailCodeResult = z.object({ email: z.string(), resendAfterSeconds: z.number().int() });
+export type EsimEmailCodeResult = z.infer<typeof EsimEmailCodeResult>;
+
+/**
+ * POST /me/esim-email: the code moves the account to the new address. A
+ * refusal is a 400 whose `reason` is one of `ESIM_EMAIL_CHANGE_REFUSALS`.
+ */
+export const EsimEmailConfirmRequest = z.object({ code: z.string().trim().max(10) });
+export type EsimEmailConfirmRequest = z.infer<typeof EsimEmailConfirmRequest>;
+
+export const EsimEmailConfirmResult = z.object({ email: z.string() });
+export type EsimEmailConfirmResult = z.infer<typeof EsimEmailConfirmResult>;
+
+export const ESIM_EMAIL_CHANGE_REFUSALS = [
+  "INVALID_EMAIL",
+  "SAME_EMAIL",
+  "EMAIL_TAKEN",
+  "NOT_ALLOWED",
+  "CODE_RESEND_WAIT",
+  "CODE_TOO_MANY",
+  "INVALID_CODE",
+  "CODE_ATTEMPTS",
+] as const;

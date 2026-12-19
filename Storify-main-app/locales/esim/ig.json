@@ -1215,6 +1215,32 @@
       "choosePlan": "Họrọ ebe na atụmatụ",
       "changePlan": "Gbanwee atụmatụ",
       "back": "Laghachi"
+    },
+    "emailChange": {
+      "button": "Gbanwee",
+      "title": "Gbanwee email",
+      "hint": "Anyị ga-eziga koodu nwere nọmba 6 na email ọhụrụ. Ozugbo i tinyere ya, ị ga-eji email ọhụrụ banye, a ga-ewepụkwa gị na ngwaọrụ ndị ọzọ.",
+      "current": "Email ugbu a: {email}",
+      "newEmail": "Email ọhụrụ",
+      "send": "Ziga koodu",
+      "sent": "Anyị ezigala koodu nwere nọmba 6 na {email}. Ọ dị irè maka nkeji 10.",
+      "code": "Koodu",
+      "confirm": "Gbanwee email",
+      "resend": "Ziga ọzọ",
+      "resendIn": "Ziga ọzọ n'ime sekọnd {seconds}",
+      "back": "Jiri email ọzọ",
+      "done": "Email gị ugbu a bụ {email}",
+      "failed": "Ihe adịghị mma mere. Nwaa ọzọ.",
+      "reasons": {
+        "INVALID_EMAIL": "Tinye adreesị email ziri ezi.",
+        "SAME_EMAIL": "Nke a bụbu email gị.",
+        "EMAIL_TAKEN": "Akaụntụ ọzọ na-eji email a.",
+        "NOT_ALLOWED": "Ọ bụ naanị ụlọ ahịa nwere ike ịgbanwe email akaụntụ a. Kpọtụrụ nkwado.",
+        "CODE_RESEND_WAIT": "E zigara koodu ugbu a. Chere obere oge tupu ị rịọ ọzọ.",
+        "CODE_TOO_MANY": "Arịọla koodu karịa. Nwaa ọzọ mgbe otu awa gachara.",
+        "INVALID_CODE": "Koodu ahụ ezighi ezi ma ọ bụ agwụla.",
+        "CODE_ATTEMPTS": "Koodu ndị na-ezighi ezi karịrị. Rịọ nke ọhụrụ."
+      }
     }
   },
   "admin": {

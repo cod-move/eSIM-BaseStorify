@@ -34,6 +34,7 @@ import {
   USER_PROFILE_URL,
   type UserProfilePayload,
 } from "@/components/account/user-profile-resource";
+import { EsimEmailChangeButton } from "@/components/esim/email-change-dialog"; // [esim-patch] P95
 
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -244,14 +245,18 @@ export function ProfileForm() {
                       <FormLabel className="font-medium">
                         {t("profile.email")}
                       </FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          autoComplete="email"
-                          disabled
-                          className="h-11 bg-muted"
-                        />
-                      </FormControl>
+                      {/* [esim-patch] P95 "Change" beside the sign-in email: a code to the new address. */}
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Input
+                            {...field}
+                            autoComplete="email"
+                            disabled
+                            className="h-11 bg-muted"
+                          />
+                        </FormControl>
+                        <EsimEmailChangeButton currentEmail={field.value} />
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}

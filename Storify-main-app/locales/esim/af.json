@@ -1215,6 +1215,32 @@
       "choosePlan": "Kies 'n bestemming en plan",
       "changePlan": "Verander plan",
       "back": "Terug"
+    },
+    "emailChange": {
+      "button": "Verander",
+      "title": "Verander e-pos",
+      "hint": "Ons stuur 'n 6-syfer-kode na die nuwe e-posadres. Sodra jy dit invoer, meld jy met die nuwe adres aan, en jou ander toestelle word afgemeld.",
+      "current": "Huidige e-pos: {email}",
+      "newEmail": "Nuwe e-pos",
+      "send": "Stuur kode",
+      "sent": "Ons het 'n 6-syfer-kode na {email} gestuur. Dit is 10 minute geldig.",
+      "code": "Kode",
+      "confirm": "Verander e-pos",
+      "resend": "Stuur weer",
+      "resendIn": "Stuur weer oor {seconds} s",
+      "back": "Gebruik 'n ander adres",
+      "done": "Jou e-pos is nou {email}",
+      "failed": "Iets het verkeerd geloop. Probeer weer.",
+      "reasons": {
+        "INVALID_EMAIL": "Voer 'n geldige e-posadres in.",
+        "SAME_EMAIL": "Dit is reeds jou e-pos.",
+        "EMAIL_TAKEN": "'n Ander rekening gebruik reeds hierdie e-pos.",
+        "NOT_ALLOWED": "Slegs die winkel kan hierdie rekening se e-pos verander. Kontak ondersteuning.",
+        "CODE_RESEND_WAIT": "'n Kode is pas gestuur. Wag 'n oomblik voor jy weer vra.",
+        "CODE_TOO_MANY": "Te veel kodes aangevra. Probeer oor 'n uur weer.",
+        "INVALID_CODE": "Die kode is verkeerd of het verval.",
+        "CODE_ATTEMPTS": "Te veel verkeerde kodes. Vra 'n nuwe een."
+      }
     }
   },
   "admin": {

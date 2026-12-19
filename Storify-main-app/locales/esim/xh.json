@@ -1215,6 +1215,32 @@
       "choosePlan": "Khetha indawo kunye nesicwangciso",
       "changePlan": "Tshintsha isicwangciso",
       "back": "Buyela emva"
+    },
+    "emailChange": {
+      "button": "Tshintsha",
+      "title": "Tshintsha i-imeyile",
+      "hint": "Siza kuthumela ikhowudi yamanani ama-6 kwi-imeyile entsha. Wakuyifaka, uza kungena nge-imeyile entsha, kwaye ezinye izixhobo zakho ziza kuphuma.",
+      "current": "I-imeyile yangoku: {email}",
+      "newEmail": "I-imeyile entsha",
+      "send": "Thumela ikhowudi",
+      "sent": "Sithumele ikhowudi yamanani ama-6 ku-{email}. Isebenza imizuzu eli-10.",
+      "code": "Ikhowudi",
+      "confirm": "Tshintsha i-imeyile",
+      "resend": "Thumela kwakhona",
+      "resendIn": "Thumela kwakhona kwimizuzwana eli-{seconds}",
+      "back": "Sebenzisa enye i-imeyile",
+      "done": "I-imeyile yakho ngoku ngu-{email}",
+      "failed": "Kukho into engahambanga kakuhle. Zama kwakhona.",
+      "reasons": {
+        "INVALID_EMAIL": "Faka idilesi ye-imeyile esebenzayo.",
+        "SAME_EMAIL": "Le sele iyi-imeyile yakho.",
+        "EMAIL_TAKEN": "Enye iakhawunti sele isebenzisa le imeyile.",
+        "NOT_ALLOWED": "I-imeyile yale akhawunti inokutshintshwa yivenkile kuphela. Qhagamshelana nenkxaso.",
+        "CODE_RESEND_WAIT": "Ikhowudi isandula ukuthunyelwa. Linda kancinci phambi kokucela enye.",
+        "CODE_TOO_MANY": "Kucelwe iikhowudi ezininzi kakhulu. Zama kwakhona emva kweyure.",
+        "INVALID_CODE": "Ikhowudi ayichanekanga okanye iphelelwe lixesha.",
+        "CODE_ATTEMPTS": "Iikhowudi ezininzi ezingachanekanga. Cela entsha."
+      }
     }
   },
   "admin": {

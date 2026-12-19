@@ -1215,6 +1215,32 @@
       "choosePlan": "Chagua mahali na kifurushi",
       "changePlan": "Badilisha kifurushi",
       "back": "Rudi"
+    },
+    "emailChange": {
+      "button": "Badilisha",
+      "title": "Badilisha barua pepe",
+      "hint": "Tutatuma msimbo wa tarakimu 6 kwa barua pepe mpya. Ukiuweka, utaingia kwa barua pepe mpya, na vifaa vyako vingine vitatolewa.",
+      "current": "Barua pepe ya sasa: {email}",
+      "newEmail": "Barua pepe mpya",
+      "send": "Tuma msimbo",
+      "sent": "Tumetuma msimbo wa tarakimu 6 kwa {email}. Unafaa kwa dakika 10.",
+      "code": "Msimbo",
+      "confirm": "Badilisha barua pepe",
+      "resend": "Tuma tena",
+      "resendIn": "Tuma tena baada ya sekunde {seconds}",
+      "back": "Tumia barua pepe nyingine",
+      "done": "Barua pepe yako sasa ni {email}",
+      "failed": "Hitilafu imetokea. Jaribu tena.",
+      "reasons": {
+        "INVALID_EMAIL": "Weka barua pepe halali.",
+        "SAME_EMAIL": "Hii tayari ni barua pepe yako.",
+        "EMAIL_TAKEN": "Akaunti nyingine tayari inatumia barua pepe hii.",
+        "NOT_ALLOWED": "Barua pepe ya akaunti hii inaweza kubadilishwa na duka pekee. Wasiliana na huduma kwa wateja.",
+        "CODE_RESEND_WAIT": "Msimbo umetumwa sasa hivi. Subiri kidogo kabla ya kuomba mwingine.",
+        "CODE_TOO_MANY": "Umeomba misimbo mingi mno. Jaribu tena baada ya saa moja.",
+        "INVALID_CODE": "Msimbo si sahihi au umeisha muda.",
+        "CODE_ATTEMPTS": "Misimbo mingi isiyo sahihi. Omba msimbo mpya."
+      }
     }
   },
   "admin": {

@@ -1215,6 +1215,32 @@
       "choosePlan": "Choisir une destination et un forfait",
       "changePlan": "Changer de forfait",
       "back": "Retour"
+    },
+    "emailChange": {
+      "button": "Modifier",
+      "title": "Changer d'adresse e-mail",
+      "hint": "Nous enverrons un code à 6 chiffres à la nouvelle adresse. Une fois saisi, vous vous connecterez avec la nouvelle adresse et vos autres appareils seront déconnectés.",
+      "current": "Adresse actuelle : {email}",
+      "newEmail": "Nouvelle adresse e-mail",
+      "send": "Envoyer le code",
+      "sent": "Nous avons envoyé un code à 6 chiffres à {email}. Il est valable 10 minutes.",
+      "code": "Code",
+      "confirm": "Changer d'adresse",
+      "resend": "Renvoyer",
+      "resendIn": "Renvoyer dans {seconds} s",
+      "back": "Utiliser une autre adresse",
+      "done": "Votre adresse est désormais {email}",
+      "failed": "Une erreur s'est produite. Réessayez.",
+      "reasons": {
+        "INVALID_EMAIL": "Saisissez une adresse e-mail valide.",
+        "SAME_EMAIL": "C'est déjà votre adresse e-mail.",
+        "EMAIL_TAKEN": "Un autre compte utilise déjà cette adresse.",
+        "NOT_ALLOWED": "Seule la boutique peut modifier l'adresse de ce compte. Contactez le support.",
+        "CODE_RESEND_WAIT": "Un code vient d'être envoyé. Patientez un instant avant d'en demander un autre.",
+        "CODE_TOO_MANY": "Trop de codes demandés. Réessayez dans une heure.",
+        "INVALID_CODE": "Le code est incorrect ou a expiré.",
+        "CODE_ATTEMPTS": "Trop de codes erronés. Demandez-en un nouveau."
+      }
     }
   },
   "admin": {

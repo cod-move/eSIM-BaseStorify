@@ -692,6 +692,29 @@
     "packageStatusNew": "未開始",
     "packageStatusActive": "使用中",
     "packageStatusDepleted": "已用完",
-    "packageStatusExpired": "已過期"
+    "packageStatusExpired": "已過期",
+    "emailChange": "更換",
+    "emailChangeNote": "這是你的登入郵箱，eSIM 相關郵件也寄到這裡。",
+    "emailChangeTitle": "更換郵箱",
+    "emailChangeCurrent": "目前郵箱：{email}",
+    "emailChangeNew": "新郵箱",
+    "emailChangeHint": "我們會向新郵箱寄送 6 位驗證碼。驗證通過後改用新郵箱登入，其他裝置上的登入會登出。",
+    "emailChangeSend": "寄送驗證碼",
+    "emailChangeSent": "驗證碼已寄到 {email}，10 分鐘內有效。",
+    "emailChangeCode": "驗證碼",
+    "emailChangeConfirm": "確認更換",
+    "emailChangeResend": "重新寄送",
+    "emailChangeResendIn": "{seconds} 秒後可重新寄送",
+    "emailChanged": "郵箱已更換為 {email}",
+    "emailChangeReasons": {
+      "INVALID_EMAIL": "請輸入有效的郵箱地址。",
+      "SAME_EMAIL": "這已經是你目前的郵箱。",
+      "EMAIL_TAKEN": "這個郵箱已被其他帳戶使用。",
+      "NOT_ALLOWED": "此帳戶的郵箱只能由商店修改，請聯絡客服。",
+      "CODE_RESEND_WAIT": "驗證碼剛剛寄出，請稍後再試。",
+      "CODE_TOO_MANY": "取得驗證碼次數太多，請一小時後再試。",
+      "INVALID_CODE": "驗證碼錯誤或已過期。",
+      "CODE_ATTEMPTS": "錯誤次數太多，請重新取得驗證碼。"
+    }
   }
 }

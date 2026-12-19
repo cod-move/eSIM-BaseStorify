@@ -1215,6 +1215,32 @@
       "choosePlan": "Reiseziel und Tarif wählen",
       "changePlan": "Tarif ändern",
       "back": "Zurück"
+    },
+    "emailChange": {
+      "button": "Ändern",
+      "title": "E-Mail-Adresse ändern",
+      "hint": "Wir senden einen 6-stelligen Code an die neue Adresse. Sobald du ihn eingibst, meldest du dich mit der neuen Adresse an, und deine anderen Geräte werden abgemeldet.",
+      "current": "Aktuelle E-Mail: {email}",
+      "newEmail": "Neue E-Mail",
+      "send": "Code senden",
+      "sent": "Wir haben einen 6-stelligen Code an {email} gesendet. Er ist 10 Minuten gültig.",
+      "code": "Code",
+      "confirm": "E-Mail ändern",
+      "resend": "Erneut senden",
+      "resendIn": "Erneut senden in {seconds} s",
+      "back": "Andere Adresse verwenden",
+      "done": "Deine E-Mail ist jetzt {email}",
+      "failed": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "reasons": {
+        "INVALID_EMAIL": "Gib eine gültige E-Mail-Adresse ein.",
+        "SAME_EMAIL": "Das ist bereits deine E-Mail-Adresse.",
+        "EMAIL_TAKEN": "Ein anderes Konto verwendet diese E-Mail bereits.",
+        "NOT_ALLOWED": "Die E-Mail dieses Kontos kann nur der Shop ändern. Wende dich an den Support.",
+        "CODE_RESEND_WAIT": "Gerade wurde ein Code gesendet. Warte kurz, bevor du einen neuen anforderst.",
+        "CODE_TOO_MANY": "Zu viele Codes angefordert. Versuche es in einer Stunde erneut.",
+        "INVALID_CODE": "Der Code ist falsch oder abgelaufen.",
+        "CODE_ATTEMPTS": "Zu viele falsche Codes. Fordere einen neuen an."
+      }
     }
   },
   "admin": {

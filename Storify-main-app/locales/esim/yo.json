@@ -1215,6 +1215,32 @@
       "choosePlan": "Yan ibi tí o ń lọ àti ètò",
       "changePlan": "Yí ètò padà",
       "back": "Padà"
+    },
+    "emailChange": {
+      "button": "Yípadà",
+      "title": "Yí ímeèlì padà",
+      "hint": "A ó fi kóòdù oní-nọ́mbà 6 ránṣẹ́ sí ímeèlì tuntun. Tí o bá tẹ̀ ẹ́ sí i, wàá máa wọlé pẹ̀lú ímeèlì tuntun, a ó sì jáde kúrò lórí àwọn ẹ̀rọ rẹ mìíràn.",
+      "current": "Ímeèlì lọ́wọ́lọ́wọ́: {email}",
+      "newEmail": "Ímeèlì tuntun",
+      "send": "Fi kóòdù ránṣẹ́",
+      "sent": "A ti fi kóòdù oní-nọ́mbà 6 ránṣẹ́ sí {email}. Ó wúlò fún ìṣẹ́jú 10.",
+      "code": "Kóòdù",
+      "confirm": "Yí ímeèlì padà",
+      "resend": "Tún fi ránṣẹ́",
+      "resendIn": "Tún fi ránṣẹ́ ní ìṣẹ́jú-àáyá {seconds}",
+      "back": "Lo ímeèlì mìíràn",
+      "done": "Ímeèlì rẹ báyìí ni {email}",
+      "failed": "Nǹkan kan ṣàṣìṣe. Gbìyànjú lẹ́ẹ̀kan sí i.",
+      "reasons": {
+        "INVALID_EMAIL": "Tẹ àdírẹ́sì ímeèlì tó tọ́.",
+        "SAME_EMAIL": "Èyí ti jẹ́ ímeèlì rẹ tẹ́lẹ̀.",
+        "EMAIL_TAKEN": "Àkáǹtì mìíràn ti ń lo ímeèlì yìí.",
+        "NOT_ALLOWED": "Ilé ìtajà nìkan ló lè yí ímeèlì àkáǹtì yìí padà. Kàn sí ìrànlọ́wọ́.",
+        "CODE_RESEND_WAIT": "A ṣẹ̀ṣẹ̀ fi kóòdù ránṣẹ́. Dúró díẹ̀ kí o tó béèrè òmíràn.",
+        "CODE_TOO_MANY": "O ti béèrè kóòdù púpọ̀ jù. Gbìyànjú lẹ́yìn wákàtí kan.",
+        "INVALID_CODE": "Kóòdù náà kò tọ́ tàbí ó ti parí.",
+        "CODE_ATTEMPTS": "Kóòdù tí kò tọ́ ti pọ̀ jù. Béèrè tuntun."
+      }
     }
   },
   "admin": {

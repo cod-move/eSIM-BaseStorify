@@ -1226,6 +1226,32 @@
       "choosePlan": "Choose a destination and plan",
       "changePlan": "Change plan",
       "back": "Back"
+    },
+    "emailChange": {
+      "button": "Change",
+      "title": "Change email",
+      "hint": "We'll send a 6-digit code to the new email. Once you enter it, you sign in with the new email, and your other devices are signed out.",
+      "current": "Current email: {email}",
+      "newEmail": "New email",
+      "send": "Send code",
+      "sent": "We sent a 6-digit code to {email}. It is good for 10 minutes.",
+      "code": "Code",
+      "confirm": "Change email",
+      "resend": "Send again",
+      "resendIn": "Send again in {seconds}s",
+      "back": "Use another email",
+      "done": "Your email is now {email}",
+      "failed": "Something went wrong. Try again.",
+      "reasons": {
+        "INVALID_EMAIL": "Enter a valid email address.",
+        "SAME_EMAIL": "This is already your email.",
+        "EMAIL_TAKEN": "Another account already uses this email.",
+        "NOT_ALLOWED": "This account's email can only be changed by the store. Contact support.",
+        "CODE_RESEND_WAIT": "A code was just sent. Wait a moment before asking again.",
+        "CODE_TOO_MANY": "Too many codes asked for. Try again in an hour.",
+        "INVALID_CODE": "The code is wrong or has run out.",
+        "CODE_ATTEMPTS": "Too many wrong codes. Ask for a new one."
+      }
     }
   },
   "admin": {

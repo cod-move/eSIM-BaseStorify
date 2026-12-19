@@ -1215,6 +1215,32 @@
       "choosePlan": "Bir varış yeri ve paket seçin",
       "changePlan": "Paketi değiştir",
       "back": "Geri"
+    },
+    "emailChange": {
+      "button": "Değiştir",
+      "title": "E-postayı değiştir",
+      "hint": "Yeni adrese 6 haneli bir kod göndereceğiz. Kodu girdiğinizde yeni adresle giriş yaparsınız ve diğer cihazlarınızdaki oturumlar kapanır.",
+      "current": "Mevcut e-posta: {email}",
+      "newEmail": "Yeni e-posta",
+      "send": "Kod gönder",
+      "sent": "{email} adresine 6 haneli bir kod gönderdik. 10 dakika geçerlidir.",
+      "code": "Kod",
+      "confirm": "E-postayı değiştir",
+      "resend": "Tekrar gönder",
+      "resendIn": "{seconds} sn sonra tekrar gönderilebilir",
+      "back": "Başka bir adres kullan",
+      "done": "E-postanız artık {email}",
+      "failed": "Bir şeyler ters gitti. Tekrar deneyin.",
+      "reasons": {
+        "INVALID_EMAIL": "Geçerli bir e-posta adresi girin.",
+        "SAME_EMAIL": "Bu zaten e-posta adresiniz.",
+        "EMAIL_TAKEN": "Bu e-posta başka bir hesap tarafından kullanılıyor.",
+        "NOT_ALLOWED": "Bu hesabın e-postasını yalnızca mağaza değiştirebilir. Destekle iletişime geçin.",
+        "CODE_RESEND_WAIT": "Az önce bir kod gönderildi. Yenisini istemeden önce biraz bekleyin.",
+        "CODE_TOO_MANY": "Çok fazla kod istendi. Bir saat sonra tekrar deneyin.",
+        "INVALID_CODE": "Kod yanlış veya süresi dolmuş.",
+        "CODE_ATTEMPTS": "Çok fazla yanlış kod. Yeni bir kod isteyin."
+      }
     }
   },
   "admin": {

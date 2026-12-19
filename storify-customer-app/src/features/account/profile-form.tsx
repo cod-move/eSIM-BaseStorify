@@ -28,6 +28,7 @@ import { useLocale } from '@/i18n/locale-store';
 import { useErrorMessage } from '@/i18n/use-error-message';
 import { explainUploadFailure, UploadInterruptedError } from '@/features/esim/upload-error'; // [esim-patch] P65
 import { uploadName } from '@/features/esim/upload-name'; // [esim-patch] P65
+import { EsimEmailRow } from '@/features/esim/email-change'; // [esim-patch] P95
 
 import { AccentPicker } from './accent-picker';
 import { Avatar } from './account-parts';
@@ -234,11 +235,8 @@ export function ProfileForm({ me }: { me: Me }) {
           autoComplete="name"
           textContentType="name"
         />
-        <View className="gap-1.5">
-          <FieldLabel label={t('email')} />
-          <Text>{me.email}</Text>
-          <Text variant="caption">{t('emailNote')}</Text>
-        </View>
+        {/* [esim-patch] P95 the sign-in email, with "Change" (a code to the new address). */}
+        <EsimEmailRow email={me.email} />
         <TextField
           label={t('phone')}
           value={values.phone}

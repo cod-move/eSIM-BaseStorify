@@ -1215,6 +1215,32 @@
       "choosePlan": "Elige un destino y un plan",
       "changePlan": "Cambiar plan",
       "back": "Atrás"
+    },
+    "emailChange": {
+      "button": "Cambiar",
+      "title": "Cambiar correo",
+      "hint": "Enviaremos un código de 6 dígitos al nuevo correo. Al introducirlo, iniciarás sesión con el nuevo correo y se cerrará la sesión en tus otros dispositivos.",
+      "current": "Correo actual: {email}",
+      "newEmail": "Nuevo correo",
+      "send": "Enviar código",
+      "sent": "Enviamos un código de 6 dígitos a {email}. Es válido durante 10 minutos.",
+      "code": "Código",
+      "confirm": "Cambiar correo",
+      "resend": "Enviar de nuevo",
+      "resendIn": "Enviar de nuevo en {seconds} s",
+      "back": "Usar otro correo",
+      "done": "Tu correo ahora es {email}",
+      "failed": "Algo salió mal. Inténtalo de nuevo.",
+      "reasons": {
+        "INVALID_EMAIL": "Introduce un correo electrónico válido.",
+        "SAME_EMAIL": "Este ya es tu correo.",
+        "EMAIL_TAKEN": "Otra cuenta ya usa este correo.",
+        "NOT_ALLOWED": "Solo la tienda puede cambiar el correo de esta cuenta. Contacta con soporte.",
+        "CODE_RESEND_WAIT": "Acabamos de enviar un código. Espera un momento antes de pedir otro.",
+        "CODE_TOO_MANY": "Has pedido demasiados códigos. Inténtalo dentro de una hora.",
+        "INVALID_CODE": "El código es incorrecto o ha caducado.",
+        "CODE_ATTEMPTS": "Demasiados códigos incorrectos. Pide uno nuevo."
+      }
     }
   },
   "admin": {
