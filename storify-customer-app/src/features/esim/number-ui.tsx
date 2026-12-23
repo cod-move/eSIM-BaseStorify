@@ -48,17 +48,28 @@ export function Line({ label, value, was }: { label: string; value: string; was?
 }
 
 /** A small pill, as an eSIM's status: green, or red for `danger`. */
-export function Pill({ label, danger }: { label: string; danger?: boolean }) {
+export function Pill({
+  label,
+  danger,
+  warning,
+}: {
+  label: string;
+  danger?: boolean;
+  warning?: boolean;
+}) {
   return (
     <View
       className={cn(
         'min-h-7 items-center justify-center self-start rounded-full border px-3 py-1',
-        danger ? 'border-danger' : 'border-success'
+        danger ? 'border-danger' : warning ? 'border-warning' : 'border-success'
       )}>
       <Text
         variant="caption"
-        className={cn('font-semibold', danger ? 'text-danger' : 'text-success')}
-        numberOfLines={1}>
+        className={cn(
+          'font-semibold',
+          danger ? 'text-danger' : warning ? 'text-warning' : 'text-success'
+        )}
+        numberOfLines={danger || warning ? 2 : 1}>
         {label}
       </Text>
     </View>

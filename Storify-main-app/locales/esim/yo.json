@@ -596,7 +596,9 @@
       "tabServices": "Services",
       "tabUsage": "Usage",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Manage"
+      "tabManage": "Manage",
+      "creditLow": "Owó kù díẹ̀, tún kún un láìpẹ́",
+      "creditEmpty": "Kò sí owó: iṣẹ́ ti dúró títí o fi máa kún owó"
     },
     "copy": {
       "heroTitle": "Wà ní ìsopọ̀ ní orílẹ̀-èdè tó ju 190 lọ",

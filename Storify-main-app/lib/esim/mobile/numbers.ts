@@ -23,6 +23,7 @@ import {
   updateNumberRemark,
   type CustomerNumberSummary,
 } from "@/lib/esim/numbers/account";
+import { listBalanceLevel } from "@/lib/esim/numbers/balance-policy";
 import { DEFAULT_SMS_SENDER } from "@/lib/esim/numbers/card-tools";
 import { formatCardBytes, packageLeftPercent } from "@/lib/esim/numbers/install";
 import { findNumberTopupProduct } from "@/lib/esim/numbers/product";
@@ -45,6 +46,7 @@ import { NUMBER_REASONS, numberNotFound, numberRefused } from "./number-refusals
 
 function summaryOf(number: CustomerNumberSummary): EsimNumberSummary {
   const card = number.card;
+  const balanceLevel = listBalanceLevel(card?.balanceMinor, card?.blocked);
   return {
     id: number.id,
     msisdn: number.msisdn,
@@ -53,6 +55,7 @@ function summaryOf(number: CustomerNumberSummary): EsimNumberSummary {
     ...(number.remark ? { remark: number.remark } : {}),
     blocked: card?.blocked ?? null,
     ...(card && card.balanceMinor !== null ? { balance: cardMoney(card.balanceMinor, card.currency ?? "EUR") } : {}),
+    ...(balanceLevel ? { balanceLevel } : {}),
     ...(card?.lastUsedAt ? { lastUsedAt: iso(card.lastUsedAt) } : {}),
     ...(number.validUntil ? { validUntil: iso(number.validUntil) } : {}),
   };

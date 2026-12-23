@@ -596,7 +596,9 @@
       "tabServices": "Services",
       "tabUsage": "Utilisation",
       "tabDiagnose": "Diagnostic",
-      "tabManage": "Gérer"
+      "tabManage": "Gérer",
+      "creditLow": "Crédit faible, rechargez bientôt",
+      "creditEmpty": "Plus de crédit : service suspendu jusqu'à la recharge"
     },
     "copy": {
       "heroTitle": "Restez connecté dans plus de 190 pays",

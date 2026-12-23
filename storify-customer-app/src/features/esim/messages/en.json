@@ -309,7 +309,9 @@
       "lpaCode": "Full LPA code",
       "pinHint": "Keep the PIN and PUK private: they unlock the number if the phone asks for them.",
       "copy": "Copies it",
-      "pay": "Pay"
+      "pay": "Pay",
+      "creditLow": "Low credit, top up soon",
+      "creditEmpty": "No credit: service suspended until you top up"
     },
     "services": {
       "title": "Services",

@@ -596,7 +596,9 @@
       "tabServices": "Services",
       "tabUsage": "Usage",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Manage"
+      "tabManage": "Manage",
+      "creditLow": "Ibhalansi iphansi, layisha maduze",
+      "creditEmpty": "Ayikho ibhalansi: isevisi imisiwe uze ulayishe"
     },
     "copy": {
       "heroTitle": "Hlala uxhumekile emazweni angaphezu kwe-190",

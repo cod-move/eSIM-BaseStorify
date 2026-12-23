@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SPELL_NOTICES, alertDay, balanceAlertOf, spellNoticeDue, spellSent, spellsEndedBy } from "./balance-policy";
+import { SPELL_NOTICES, alertDay, balanceAlertOf, listBalanceLevel, spellNoticeDue, spellSent, spellsEndedBy } from "./balance-policy";
 
 test("balance notices: empty at or under zero, low at or under 0.02, none above or unknown", () => {
   assert.equal(balanceAlertOf(-15), "empty");
@@ -10,6 +10,16 @@ test("balance notices: empty at or under zero, low at or under 0.02, none above 
   assert.equal(balanceAlertOf(3), null);
   assert.equal(balanceAlertOf(null), null);
   assert.equal(balanceAlertOf(undefined), null);
+});
+
+test("number list: low under 0.05, empty at or under zero, unmarked when blocked or unknown", () => {
+  assert.equal(listBalanceLevel(5), null);
+  assert.equal(listBalanceLevel(4), "low");
+  assert.equal(listBalanceLevel(1, false), "low");
+  assert.equal(listBalanceLevel(0, null), "empty");
+  assert.equal(listBalanceLevel(-15), "empty");
+  assert.equal(listBalanceLevel(0, true), null);
+  assert.equal(listBalanceLevel(null), null);
 });
 
 test("alert day is the UTC date", () => {

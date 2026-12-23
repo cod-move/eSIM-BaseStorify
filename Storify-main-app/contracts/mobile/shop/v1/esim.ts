@@ -942,6 +942,8 @@ export const EsimNumberSummary = z.object({
   /** Null while the network has not said. */
   blocked: z.boolean().nullable(),
   balance: Money.optional(),
+  /** low: under 0.05; empty: no credit, cut off until recharged. Absent otherwise. */
+  balanceLevel: z.enum(["low", "empty"]).optional(),
   lastUsedAt: z.string().optional(),
   /** A number stays the shopper's for a year after it was last used. */
   validUntil: z.string().optional(),

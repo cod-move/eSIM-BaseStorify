@@ -15,6 +15,20 @@ export function balanceAlertOf(balanceMinor: number | null | undefined): Balance
   return null;
 }
 
+/** Under 0.05 the shopper's number list marks the credit as low: earlier than the notices are sent. */
+export const LIST_LOW_BALANCE_MINOR = 5;
+
+/**
+ * How the number lists (web and app) mark a number's credit: under 0.05 low,
+ * at or under 0 cut off until recharged. A blocked number has its own label
+ * and cannot be recharged, so it is not told to; an unknown balance is not marked.
+ */
+export function listBalanceLevel(balanceMinor: number | null | undefined, blocked?: boolean | null): BalanceAlert | null {
+  if (blocked || typeof balanceMinor !== "number" || !Number.isFinite(balanceMinor)) return null;
+  if (balanceMinor <= 0) return "empty";
+  return balanceMinor < LIST_LOW_BALANCE_MINOR ? "low" : null;
+}
+
 /** "2026-11-20": the UTC day a notice counts against, so each kind goes out once a day. */
 export const alertDay = (now: Date): string => now.toISOString().slice(0, 10);
 

@@ -176,17 +176,43 @@ function PageButton({
   );
 }
 
-function useNumberFacts(number: EsimNumberSummary) {
+const LEVEL_TEXT = { low: 'text-warning', empty: 'text-danger' } as const;
+
+/** The remark, the credit (coloured when low or gone) and how long the number is kept. */
+function NumberFacts({ number }: { number: EsimNumberSummary }) {
   const t = useTranslations('esim.number');
   const format = useFormatter();
-  return [
-    number.balance ? t('balanceShort', { amount: number.balance.formatted }) : null,
-    number.validUntil
-      ? t('keptUntil', {
-          date: format.dateTime(new Date(number.validUntil), { dateStyle: 'medium' }),
-        })
-      : null,
-  ].filter(Boolean) as string[];
+  const kept = number.validUntil
+    ? t('keptUntil', {
+        date: format.dateTime(new Date(number.validUntil), { dateStyle: 'medium' }),
+      })
+    : null;
+  const credit = number.balance ? t('balanceShort', { amount: number.balance.formatted }) : null;
+
+  return (
+    <Text variant="caption" numberOfLines={1}>
+      {number.remark}
+      {number.remark && credit ? ' · ' : null}
+      {credit ? (
+        <Text
+          variant="caption"
+          className={
+            number.balanceLevel ? cn('font-semibold', LEVEL_TEXT[number.balanceLevel]) : undefined
+          }>
+          {credit}
+        </Text>
+      ) : null}
+      {(number.remark || credit) && kept ? ' · ' : null}
+      {kept}
+    </Text>
+  );
+}
+
+/** What a low or used-up credit means for the number; null when there is enough. */
+function useCreditNotice(number: EsimNumberSummary) {
+  const t = useTranslations('esim.number');
+  if (!number.balanceLevel) return null;
+  return number.balanceLevel === 'empty' ? t('creditEmpty') : t('creditLow');
 }
 
 function NumberCard({
@@ -200,12 +226,12 @@ function NumberCard({
 }) {
   const t = useTranslations('esim.number');
   const te = useTranslations('esim');
-  const facts = useNumberFacts(number);
+  const notice = useCreditNotice(number);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={number.remark ? `${number.display}, ${number.remark}` : number.display}
+      accessibilityLabel={[number.display, number.remark, notice].filter(Boolean).join(', ')}
       onPress={onPress}
       className="gap-3 rounded-xl bg-surface p-4 active:opacity-80">
       <View className="flex-row items-start gap-3">
@@ -214,14 +240,16 @@ function NumberCard({
           <Text variant="subheading" className="font-mono" numberOfLines={1}>
             {number.display}
           </Text>
-          <Text variant="caption" numberOfLines={1}>
-            {[number.remark, ...facts].filter(Boolean).join(' · ')}
-          </Text>
+          <NumberFacts number={number} />
         </View>
         <InstallQrButton label={te('showQr')} onPress={onQr} />
         <Icon name="chevron-right" size={20} directional />
       </View>
-      <Pill label={number.blocked ? t('blocked') : t('active')} danger={number.blocked === true} />
+      <Pill
+        label={number.blocked ? t('blocked') : (notice ?? t('active'))}
+        danger={number.blocked === true || number.balanceLevel === 'empty'}
+        warning={number.balanceLevel === 'low'}
+      />
     </Pressable>
   );
 }
@@ -239,12 +267,12 @@ function NumberRow({
 }) {
   const t = useTranslations('esim.number');
   const te = useTranslations('esim');
-  const facts = useNumberFacts(number);
+  const notice = useCreditNotice(number);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={number.remark ? `${number.display}, ${number.remark}` : number.display}
+      accessibilityLabel={[number.display, number.remark, notice].filter(Boolean).join(', ')}
       onPress={onPress}
       className={cn(
         'flex-row items-center gap-2 px-4 py-2.5 active:opacity-80',
@@ -261,9 +289,12 @@ function NumberRow({
             </Text>
           ) : null}
         </View>
-        <Text variant="caption" numberOfLines={1}>
-          {[number.remark, ...facts].filter(Boolean).join(' · ')}
-        </Text>
+        <NumberFacts number={number} />
+        {notice && number.balanceLevel ? (
+          <Text variant="caption" className={cn('font-semibold', LEVEL_TEXT[number.balanceLevel])}>
+            {notice}
+          </Text>
+        ) : null}
       </View>
       <InstallQrButton label={te('showQr')} onPress={onQr} />
       <Icon name="chevron-right" size={18} directional />

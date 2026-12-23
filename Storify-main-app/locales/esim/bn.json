@@ -596,7 +596,9 @@
       "tabServices": "Services",
       "tabUsage": "Usage",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Manage"
+      "tabManage": "Manage",
+      "creditLow": "ব্যালেন্স কম, শিগগির রিচার্জ করুন",
+      "creditEmpty": "ব্যালেন্স শূন্য: রিচার্জ না করা পর্যন্ত সেবা বন্ধ"
     },
     "copy": {
       "heroTitle": "১৯০টিরও বেশি দেশে সংযুক্ত থাকুন",

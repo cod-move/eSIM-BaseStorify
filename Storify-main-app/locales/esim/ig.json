@@ -596,7 +596,9 @@
       "tabServices": "Services",
       "tabUsage": "Usage",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Manage"
+      "tabManage": "Manage",
+      "creditLow": "Ego fọdụrụ dị ntakịrị, tinye n'oge na-adịghị anya",
+      "creditEmpty": "Ego agwụla: a kwụsịtụrụ ọrụ ruo mgbe ị tinyere ego"
     },
     "copy": {
       "heroTitle": "Nọgide na-ejikọ na mba karịrị 190",

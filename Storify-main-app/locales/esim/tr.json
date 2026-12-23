@@ -596,7 +596,9 @@
       "tabServices": "Services",
       "tabUsage": "Usage",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Manage"
+      "tabManage": "Manage",
+      "creditLow": "Bakiye düşük, yakında yükleyin",
+      "creditEmpty": "Bakiye yok: yükleme yapana kadar hizmet durduruldu"
     },
     "copy": {
       "heroTitle": "190'dan fazla ülkede bağlantıda kalın",

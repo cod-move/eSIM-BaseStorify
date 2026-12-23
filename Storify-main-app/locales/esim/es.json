@@ -596,7 +596,9 @@
       "tabServices": "Servicios",
       "tabUsage": "Uso",
       "tabDiagnose": "Diagnóstico",
-      "tabManage": "Gestionar"
+      "tabManage": "Gestionar",
+      "creditLow": "Saldo bajo, recarga pronto",
+      "creditEmpty": "Sin saldo: servicio suspendido hasta que recargues"
     },
     "copy": {
       "heroTitle": "Conectado en más de 190 países",

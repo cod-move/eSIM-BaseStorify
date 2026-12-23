@@ -596,7 +596,9 @@
       "tabServices": "Services",
       "tabUsage": "Usage",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Manage"
+      "tabManage": "Manage",
+      "creditLow": "Kuɗi ya yi ƙasa, ƙara nan ba da jimawa ba",
+      "creditEmpty": "Babu kuɗi: an dakatar da sabis har sai ka ƙara kuɗi"
     },
     "copy": {
       "heroTitle": "Ka kasance a haɗe a ƙasashe fiye da 190",

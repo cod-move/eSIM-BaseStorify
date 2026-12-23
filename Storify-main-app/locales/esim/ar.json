@@ -596,7 +596,9 @@
       "tabServices": "Services",
       "tabUsage": "Usage",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Manage"
+      "tabManage": "Manage",
+      "creditLow": "الرصيد منخفض، اشحن قريبًا",
+      "creditEmpty": "لا يوجد رصيد: الخدمة متوقفة حتى تعيد الشحن"
     },
     "copy": {
       "heroTitle": "ابقَ متصلاً في أكثر من 190 دولة",

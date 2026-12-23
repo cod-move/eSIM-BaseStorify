@@ -596,7 +596,9 @@
       "tabServices": "Services",
       "tabUsage": "Usage",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Manage"
+      "tabManage": "Manage",
+      "creditLow": "Min krediet, laai binnekort",
+      "creditEmpty": "Geen krediet: diens opgeskort totdat jy herlaai"
     },
     "copy": {
       "heroTitle": "Bly verbind in meer as 190 lande",

@@ -596,7 +596,9 @@
       "tabServices": "Services",
       "tabUsage": "Usage",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Manage"
+      "tabManage": "Manage",
+      "creditLow": "Weinig tegoed, waardeer snel op",
+      "creditEmpty": "Geen tegoed: dienst onderbroken tot je opwaardeert"
     },
     "copy": {
       "heroTitle": "Blijf verbonden in meer dan 190 landen",

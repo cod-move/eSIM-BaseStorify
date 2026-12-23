@@ -596,7 +596,9 @@
       "tabServices": "サービス",
       "tabUsage": "利用状況",
       "tabDiagnose": "診断",
-      "tabManage": "管理"
+      "tabManage": "管理",
+      "creditLow": "残高が少なくなっています。早めにチャージしてください",
+      "creditEmpty": "残高 0 のため停止中。チャージすると再開します"
     },
     "copy": {
       "heroTitle": "190 以上の国と地域でつながる",

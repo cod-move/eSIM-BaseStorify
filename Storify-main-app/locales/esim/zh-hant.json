@@ -600,7 +600,9 @@
       "tabServices": "服務",
       "tabUsage": "用量",
       "tabDiagnose": "診斷",
-      "tabManage": "管理"
+      "tabManage": "管理",
+      "creditLow": "餘額低，請及時充值",
+      "creditEmpty": "0 話費已停機，充值後恢復"
     },
     "copy": {
       "heroTitle": "暢遊 190 多個國家和地區，隨時在線",

@@ -9,15 +9,29 @@ import { InstallQrButton } from "@/components/esim/install-qr-button";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { cn } from "@/lib/utils";
 import { NUMBERS_VIEW_COOKIE, type NumbersView } from "@/lib/esim/account/numbers-view";
+import type { BalanceAlert } from "@/lib/esim/numbers/balance-policy";
 
 export interface NumberRowView {
   id: string;
   /** "+44 7700 900123" */
   title: string;
   remark: string | null;
-  /** "Credit €5.00 · Kept until 1 Jan 2027", already translated. */
-  meta: string;
+  /** "Credit €5.00", already translated. */
+  credit: string | null;
+  /** "Kept until 1 Jan 2027", already translated. */
+  keptUntil: string | null;
+  /** The credit is low (under 0.05) or gone (cut off until recharged). */
+  level: BalanceAlert | null;
 }
+
+const LEVEL_TEXT: Record<BalanceAlert, string> = {
+  low: "font-medium text-amber-700 dark:text-amber-400",
+  empty: "font-medium text-destructive",
+};
+const LEVEL_BADGE: Record<BalanceAlert, string> = {
+  low: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+  empty: "bg-destructive/10 text-destructive",
+};
 
 /** Kept a year, so the server draws the same view next time. */
 function rememberView(view: NumbersView) {
@@ -64,6 +78,29 @@ export function MyNumbers({ rows, initialView }: { rows: NumberRowView[]; initia
     </div>
   );
 
+  /** The remark, the credit (coloured when low or gone) and how long the number is kept. */
+  const facts = (row: NumberRowView, withRemark: boolean) =>
+    [
+      withRemark && row.remark ? <span key="remark">{row.remark}</span> : null,
+      row.credit ? (
+        <span key="credit" className={row.level ? LEVEL_TEXT[row.level] : undefined}>
+          {row.credit}
+        </span>
+      ) : null,
+      row.keptUntil ? <span key="kept">{row.keptUntil}</span> : null,
+    ]
+      .filter((part) => part !== null)
+      .flatMap((part, index) => (index ? [" · ", part] : [part]));
+
+  const notice = (row: NumberRowView) =>
+    row.level ? (
+      <span className={cn("inline-block shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", LEVEL_BADGE[row.level])}>
+        {row.level === "empty"
+          ? t("esim.number.creditEmpty", "No credit: service suspended until you top up")
+          : t("esim.number.creditLow", "Low credit, top up soon")}
+      </span>
+    ) : null;
+
   const name = (row: NumberRowView) => (row.remark ? `${row.title} · ${row.remark}` : row.title);
 
   return (
@@ -83,7 +120,8 @@ export function MyNumbers({ rows, initialView }: { rows: NumberRowView[]; initia
                     {row.title}
                   </Link>
                   {row.remark ? <div className="truncate text-sm">{row.remark}</div> : null}
-                  {row.meta ? <div className="text-xs text-muted-foreground">{row.meta}</div> : null}
+                  {row.credit || row.keptUntil ? <div className="text-xs text-muted-foreground">{facts(row, false)}</div> : null}
+                  {notice(row)}
                 </div>
                 <InstallQrButton kind="number" id={row.id} title={name(row)} detailHref={`/account/esims/numbers/${row.id}`} />
               </CardContent>
@@ -99,7 +137,8 @@ export function MyNumbers({ rows, initialView }: { rows: NumberRowView[]; initia
                   <Link href={`/account/esims/numbers/${row.id}`} className="block shrink-0 font-mono text-sm font-medium after:absolute after:inset-0">
                     {row.title}
                   </Link>
-                  <div className="min-w-0 truncate text-xs text-muted-foreground sm:flex-1">{[row.remark, row.meta].filter(Boolean).join(" · ")}</div>
+                  <div className="min-w-0 truncate text-xs text-muted-foreground sm:flex-1">{facts(row, true)}</div>
+                  {notice(row)}
                 </div>
                 <InstallQrButton kind="number" id={row.id} title={name(row)} detailHref={`/account/esims/numbers/${row.id}`} />
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground rtl:rotate-180" />

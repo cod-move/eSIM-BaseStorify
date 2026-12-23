@@ -596,7 +596,9 @@
       "tabServices": "Services",
       "tabUsage": "Usage",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Manage"
+      "tabManage": "Manage",
+      "creditLow": "Salio ni dogo, ongeza hivi karibuni",
+      "creditEmpty": "Hakuna salio: huduma imesimamishwa hadi uongeze salio"
     },
     "copy": {
       "heroTitle": "Endelea kuunganishwa katika nchi zaidi ya 190",

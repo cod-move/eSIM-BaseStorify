@@ -600,7 +600,9 @@
       "tabServices": "Services",
       "tabUsage": "Usage",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Manage"
+      "tabManage": "Manage",
+      "creditLow": "Low credit, top up soon",
+      "creditEmpty": "No credit: service suspended until you top up"
     },
     "copy": {
       "heroTitle": "Stay connected in 190+ countries",

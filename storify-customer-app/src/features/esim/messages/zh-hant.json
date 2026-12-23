@@ -309,7 +309,9 @@
       "lpaCode": "完整 LPA 碼",
       "pinHint": "請妥善保管 PIN 和 PUK，手機要求解鎖時會用到。",
       "copy": "複製",
-      "pay": "去支付"
+      "pay": "去支付",
+      "creditLow": "餘額低，請及時充值",
+      "creditEmpty": "0 話費已停機，充值後恢復"
     },
     "services": {
       "title": "號碼服務",

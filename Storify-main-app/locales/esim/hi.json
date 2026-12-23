@@ -596,7 +596,9 @@
       "tabServices": "Services",
       "tabUsage": "Usage",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Manage"
+      "tabManage": "Manage",
+      "creditLow": "बैलेंस कम है, जल्द रिचार्ज करें",
+      "creditEmpty": "बैलेंस शून्य: रिचार्ज करने तक सेवा बंद है"
     },
     "copy": {
       "heroTitle": "190+ देशों में जुड़े रहें",

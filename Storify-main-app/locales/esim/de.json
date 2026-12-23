@@ -596,7 +596,9 @@
       "tabServices": "Dienste",
       "tabUsage": "Verbrauch",
       "tabDiagnose": "Diagnose",
-      "tabManage": "Verwalten"
+      "tabManage": "Verwalten",
+      "creditLow": "Wenig Guthaben, bitte bald aufladen",
+      "creditEmpty": "Kein Guthaben: gesperrt, bis du auflädst"
     },
     "copy": {
       "heroTitle": "In über 190 Ländern verbunden bleiben",

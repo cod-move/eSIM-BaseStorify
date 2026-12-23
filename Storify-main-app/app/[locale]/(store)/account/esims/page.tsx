@@ -12,6 +12,7 @@ import { EsimStatusBadge, UsageBar } from "@/components/esim/esim-status-badge";
 import { storeCreditSummary } from "@/lib/store-credit/store-credit";
 import { formatStorePrice } from "@/lib/esim/topup/format";
 import { pageCustomerNumbers } from "@/lib/esim/numbers/account";
+import { listBalanceLevel } from "@/lib/esim/numbers/balance-policy";
 import { formatAmount } from "@/lib/esim/numbers/line";
 import { getTelegramSettings } from "@/models/esim-telegram.model";
 import { MyNumbers } from "@/components/esim/my-numbers";
@@ -138,20 +139,18 @@ export default async function AccountEsimsPage({ params, searchParams }: PagePro
               id: number.id,
               title: `+${number.dialCode} ${number.nationalNumber}`,
               remark: number.remark,
-              meta: [
+              level: listBalanceLevel(number.card?.balanceMinor, number.card?.blocked),
+              credit:
                 number.card?.balanceMinor !== null && number.card?.balanceMinor !== undefined
                   ? tr("esim.number.creditLeft", "Credit {amount}", {
                       amount: formatAmount(number.card.balanceMinor, number.card.currency ?? "EUR"),
                     })
                   : null,
-                number.validUntil
-                  ? tr("esim.number.keptUntil", "Kept until {date}", {
-                      date: date.format(number.validUntil),
-                    })
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(" · "),
+              keptUntil: number.validUntil
+                ? tr("esim.number.keptUntil", "Kept until {date}", {
+                    date: date.format(number.validUntil),
+                  })
+                : null,
             }))}
           />
           <Pager current={numberPage.page} total={numberPage.totalPages} href={numberPageHref} labels={pagerLabels} />

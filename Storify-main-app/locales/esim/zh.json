@@ -600,7 +600,9 @@
       "tabServices": "服务",
       "tabUsage": "用量",
       "tabDiagnose": "诊断",
-      "tabManage": "管理"
+      "tabManage": "管理",
+      "creditLow": "余额低，请及时充值",
+      "creditEmpty": "0 话费已停机，充值后恢复"
     },
     "copy": {
       "heroTitle": "畅游 190 多个国家和地区，随时在线",
