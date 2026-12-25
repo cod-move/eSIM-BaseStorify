@@ -599,8 +599,7 @@
       "tabManage": "Manage",
       "creditLow": "Ego fọdụrụ dị ntakịrị, tinye n'oge na-adịghị anya",
       "creditEmpty": "Ego agwụla: a kwụsịtụrụ ọrụ ruo mgbe ị tinyere ego",
-      "packetNotStarted": "Ngwugwu akpaaka, amalitebeghị",
-      "packetNotStartedHint": "Ọ malitebeghị, ya mere enweghị ike ịkagbu ya. Ọ bụrụ na ego zuru, ọ nwere ike ịmalite ma wepụ ego mgbe ị na-eji data ekwentị. Ọ bụrụ na ịchọghị ya, gbanyụọ data ekwentị ma kpọtụrụ anyị."
+      "packetNotStarted": "Amalitebeghị"
     },
     "copy": {
       "heroTitle": "Nọgide na-ejikọ na mba karịrị 190",

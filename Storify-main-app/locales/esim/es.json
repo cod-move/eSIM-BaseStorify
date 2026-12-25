@@ -599,8 +599,7 @@
       "tabManage": "Gestionar",
       "creditLow": "Saldo bajo, recarga pronto",
       "creditEmpty": "Sin saldo: servicio suspendido hasta que recargues",
-      "packetNotStarted": "Paquete automático, sin iniciar",
-      "packetNotStartedHint": "Aún no ha empezado, por lo que no se puede cancelar. Con saldo suficiente, puede activarse y cobrarse al usar datos móviles. Si no lo quieres, mantén los datos móviles desactivados y contáctanos."
+      "packetNotStarted": "Sin iniciar"
     },
     "copy": {
       "heroTitle": "Conectado en más de 190 países",

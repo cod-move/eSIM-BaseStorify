@@ -312,8 +312,7 @@
       "pay": "去支付",
       "creditLow": "餘額低，請及時充值",
       "creditEmpty": "0 話費已停機，充值後恢復",
-      "packetNotStarted": "自動套餐，未啟用",
-      "packetNotStartedHint": "套餐尚未啟用，因此無法取消。餘額足夠時，使用行動數據可能會自動啟用並扣費。如果不需要，請關閉行動數據並聯絡客服。"
+      "packetNotStarted": "未啟用"
     },
     "services": {
       "title": "號碼服務",

@@ -165,16 +165,11 @@ export default async function AccountNumberPage({ params }: PageProps) {
                           {entry.status === "ordered" ? (
                             <Badge variant="outline">{tr("esim.number.packetOrdered", "Starts with your next data session")}</Badge>
                           ) : notStarted ? (
-                            <Badge variant="outline">{tr("esim.number.packetNotStarted", "Automatic package, not started")}</Badge>
+                            <Badge variant="outline">{tr("esim.number.packetNotStarted", "Not started")}</Badge>
                           ) : entry.packetId && !card.blocked ? (
                             <CancelPacketButton numberId={number.id} packetId={entry.packetId} name={entry.name ?? tr("esim.number.packet", "Data package")} />
                           ) : null}
                         </div>
-                        {notStarted ? (
-                          <p className="text-xs text-muted-foreground">
-                            {tr("esim.number.packetNotStartedHint", "It has not started, so it cannot be cancelled. With enough credit it may start and be charged when you use mobile data. If you do not want it, keep mobile data off and contact us.")}
-                          </p>
-                        ) : null}
                         {percent !== null ? (
                           <>
                             <UsageBar percent={percent} />

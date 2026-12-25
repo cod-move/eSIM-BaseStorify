@@ -599,8 +599,7 @@
       "tabManage": "Manage",
       "creditLow": "Weinig tegoed, waardeer snel op",
       "creditEmpty": "Geen tegoed: dienst onderbroken tot je opwaardeert",
-      "packetNotStarted": "Automatisch pakket, niet gestart",
-      "packetNotStartedHint": "Het is nog niet gestart en kan daarom niet worden geannuleerd. Bij voldoende tegoed kan het starten en worden afgeschreven als je mobiele data gebruikt. Wil je het niet, laat mobiele data dan uit en neem contact met ons op."
+      "packetNotStarted": "Niet gestart"
     },
     "copy": {
       "heroTitle": "Blijf verbonden in meer dan 190 landen",

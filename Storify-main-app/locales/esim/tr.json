@@ -599,8 +599,7 @@
       "tabManage": "Manage",
       "creditLow": "Bakiye düşük, yakında yükleyin",
       "creditEmpty": "Bakiye yok: yükleme yapana kadar hizmet durduruldu",
-      "packetNotStarted": "Otomatik paket, başlamadı",
-      "packetNotStartedHint": "Henüz başlamadığı için iptal edilemez. Bakiye yeterliyse mobil veri kullandığınızda başlayabilir ve ücreti alınabilir. İstemiyorsanız mobil veriyi kapalı tutun ve bizimle iletişime geçin."
+      "packetNotStarted": "Başlamadı"
     },
     "copy": {
       "heroTitle": "190'dan fazla ülkede bağlantıda kalın",

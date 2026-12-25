@@ -599,8 +599,7 @@
       "tabManage": "Manage",
       "creditLow": "Salio ni dogo, ongeza hivi karibuni",
       "creditEmpty": "Hakuna salio: huduma imesimamishwa hadi uongeze salio",
-      "packetNotStarted": "Kifurushi cha kiotomatiki, hakijaanza",
-      "packetNotStartedHint": "Bado hakijaanza, kwa hiyo hakiwezi kughairiwa. Salio likitosha, kinaweza kuanza na kutozwa unapotumia data ya simu. Ikiwa hukitaki, zima data ya simu na uwasiliane nasi."
+      "packetNotStarted": "Hakijaanza"
     },
     "copy": {
       "heroTitle": "Endelea kuunganishwa katika nchi zaidi ya 190",

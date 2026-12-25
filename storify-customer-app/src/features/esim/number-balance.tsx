@@ -159,7 +159,6 @@ function PackageRow({ number, entry }: { number: EsimNumberDetail; entry: EsimNu
           />
         ) : null}
       </View>
-      {entry.notStarted ? <Text variant="caption">{t('packetNotStartedHint')}</Text> : null}
       {entry.leftPercent !== undefined ? (
         <>
           <View className="h-2 overflow-hidden rounded-full bg-surface-alt">

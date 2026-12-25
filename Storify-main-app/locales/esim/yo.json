@@ -599,8 +599,7 @@
       "tabManage": "Manage",
       "creditLow": "Owó kù díẹ̀, tún kún un láìpẹ́",
       "creditEmpty": "Kò sí owó: iṣẹ́ ti dúró títí o fi máa kún owó",
-      "packetNotStarted": "Àkójọ aládàáṣiṣẹ́, kò tíì bẹ̀rẹ̀",
-      "packetNotStartedHint": "Kò tíì bẹ̀rẹ̀, nítorí náà a kò lè fagi lé e. Tí owó bá tó, ó lè bẹ̀rẹ̀ kí a sì yọ owó rẹ̀ nígbà tí o bá lo dátà fóònù. Tí o kò bá fẹ́ ẹ, pa dátà fóònù kí o sì kàn sí wa."
+      "packetNotStarted": "Kò tíì bẹ̀rẹ̀"
     },
     "copy": {
       "heroTitle": "Wà ní ìsopọ̀ ní orílẹ̀-èdè tó ju 190 lọ",
