@@ -31,6 +31,15 @@ export function formatCardBytes(bytes: number | null | undefined): string | null
   return `${Math.round(mb)} MB`;
 }
 
+/**
+ * An automatic package that has not started: TopConnect lists it as "active",
+ * but with no dates and no data, and answers a cancellation with "Packet not
+ * activated". One bought and waiting for the next data session is "ordered".
+ */
+export function packageNotStarted(entry: { status?: string | null; activatedAt?: Date | null; expiresAt?: Date | null; totalBytes?: number | null; leftBytes?: number | null }): boolean {
+  return entry.status !== "ordered" && !entry.activatedAt && !entry.expiresAt && !entry.totalBytes && !entry.leftBytes;
+}
+
 /** How much of a package is left, 0–100, or null when the card does not say. */
 export function packageLeftPercent(total: number | null | undefined, left: number | null | undefined): number | null {
   if (!total || total <= 0 || left === null || left === undefined) return null;

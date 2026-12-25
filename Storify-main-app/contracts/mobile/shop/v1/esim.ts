@@ -960,6 +960,8 @@ export const EsimNumberCardPackage = z.object({
   packetId: z.string().optional(),
   /** Bought and waiting for the next data session. */
   ordered: z.boolean(),
+  /** An automatic package that has not started: it cannot be cancelled. */
+  notStarted: z.boolean().optional(),
   total: z.string().optional(),
   left: z.string().optional(),
   leftPercent: z.number().optional(),

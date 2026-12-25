@@ -598,7 +598,9 @@
       "tabDiagnose": "Diagnose",
       "tabManage": "Manage",
       "creditLow": "Kuɗi ya yi ƙasa, ƙara nan ba da jimawa ba",
-      "creditEmpty": "Babu kuɗi: an dakatar da sabis har sai ka ƙara kuɗi"
+      "creditEmpty": "Babu kuɗi: an dakatar da sabis har sai ka ƙara kuɗi",
+      "packetNotStarted": "Kunshin atomatik, bai fara ba",
+      "packetNotStartedHint": "Bai fara ba tukuna, don haka ba za a iya soke shi ba. Idan akwai isasshen kuɗi, zai iya farawa a cire kuɗinsa lokacin da kake amfani da datar waya. Idan ba ka so, ka kashe datar waya ka tuntuɓe mu."
     },
     "copy": {
       "heroTitle": "Ka kasance a haɗe a ƙasashe fiye da 190",

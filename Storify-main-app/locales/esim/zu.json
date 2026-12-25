@@ -598,7 +598,9 @@
       "tabDiagnose": "Diagnose",
       "tabManage": "Manage",
       "creditLow": "Ibhalansi iphansi, layisha maduze",
-      "creditEmpty": "Ayikho ibhalansi: isevisi imisiwe uze ulayishe"
+      "creditEmpty": "Ayikho ibhalansi: isevisi imisiwe uze ulayishe",
+      "packetNotStarted": "Iphakheji ezenzakalelayo, ayikaqali",
+      "packetNotStartedHint": "Ayikaqali, ngakho ayikwazi ukukhanselwa. Uma ibhalansi yanele, ingaqala futhi ikhokhiswe lapho usebenzisa idatha yeselula. Uma ungayifuni, gcina idatha yeselula ivaliwe bese uxhumana nathi."
     },
     "copy": {
       "heroTitle": "Hlala uxhumekile emazweni angaphezu kwe-190",

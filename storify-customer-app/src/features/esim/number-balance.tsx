@@ -148,6 +148,8 @@ function PackageRow({ number, entry }: { number: EsimNumberDetail; entry: EsimNu
         </Text>
         {entry.ordered ? (
           <Text variant="caption">{t('packetOrdered')}</Text>
+        ) : entry.notStarted ? (
+          <Text variant="caption">{t('packetNotStarted')}</Text>
         ) : entry.packetId ? (
           <Button
             label={t('cancelPacket')}
@@ -157,6 +159,7 @@ function PackageRow({ number, entry }: { number: EsimNumberDetail; entry: EsimNu
           />
         ) : null}
       </View>
+      {entry.notStarted ? <Text variant="caption">{t('packetNotStartedHint')}</Text> : null}
       {entry.leftPercent !== undefined ? (
         <>
           <View className="h-2 overflow-hidden rounded-full bg-surface-alt">

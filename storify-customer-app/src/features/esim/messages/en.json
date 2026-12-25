@@ -311,7 +311,9 @@
       "copy": "Copies it",
       "pay": "Pay",
       "creditLow": "Low credit, top up soon",
-      "creditEmpty": "No credit: service suspended until you top up"
+      "creditEmpty": "No credit: service suspended until you top up",
+      "packetNotStarted": "Automatic package, not started",
+      "packetNotStartedHint": "It has not started, so it cannot be cancelled. With enough credit it may start and be charged when you use mobile data. If you do not want it, keep mobile data off and contact us."
     },
     "services": {
       "title": "Services",

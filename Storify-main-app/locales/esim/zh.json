@@ -602,7 +602,9 @@
       "tabDiagnose": "诊断",
       "tabManage": "管理",
       "creditLow": "余额低，请及时充值",
-      "creditEmpty": "0 话费已停机，充值后恢复"
+      "creditEmpty": "0 话费已停机，充值后恢复",
+      "packetNotStarted": "自动套餐，未启用",
+      "packetNotStartedHint": "套餐还没有启用，所以无法取消。余额足够时，使用移动数据可能会自动启用并扣费。如果不需要，请关闭移动数据并联系客服。"
     },
     "copy": {
       "heroTitle": "畅游 190 多个国家和地区，随时在线",

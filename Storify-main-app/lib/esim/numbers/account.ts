@@ -11,7 +11,7 @@ import { formatAmount } from "@/lib/esim/numbers/line";
 import { credentialsOf, findProvider } from "@/lib/esim/provider-service";
 import { withProviderLog } from "@/lib/esim/provider-log";
 import { topConnectClient } from "@/lib/esim/providers/registry";
-import { numberValidUntil, parseLpa } from "@/lib/esim/numbers/install";
+import { numberValidUntil, packageNotStarted, parseLpa } from "@/lib/esim/numbers/install";
 
 /**
  * The shopper's numbers (NUM-06/07): the list in My eSIMs and one number's
@@ -262,9 +262,9 @@ export async function cancelCustomerPacket(userId: string, numberId: string, pac
   if (!mongoose.isValidObjectId(userId) || !mongoose.isValidObjectId(numberId) || !/^\d{1,9}$/.test(packetId)) return null;
   const row = await EsimNumber.findOne({ _id: numberId, ...owned(userId) }).select({ msisdn: 1, card: 1 }).lean();
   if (!row) return null;
-  if (!row.card?.packages?.some((entry) => entry.packetId === packetId)) {
-    return { cancelled: false, message: "This package is not on the number any more; refresh and try again" };
-  }
+  const matching = (row.card?.packages ?? []).filter((entry) => entry.packetId === packetId);
+  if (!matching.length) return { cancelled: false, message: "This package is not on the number any more; refresh and try again" };
+  if (matching.every(packageNotStarted)) return { cancelled: false, message: "This package has not started, so it cannot be cancelled" };
   const provider = await findProvider("topconnect");
   if (!provider || provider.status !== "active") return { cancelled: false, message: "Cancelling is not available right now" };
   try {

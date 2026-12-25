@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { connectDB } from "@/lib/db";
 import { getAccountSession } from "@/lib/customers/account-data";
 import { getCustomerNumber, listCustomerNumbers } from "@/lib/esim/numbers/account";
-import { formatCardBytes, packageLeftPercent } from "@/lib/esim/numbers/install";
+import { formatCardBytes, packageLeftPercent, packageNotStarted } from "@/lib/esim/numbers/install";
 import { formatAmount } from "@/lib/esim/numbers/line";
 import { installLinks } from "@/lib/esim/fulfillment/install-links";
 import { UsageBar } from "@/components/esim/esim-status-badge";
@@ -157,16 +157,24 @@ export default async function AccountNumberPage({ params }: PageProps) {
                 <div className="space-y-3">
                   {card.packages.map((entry, index) => {
                     const percent = packageLeftPercent(entry.totalBytes, entry.leftBytes);
+                    const notStarted = packageNotStarted(entry);
                     return (
                       <div key={index} className="space-y-1.5 rounded-lg border p-3">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                           <span className="font-medium">{entry.name ?? tr("esim.number.packet", "Data package")}</span>
                           {entry.status === "ordered" ? (
                             <Badge variant="outline">{tr("esim.number.packetOrdered", "Starts with your next data session")}</Badge>
+                          ) : notStarted ? (
+                            <Badge variant="outline">{tr("esim.number.packetNotStarted", "Automatic package, not started")}</Badge>
                           ) : entry.packetId && !card.blocked ? (
                             <CancelPacketButton numberId={number.id} packetId={entry.packetId} name={entry.name ?? tr("esim.number.packet", "Data package")} />
                           ) : null}
                         </div>
+                        {notStarted ? (
+                          <p className="text-xs text-muted-foreground">
+                            {tr("esim.number.packetNotStartedHint", "It has not started, so it cannot be cancelled. With enough credit it may start and be charged when you use mobile data. If you do not want it, keep mobile data off and contact us.")}
+                          </p>
+                        ) : null}
                         {percent !== null ? (
                           <>
                             <UsageBar percent={percent} />

@@ -598,7 +598,9 @@
       "tabDiagnose": "Diagnose",
       "tabManage": "Manage",
       "creditLow": "Min krediet, laai binnekort",
-      "creditEmpty": "Geen krediet: diens opgeskort totdat jy herlaai"
+      "creditEmpty": "Geen krediet: diens opgeskort totdat jy herlaai",
+      "packetNotStarted": "Outomatiese pakket, nie begin nie",
+      "packetNotStartedHint": "Dit het nog nie begin nie en kan dus nie gekanselleer word nie. Met genoeg krediet kan dit begin en gehef word wanneer jy mobiele data gebruik. As jy dit nie wil hê nie, hou mobiele data af en kontak ons."
     },
     "copy": {
       "heroTitle": "Bly verbind in meer as 190 lande",

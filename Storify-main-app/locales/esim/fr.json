@@ -598,7 +598,9 @@
       "tabDiagnose": "Diagnostic",
       "tabManage": "Gérer",
       "creditLow": "Crédit faible, rechargez bientôt",
-      "creditEmpty": "Plus de crédit : service suspendu jusqu'à la recharge"
+      "creditEmpty": "Plus de crédit : service suspendu jusqu'à la recharge",
+      "packetNotStarted": "Forfait automatique, non démarré",
+      "packetNotStartedHint": "Il n'a pas démarré et ne peut donc pas être annulé. Si le crédit suffit, il peut démarrer et être facturé lorsque vous utilisez les données mobiles. Si vous n'en voulez pas, laissez les données mobiles désactivées et contactez-nous."
     },
     "copy": {
       "heroTitle": "Restez connecté dans plus de 190 pays",

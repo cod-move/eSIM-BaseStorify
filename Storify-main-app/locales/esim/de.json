@@ -598,7 +598,9 @@
       "tabDiagnose": "Diagnose",
       "tabManage": "Verwalten",
       "creditLow": "Wenig Guthaben, bitte bald aufladen",
-      "creditEmpty": "Kein Guthaben: gesperrt, bis du auflädst"
+      "creditEmpty": "Kein Guthaben: gesperrt, bis du auflädst",
+      "packetNotStarted": "Automatisches Paket, nicht gestartet",
+      "packetNotStartedHint": "Es ist noch nicht gestartet und kann daher nicht storniert werden. Bei ausreichendem Guthaben kann es starten und berechnet werden, wenn du mobile Daten nutzt. Wenn du es nicht möchtest, lass mobile Daten aus und kontaktiere uns."
     },
     "copy": {
       "heroTitle": "In über 190 Ländern verbunden bleiben",

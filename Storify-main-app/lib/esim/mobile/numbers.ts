@@ -25,7 +25,7 @@ import {
 } from "@/lib/esim/numbers/account";
 import { listBalanceLevel } from "@/lib/esim/numbers/balance-policy";
 import { DEFAULT_SMS_SENDER } from "@/lib/esim/numbers/card-tools";
-import { formatCardBytes, packageLeftPercent } from "@/lib/esim/numbers/install";
+import { formatCardBytes, packageLeftPercent, packageNotStarted } from "@/lib/esim/numbers/install";
 import { findNumberTopupProduct } from "@/lib/esim/numbers/product";
 import { latestQrRequest } from "@/lib/esim/numbers/requests";
 import { getNumberSettings } from "@/lib/esim/numbers/settings";
@@ -100,10 +100,12 @@ async function detailOf(userId: string, numberId: string, locale: string): Promi
       const total = formatCardBytes(entry.totalBytes);
       const left = formatCardBytes(entry.leftBytes);
       const ordered = entry.status === "ordered";
+      const notStarted = packageNotStarted(entry);
       return {
         name: entry.name ?? packetName,
-        ...(!ordered && entry.packetId && !blocked ? { packetId: entry.packetId } : {}),
+        ...(!ordered && !notStarted && entry.packetId && !blocked ? { packetId: entry.packetId } : {}),
         ordered,
+        ...(notStarted ? { notStarted } : {}),
         ...(total && percent !== null ? { total } : {}),
         ...(left && percent !== null ? { left } : {}),
         ...(percent !== null ? { leftPercent: percent } : {}),
