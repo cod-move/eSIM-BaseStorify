@@ -87,7 +87,7 @@ export async function handleTelegramUpdate(update: unknown): Promise<void> {
       switch (result.status) {
         case "ok":
           return answerCheckin(
-            say.checkedIn(nameOf(sender), formatMb(result.mb), formatMb(result.balanceMb)) +
+            say.checkedIn(nameOf(sender), formatMb(result.mb), formatMb(result.earnedMb), formatMb(result.balanceMb)) +
               // Said only once the limit is reached by this check-in.
               (result.limit && result.limit.usedMb >= result.limit.capMb
                 ? result.limit.paid
@@ -102,7 +102,7 @@ export async function handleTelegramUpdate(update: unknown): Promise<void> {
               : say.limitReached(nameOf(sender), result.limit.period, formatMb(result.limit.capMb), site),
           );
         case "already":
-          return answerCheckin(say.already(nameOf(sender), formatMb(result.balanceMb)));
+          return answerCheckin(say.already(nameOf(sender), formatMb(result.earnedMb), formatMb(result.balanceMb)));
         case "cap":
           return answerCheckin(say.capReached);
         case "not_linked":

@@ -34,4 +34,11 @@ describe("Telegram bot words", () => {
     assert.match(full, /本月的签到流量已领满 300 MB/);
     assert.match(full, /下个月/);
   });
+
+  it("after a check-in, gives the data ever received and, apart from it, what is left", () => {
+    assert.equal(words("zh").checkedIn("小明", "50 MB", "3 GB", "200 MB"), "小明 签到成功，获得 50 MB！累计获得 3 GB，当前余额 200 MB。");
+    assert.match(words("zh").already("小明", "3 GB", "200 MB"), /累计获得 3 GB，当前余额 200 MB/);
+    assert.match(words("en").checkedIn("Ann", "50 MB", "3 GB", "200 MB"), /Total received 3 GB, balance 200 MB/);
+    assert.match(words("en").already("Ann", "3 GB", "200 MB"), /Total received 3 GB, balance 200 MB/);
+  });
 });

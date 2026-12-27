@@ -348,8 +348,8 @@ export interface CheckinLimit {
 }
 
 export type CheckinResult =
-  | { status: "ok"; mb: number; balanceMb: number; limit: CheckinLimit | null }
-  | { status: "already"; balanceMb: number }
+  | { status: "ok"; mb: number; earnedMb: number; balanceMb: number; limit: CheckinLimit | null }
+  | { status: "already"; earnedMb: number; balanceMb: number }
   | { status: "limit"; balanceMb: number; limit: CheckinLimit }
   | { status: "cap" }
   | { status: "not_linked" }
@@ -419,7 +419,7 @@ export async function checkIn(sender: TelegramSender, chatId: string, now = new 
       }
       if (settings.dailyCapMb) {
         const today = await EsimRewardDay.findOne({ day }).session(session).lean();
-        mb = withinCap(rolled, today?.grantedMb ?? 0, settings.dailyCapMb);
+        mb = withinCap(mb, today?.grantedMb ?? 0, settings.dailyCapMb); // from what the shopper's own limit left, not the roll
         if (mb <= 0) throw new CapReached();
         await EsimRewardDay.updateOne({ day }, { $inc: { grantedMb: mb, checkins: 1 } }, { session });
       }
@@ -433,7 +433,7 @@ export async function checkIn(sender: TelegramSender, chatId: string, now = new 
         [{ user, kind: "checkin", mb, key: `checkin:${sender.id}:${day}`, day, telegramUserId: sender.id, chatId, status: "done" }],
         { session },
       );
-      return { mb, balanceMb: account.balanceMb, limit: limit ? { ...limit, usedMb: limit.usedMb + mb } : null };
+      return { mb, earnedMb: account.earnedMb, balanceMb: account.balanceMb, limit: limit ? { ...limit, usedMb: limit.usedMb + mb } : null };
     });
     return { status: "ok", ...result };
   } catch (error) {
@@ -444,7 +444,7 @@ export async function checkIn(sender: TelegramSender, chatId: string, now = new 
     }
     if (error instanceof AlreadyCheckedIn || isDuplicate(error)) {
       const account = await EsimRewardAccount.findOne({ user }).lean();
-      return { status: "already", balanceMb: account?.balanceMb ?? 0 };
+      return { status: "already", earnedMb: account?.earnedMb ?? 0, balanceMb: account?.balanceMb ?? 0 };
     }
     throw error;
   }

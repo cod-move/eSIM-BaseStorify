@@ -14,8 +14,9 @@ export function botLanguage(code: string | null | undefined): BotLanguage {
 
 type Words = {
   help: (bot: string, site: string) => string;
-  checkedIn: (name: string, amount: string, balance: string) => string;
-  already: (name: string, balance: string) => string;
+  /** `total`: all data ever received, also what was exchanged since; `balance`: what is left to exchange. */
+  checkedIn: (name: string, amount: string, total: string, balance: string) => string;
+  already: (name: string, total: string, balance: string) => string;
   capReached: string;
   /** No eSIM in use and the period's check-in data all taken: buy one, or come back next period. */
   limitReached: (name: string, period: LimitPeriodWord, cap: string, site: string) => string;
@@ -56,8 +57,8 @@ const zh: Words = {
     `1. 登录网站 ${site}/account/esims/rewards?tab=checkin ，点「绑定 Telegram」\n` +
     `2. 在这里发 /bind 你的注册邮箱 ，再把邮件里的 6 位验证码发给我\n\n` +
     `/balance 查看已攒流量`,
-  checkedIn: (name, amount, balance) => `${name} 签到成功，获得 ${amount}！累计 ${balance}。`,
-  already: (name, balance) => `${name} 今天已经签到过了，明天再来。累计 ${balance}。`,
+  checkedIn: (name, amount, total, balance) => `${name} 签到成功，获得 ${amount}！累计获得 ${total}，当前余额 ${balance}。`,
+  already: (name, total, balance) => `${name} 今天已经签到过了，明天再来。累计获得 ${total}，当前余额 ${balance}。`,
   capReached: "今天的签到流量已经送完了，明天早点来。",
   limitReached: (name, period, cap, site) =>
     `${name} ${ZH_THIS[period]}的签到流量已领满 ${cap}。你当前没有使用中的 eSIM，在网站购买一个 eSIM 即可解除限制：${site}/esim ，或${ZH_NEXT[period]}再来领取。`,
@@ -92,8 +93,8 @@ const en: Words = {
     `1. Sign in at ${site}/account/esims/rewards?tab=checkin and tap "Link Telegram"\n` +
     `2. Send /bind your@email here, then send me the 6-digit code from the email\n\n` +
     `/balance shows the data you have saved`,
-  checkedIn: (name, amount, balance) => `${name} checked in and got ${amount}! Total ${balance}.`,
-  already: (name, balance) => `${name}, you already checked in today. Come back tomorrow. Total ${balance}.`,
+  checkedIn: (name, amount, total, balance) => `${name} checked in and got ${amount}! Total received ${total}, balance ${balance}.`,
+  already: (name, total, balance) => `${name}, you already checked in today. Come back tomorrow. Total received ${total}, balance ${balance}.`,
   capReached: "Today's check-in data has all been given out. Come back earlier tomorrow.",
   limitReached: (name, period, cap, site) =>
     `${name}, you have had all ${cap} of check-in data for ${EN_THIS[period]}. You have no eSIM in use: buy one on the website to lift the limit (${site}/esim), or come back ${EN_NEXT[period]}.`,

@@ -77,4 +77,10 @@ describe("Telegram check-in rules", () => {
     assert.equal(withinCap(80, 300, 300), 0);
     assert.equal(withinCap(30, 100, 300), 30);
   });
+
+  it("the day's cap cuts what the shopper's own limit left, never gives more", () => {
+    // 190 of 200 MB used this month, plenty left in the day: 10 MB, not the 50 rolled.
+    assert.equal(withinCap(withinCap(50, 190, 200), 100, 3000), 10);
+    assert.equal(withinCap(withinCap(50, 100, 200), 2980, 3000), 20);
+  });
 });
