@@ -128,6 +128,14 @@ export function EsimGatewayCard({ method, canManage, onChanged }: { method: Admi
             )}
           </p>
         ) : null}
+        {method.code === "binance" ? (
+          <p className="text-xs text-muted-foreground">
+            {t(
+              "admin.esim.payBinanceHint",
+              "In the Binance merchant dashboard (merchant.binance.com), create an API key that may process payments and paste its key and secret into apiKey and secretKey; if you limit it by IP, add this server's address. Nothing to set for notifications: each payment sends the URL above. currency: USDT (default) or USDC, charged one to one with the US dollar. Refunds are made by hand in the Binance merchant dashboard.",
+            )}
+          </p>
+        ) : null}
         {canManage ? (
           <Button onClick={save} disabled={busy}>
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}

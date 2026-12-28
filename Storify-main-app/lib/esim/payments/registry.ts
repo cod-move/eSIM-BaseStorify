@@ -1,6 +1,7 @@
 import { EXTENSION_METHOD_NAMES } from "./method-names";
 import { airwallexPlugin } from "./plugins/airwallex";
 import { bepusdtPlugin } from "./plugins/bepusdt";
+import { binancePlugin } from "./plugins/binance";
 import { fakePaymentPlugin } from "./plugins/fake";
 import { redeepayPlugin } from "./plugins/redeepay";
 import { stripePlugin } from "./plugins/stripe";
@@ -38,6 +39,11 @@ export const PAYMENT_METHOD_DEFINITIONS = {
     plugin: bepusdtPlugin,
     displayName: EXTENSION_METHOD_NAMES.bepusdt,
     defaults: { cryptos: "USDT,USDC", orderName: "eSIM Order", timeout: "1200" },
+  },
+  binance: {
+    plugin: binancePlugin,
+    displayName: EXTENSION_METHOD_NAMES.binance,
+    defaults: { currency: "USDT" },
   },
   "redeepay-wechat": {
     plugin: redeepayPlugin,

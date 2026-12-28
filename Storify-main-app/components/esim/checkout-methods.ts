@@ -13,7 +13,7 @@ import { arrangeMethods, isIconUrl, shownOn, type CheckoutDisplay } from "@/lib/
 export type { CheckoutDisplay, ExtensionChoice };
 export { isExtensionChoice };
 
-const ICONS: Record<string, LucideIcon> = { stripe: CreditCard, airwallex: CreditCard, bepusdt: Coins };
+const ICONS: Record<string, LucideIcon> = { stripe: CreditCard, airwallex: CreditCard, bepusdt: Coins, binance: Coins };
 
 export interface ExtensionOption {
   code: string;

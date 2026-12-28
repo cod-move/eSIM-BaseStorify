@@ -3,8 +3,8 @@ import { receiveNotice } from "@/lib/esim/payments/service";
 
 /**
  * A payment gateway's notification for one eSIM payment method (PAY, patch
- * P15). The plugin checks the signature; the answer is the plain text the
- * gateway expects ("success", "SUCCESS", …). JSON or form bodies, plus query
+ * P15). The plugin checks the signature; the answer is the text the
+ * gateway expects ("success", "SUCCESS", …; JSON for Binance Pay). JSON or form bodies, plus query
  * parameters, as the old store's gateways sent them; the raw body and headers
  * too, for a gateway that signs them (Stripe).
  */
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       headers[name.toLowerCase()] = value;
     });
     const answer = await receiveNotice(method, body, { raw, headers, now: Date.now() });
-    return new NextResponse(answer.text, { status: answer.accepted ? 200 : 400, headers: { "Content-Type": "text/plain" } });
+    return new NextResponse(answer.text, { status: answer.accepted ? 200 : 400, headers: { "Content-Type": answer.text.startsWith("{") ? "application/json" : "text/plain" } });
   } catch (error) {
     console.error(`Payment notification for ${method} failed:`, error);
     return new NextResponse("error", { status: 500 });

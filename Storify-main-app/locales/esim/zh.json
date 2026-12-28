@@ -2004,6 +2004,7 @@
       "qrSave": "把号码转到新卡",
       "qrDecline": "拒绝并退款",
       "payAirwallexHint": "在 Airwallex 后台（开发者 → Webhooks）把上面的回调地址添加为通知地址，订阅 payment_intent.succeeded 和 payment_intent.cancelled，再把它的密钥填入 webhookSecret。clientId 和 apiKey 在 开发者 → API 密钥 中获取。env 填 prod，沙盒测试填 demo。methods 可不填，例如 card,applepay,googlepay,alipaycn,wechatpay。",
+      "payBinanceHint": "在币安商户后台（merchant.binance.com）创建有收款权限的 API 密钥，把 Key 和 Secret 分别填入 apiKey 和 secretKey；如果限制了 IP，请加入本服务器的地址。回调无需在后台设置，每笔付款会自动带上上面的地址。currency 填 USDT（默认）或 USDC，按 1:1 等于美元收款。退款需在币安商户后台手动操作。",
       "impersonate": {
         "button": "以客户身份登录",
         "title": "以这个客户的身份登录？",

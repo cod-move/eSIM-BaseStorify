@@ -52,6 +52,7 @@ const REQUIRED: Record<string, readonly string[]> = {
   stripe: ["secretKey", "webhookSecret"],
   airwallex: ["clientId", "apiKey", "webhookSecret"],
   bepusdt: ["apiUrl", "apiToken"],
+  binance: ["apiKey", "secretKey"],
   redeepay: ["apiBaseUrl", "merchantNo", "tradeKey", "domain", "pcRoute", "h5Route"],
   fake: ["secret"],
 };
@@ -371,6 +372,18 @@ export async function receiveNotice(methodCode: string, body: Record<string, unk
   await connectDB();
   // A method switched off since still settles what was paid with it.
   const method = await EsimPaymentMethod.findOne({ code: methodCode }).select("+secretCredentials");
+  const { inquiry } = definition.plugin;
+  if (inquiry) {
+    // The notification only says where to look: what the gateway answers decides.
+    const reference = inquiry.referenceOf(body);
+    if (!reference) return { accepted: true, text: accepted };
+    const asked = await EsimPayment.findOneAndUpdate({ reference, method: methodCode }, { $inc: { notices: 1 } }, { returnDocument: "after" });
+    if (!asked) return { accepted: false, text: rejected };
+    const answer = await inquiry.lookup(reference, methodCredentials(definition, method), fetch);
+    // Not final there yet: refused, so the gateway tells us again.
+    if (!answer || answer === IGNORED_NOTICE || answer.reference !== reference) return { accepted: false, text: rejected };
+    return (await applyNotice(methodCode, definition, asked, answer)) ? { accepted: true, text: accepted } : { accepted: false, text: rejected };
+  }
   const notice = definition.plugin.readNotice(body, methodCredentials(definition, method), context);
   if (notice === IGNORED_NOTICE) return { accepted: true, text: accepted };
   if (!notice) return { accepted: false, text: rejected };
@@ -383,7 +396,7 @@ export async function receiveNotice(methodCode: string, body: Record<string, unk
  * What a notice says, recorded on its payment: a state on the way, or the
  * money in (checked against what was asked, then settled). False when the
  * amount is wrong and it was not accepted. From the gateway's notification,
- * or from asking the gateway (a sheet payment, `checkSheetPayments`).
+ * or from asking the gateway (`checkPayments`).
  */
 async function applyNotice(methodCode: string, definition: PaymentMethodDefinition, payment: IEsimPayment, notice: PayNotice): Promise<boolean> {
   if (notice.state !== "paid") {
@@ -419,30 +432,35 @@ async function applyNotice(methodCode: string, definition: PaymentMethodDefiniti
   return true;
 }
 
-/** How far back a sheet payment still unconfirmed is asked about. */
-const SHEET_LOOKUP_MS = 7 * 86_400_000;
+/** How far back a payment still unconfirmed is asked about. */
+const LOOKUP_MS = 7 * 86_400_000;
+
+/** The methods whose gateway is asked how a payment stands (Binance Pay). */
+const INQUIRY_METHODS = Object.keys(PAYMENT_METHOD_DEFINITIONS).filter((code) => paymentMethodDefinition(code)?.plugin.inquiry);
 
 /**
- * Sheet payments not yet paid, asked of their gateway: the app's sheet ends
- * on the phone, and Stripe's event for it may not reach us (a webhook set up
- * for Checkout Sessions only). With `checkoutRef`, that checkout's (the app
+ * Payments not yet paid, asked of their gateway: the app's sheet ends on the
+ * phone, and Stripe's event for it may not reach us (a webhook set up for
+ * Checkout Sessions only); Binance Pay stops repeating a notification after
+ * six tries. With `checkoutRef`, that checkout's (the app
  * asking how its payment ended); without, the latest week's (the sweep).
  */
-export async function checkSheetPayments(checkoutRef?: string, now = new Date()): Promise<number> {
+export async function checkPayments(checkoutRef?: string, now = new Date()): Promise<number> {
   await connectDB();
   const rows = await EsimPayment.find({
     ...(checkoutRef ? { checkoutRef } : {}),
-    "pay.kind": "sheet",
+    $or: [{ "pay.kind": "sheet" }, { method: { $in: INQUIRY_METHODS } }],
     state: { $in: ["started", "pending"] },
-    createdAt: { $gt: new Date(now.getTime() - SHEET_LOOKUP_MS) },
+    createdAt: { $gt: new Date(now.getTime() - LOOKUP_MS) },
   })
     .sort({ createdAt: -1 })
     .limit(checkoutRef ? 5 : 50);
   let paid = 0;
   for (const payment of rows) {
     const definition = paymentMethodDefinition(payment.method);
-    const lookup = definition?.plugin.sheet?.lookup;
-    const id = payment.gatewayPaymentId || payment.pay?.data;
+    const inquiry = definition?.plugin.inquiry;
+    const lookup = inquiry?.lookup ?? definition?.plugin.sheet?.lookup;
+    const id = inquiry ? payment.reference : payment.gatewayPaymentId || payment.pay?.data;
     if (!definition || !lookup || !id) continue;
     try {
       const method = await EsimPaymentMethod.findOne({ code: payment.method }).select("+secretCredentials");
@@ -450,7 +468,7 @@ export async function checkSheetPayments(checkoutRef?: string, now = new Date())
       if (!notice || notice === IGNORED_NOTICE || notice.reference !== payment.reference) continue;
       if ((await applyNotice(payment.method, definition, payment, notice)) && notice.state === "paid") paid++;
     } catch (error) {
-      console.error(`Asking about sheet payment ${payment.reference} failed:`, error);
+      console.error(`Asking about payment ${payment.reference} failed:`, error);
     }
   }
   return paid;
@@ -538,9 +556,9 @@ export async function settlePayment(paymentId: string): Promise<EsimPaymentOutco
  */
 export async function sweepPayments(now = new Date()) {
   await connectDB();
-  // Sheet payments whose Stripe event never came are asked about first; a paid one is settled there.
-  const sheetsPaid = await checkSheetPayments(undefined, now).catch((error) => {
-    console.error("Asking about sheet payments failed:", error);
+  // Payments whose notification never came are asked about first; a paid one is settled there.
+  const foundPaid = await checkPayments(undefined, now).catch((error) => {
+    console.error("Asking about unpaid payments failed:", error);
     return 0;
   });
   const unsettled = await EsimPayment.find({ state: "paid", settlement: { $exists: false } }).select("_id").sort({ paidAt: 1 }).limit(50).lean();
@@ -567,7 +585,7 @@ export async function sweepPayments(now = new Date()) {
     if (ref && (await EsimPayment.exists({ checkoutRef: ref, state: { $in: ["started", "pending"] }, createdAt: { $gt: new Date(now.getTime() - PENDING_GRACE_MS) } }))) continue;
     if (await closeCheckoutAttempt(attempt._id, CHECKOUT_ATTEMPT_STATUS.EXPIRED)) expired++;
   }
-  return { settled: settled + sheetsPaid, failed, expired };
+  return { settled: settled + foundPaid, failed, expired };
 }
 
 /** For the admin list: every known method, configured or not. */

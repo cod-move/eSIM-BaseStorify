@@ -2004,6 +2004,7 @@
       "qrSave": "Move the number to the new card",
       "qrDecline": "Decline and refund",
       "payAirwallexHint": "In the Airwallex web app (Developer → Webhooks), add this notification URL for payment_intent.succeeded and payment_intent.cancelled, and paste its secret into webhookSecret. clientId and apiKey come from Developer → API keys. env: prod, or demo for the sandbox. methods is optional, e.g. card,applepay,googlepay,alipaycn,wechatpay.",
+      "payBinanceHint": "In the Binance merchant dashboard (merchant.binance.com), create an API key that may process payments and paste its key and secret into apiKey and secretKey; if you limit it by IP, add this server's address. Nothing to set for notifications: each payment sends the URL above. currency: USDT (default) or USDC, charged one to one with the US dollar. Refunds are made by hand in the Binance merchant dashboard.",
       "impersonate": {
         "button": "Sign in as customer",
         "title": "Sign in as this customer?",

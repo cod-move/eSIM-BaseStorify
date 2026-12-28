@@ -14,6 +14,7 @@ export const EXTENSION_METHOD_NAMES = {
   stripe: "Alipay, WeChat Pay and more (Stripe)",
   airwallex: "Card, Apple Pay, Google Pay and more (Airwallex)",
   bepusdt: "USDT / USDC (BEpusdt)",
+  binance: "Binance Pay",
   "redeepay-wechat": "WeChat Pay (RedeePay)",
   "redeepay-alipay": "Alipay (RedeePay)",
   "fake-pay": "Test payment",

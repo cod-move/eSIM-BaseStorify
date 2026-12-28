@@ -136,8 +136,22 @@ export interface SheetCapability {
   lookup(id: string, credentials: Credentials, fetcher: FetchLike): Promise<PayNotice | typeof IGNORED_NOTICE | null>;
 }
 
+/**
+ * A gateway asked how a payment stands, by our reference (Binance Pay). Its
+ * notification is then only a hint: `readNotice` is not used, and what the
+ * gateway answers decides. The sweep asks as well.
+ */
+export interface InquiryCapability {
+  /** The try a notification is about; null when it is about nothing of ours (answered "accepted"). */
+  referenceOf(body: Record<string, unknown>): string | null;
+  /** IGNORED_NOTICE while it is unpaid; null when it could not be asked. */
+  lookup(reference: string, credentials: Credentials, fetcher: FetchLike): Promise<PayNotice | typeof IGNORED_NOTICE | null>;
+}
+
 export interface PaymentPlugin {
   readonly code: string;
+  /** Asked how a payment stands, rather than trusting its notification. */
+  readonly inquiry?: InquiryCapability;
   /** Paid in the shopper app's own screen, not on the gateway's page. */
   readonly crypto?: CryptoCapability;
   /** Paid in the gateway's native sheet in the shopper app. */
