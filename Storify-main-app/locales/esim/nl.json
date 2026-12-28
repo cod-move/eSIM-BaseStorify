@@ -1219,6 +1219,10 @@
       "changePlan": "Bundel wijzigen",
       "back": "Terug"
     },
+    "password": {
+      "hint": "Dit account heeft nog geen wachtwoord, dus een oud wachtwoord is niet nodig. Stel er hieronder een in.",
+      "signInAgain": "Log voor de veiligheid van je account uit en weer in, en stel je wachtwoord daarna binnen tien minuten in."
+    },
     "emailChange": {
       "button": "Wijzigen",
       "title": "E-mailadres wijzigen",

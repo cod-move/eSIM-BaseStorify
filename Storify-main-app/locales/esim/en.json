@@ -1230,6 +1230,10 @@
       "changePlan": "Change plan",
       "back": "Back"
     },
+    "password": {
+      "hint": "This account has no password yet, so no old password is needed. Set one below.",
+      "signInAgain": "For your account's safety, sign out and sign in again, then set your password within ten minutes."
+    },
     "emailChange": {
       "button": "Change",
       "title": "Change email",

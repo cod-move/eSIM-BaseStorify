@@ -1219,6 +1219,10 @@
       "changePlan": "Verander plan",
       "back": "Terug"
     },
+    "password": {
+      "hint": "Hierdie rekening het nog nie 'n wagwoord nie, so geen ou wagwoord is nodig nie. Stel een hieronder.",
+      "signInAgain": "Vir jou rekening se veiligheid: meld af en meld weer aan, en stel dan jou wagwoord binne tien minute."
+    },
     "emailChange": {
       "button": "Verander",
       "title": "Verander e-pos",

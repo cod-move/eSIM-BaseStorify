@@ -1219,6 +1219,10 @@
       "changePlan": "Shintsha uhlelo",
       "back": "Emuva"
     },
+    "password": {
+      "hint": "Le akhawunti ayikabi nayo iphasiwedi, ngakho endala ayidingeki. Setha eyodwa ngezansi.",
+      "signInAgain": "Ukuze uvikele i-akhawunti yakho, phuma bese ungena futhi, bese usetha iphasiwedi yakho kungakapheli imizuzu eyishumi."
+    },
     "emailChange": {
       "button": "Shintsha",
       "title": "Shintsha i-imeyili",

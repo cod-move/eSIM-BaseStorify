@@ -1219,6 +1219,10 @@
       "changePlan": "Badilisha kifurushi",
       "back": "Rudi"
     },
+    "password": {
+      "hint": "Akaunti hii bado haina nenosiri, kwa hiyo nenosiri la zamani halihitajiki. Weka moja hapa chini.",
+      "signInAgain": "Kwa usalama wa akaunti yako, toka kisha uingie tena, kisha uweke nenosiri lako ndani ya dakika kumi."
+    },
     "emailChange": {
       "button": "Badilisha",
       "title": "Badilisha barua pepe",

@@ -1219,6 +1219,10 @@
       "changePlan": "Gbanwee atụmatụ",
       "back": "Laghachi"
     },
+    "password": {
+      "hint": "Akaụntụ a enwebeghị paswọọdụ, ya mere achọghị paswọọdụ ochie. Tọọ otu n'okpuru.",
+      "signInAgain": "Maka nchekwa akaụntụ gị, pụọ ma banye ọzọ, wee tọọ paswọọdụ gị n'ime nkeji iri."
+    },
     "emailChange": {
       "button": "Gbanwee",
       "title": "Gbanwee email",

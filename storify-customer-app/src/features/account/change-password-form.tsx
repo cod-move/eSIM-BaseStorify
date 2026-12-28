@@ -14,6 +14,7 @@ import {
   usePasswordChecklist,
   usePasswordPolicy,
 } from '@/features/auth/password-policy';
+import { useHasPassword } from '@/features/esim/use-has-password'; // [esim-patch] P96
 import { useErrorMessage } from '@/i18n/use-error-message';
 
 import { RouteSheet } from './route-sheet';
@@ -32,6 +33,8 @@ const FIELD_OF_REASON: Partial<Record<string, Field>> = {
 /** The Change Password sheet, with the store's password rules under the new one. */
 export function ChangePasswordSheet() {
   const t = useTranslations('security');
+  const tEsim = useTranslations('esim'); // [esim-patch] P96
+  const { checking, hasPassword, markSet } = useHasPassword(); // [esim-patch] P96
   const router = useRouter();
   const toast = useToast();
   const describe = useErrorMessage();
@@ -47,7 +50,7 @@ export function ChangePasswordSheet() {
 
   const save = () => {
     const found: Partial<Record<Field, string>> = {};
-    if (!current) found.current = t('currentRequired');
+    if (hasPassword && !current) found.current = t('currentRequired');
     if (!meetsPolicy(next, policy)) found.next = t('policyBroken');
     if (next !== confirm) found.confirm = t('mismatch');
     setErrors(found);
@@ -55,14 +58,17 @@ export function ChangePasswordSheet() {
     if (Object.keys(found).length > 0) return;
 
     change.mutate(
-      { currentPassword: current, newPassword: next },
+      // [esim-patch] P96 an account without a password sends no old one
+      { currentPassword: hasPassword ? current : undefined, newPassword: next },
       {
         onSuccess: () => {
-          toast.show({ message: t('changed') });
+          toast.show({ message: hasPassword ? t('changed') : tEsim('passwordSetDone') }); // [esim-patch] P96
+          markSet(); // [esim-patch] P96
           router.back();
         },
         onError: (error) => {
           const field = isApiError(error) ? FIELD_OF_REASON[error.reason ?? ''] : undefined;
+          if (field === 'current') markSet(); // [esim-patch] P96 one was set meanwhile
           if (field) setErrors({ [field]: describe(error) });
           else setFormError(describe(error));
         },
@@ -72,27 +78,33 @@ export function ChangePasswordSheet() {
 
   return (
     <RouteSheet
-      title={t('changePassword')}
+      title={hasPassword ? t('changePassword') : tEsim('passwordSet')} // [esim-patch] P96
       footer={
         <Button
           label={t('save')}
           variant="accent"
-          loading={change.isPending}
+          loading={change.isPending || checking} // [esim-patch] P96
           onPress={save}
           className="self-end px-10"
         />
       }>
       <View className="gap-4">
-        <Text variant="subheading">{t('passwordIntro')}</Text>
+        {/* [esim-patch] P96 */}
+        <Text variant="subheading">
+          {hasPassword ? t('passwordIntro') : tEsim('passwordSetHint')}
+        </Text>
         <FormError message={formError} />
-        <PasswordField
-          label={t('currentPassword')}
-          value={current}
-          onChangeText={setCurrent}
-          error={errors.current}
-          autoComplete="current-password"
-          textContentType="password"
-        />
+        {/* [esim-patch] P96 */}
+        {hasPassword && !checking ? (
+          <PasswordField
+            label={t('currentPassword')}
+            value={current}
+            onChangeText={setCurrent}
+            error={errors.current}
+            autoComplete="current-password"
+            textContentType="password"
+          />
+        ) : null}
         <PasswordField
           label={t('newPassword')}
           value={next}

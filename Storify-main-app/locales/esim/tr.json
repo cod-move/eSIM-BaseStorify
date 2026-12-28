@@ -1219,6 +1219,10 @@
       "changePlan": "Paketi değiştir",
       "back": "Geri"
     },
+    "password": {
+      "hint": "Bu hesabın henüz şifresi yok, bu yüzden eski şifre gerekmez. Aşağıdan bir tane belirleyin.",
+      "signInAgain": "Hesabınızın güvenliği için çıkış yapıp yeniden giriş yapın, ardından şifrenizi on dakika içinde belirleyin."
+    },
     "emailChange": {
       "button": "Değiştir",
       "title": "E-postayı değiştir",

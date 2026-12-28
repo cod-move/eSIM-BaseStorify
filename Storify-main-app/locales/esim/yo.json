@@ -1219,6 +1219,10 @@
       "changePlan": "Yí ètò padà",
       "back": "Padà"
     },
+    "password": {
+      "hint": "Akaunti yìí kò tíì ní ọ̀rọ̀ aṣínà, nítorí náà a kò nílò ti àtijọ́. Ṣètò ọ̀kan nísàlẹ̀.",
+      "signInAgain": "Fún ààbò akaunti rẹ, jáde kí o sì wọlé padà, lẹ́yìn náà ṣètò ọ̀rọ̀ aṣínà rẹ láàárín ìṣẹ́jú mẹ́wàá."
+    },
     "emailChange": {
       "button": "Yípadà",
       "title": "Yí ímeèlì padà",

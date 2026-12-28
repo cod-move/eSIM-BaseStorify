@@ -1219,6 +1219,10 @@
       "changePlan": "Changer de forfait",
       "back": "Retour"
     },
+    "password": {
+      "hint": "Ce compte n'a pas encore de mot de passe : aucun ancien mot de passe n'est demandé. Définissez-en un ci-dessous.",
+      "signInAgain": "Pour la sécurité de votre compte, déconnectez-vous puis reconnectez-vous, et définissez ensuite votre mot de passe dans les dix minutes."
+    },
     "emailChange": {
       "button": "Modifier",
       "title": "Changer d'adresse e-mail",

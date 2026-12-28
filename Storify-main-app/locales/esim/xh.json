@@ -1219,6 +1219,10 @@
       "changePlan": "Tshintsha isicwangciso",
       "back": "Buyela emva"
     },
+    "password": {
+      "hint": "Le akhawunti ayikabi nayo iphasiwedi, ngoko ayifuneki endala. Seta enye ngezantsi.",
+      "signInAgain": "Ukukhusela iakhawunti yakho, phuma uze ungene kwakhona, emva koko usete iphasiwedi yakho kwimizuzu elishumi."
+    },
     "emailChange": {
       "button": "Tshintsha",
       "title": "Tshintsha i-imeyile",

@@ -35,16 +35,19 @@ interface PasswordFormData {
  */
 export function ChangePasswordCard({
   demoMode = DEFAULT_PROFILE_DEMO_MODE,
+  hasPassword: initialHasPassword = true, // [esim-patch] P96
 }: {
   demoMode?: DemoModeState;
+  hasPassword?: boolean; // [esim-patch] P96
 } = {}) {
   const t = useTranslations();
+  const [hasPassword, setHasPassword] = useState(initialHasPassword); // [esim-patch] P96
   const translateWithFallback = (key: string, fallbackKey: string) =>
     typeof t.has !== "function" || t.has(key) ? t(key) : t(fallbackKey);
-  const changePasswordLabel = translateWithFallback(
-    "profile.changePassword",
-    "account.security",
-  );
+  // [esim-patch] P96 "Set password" while there is none
+  const changePasswordLabel = hasPassword
+    ? translateWithFallback("profile.changePassword", "account.security")
+    : t("auth.setPassword");
   const oldPasswordLabel = translateWithFallback(
     "profile.oldPassword",
     "auth.password",
@@ -57,10 +60,10 @@ export function ChangePasswordCard({
     "profile.confirmPassword",
     "auth.confirmPassword",
   );
-  const updatePasswordLabel = translateWithFallback(
-    "profile.updatePassword",
-    "common.save",
-  );
+  // [esim-patch] P96
+  const updatePasswordLabel = hasPassword
+    ? translateWithFallback("profile.updatePassword", "common.save")
+    : t("auth.setPassword");
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [showOldPassword, setShowOldPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -97,7 +100,12 @@ export function ChangePasswordCard({
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.success) {
         const errors = json?.errors as Record<string, string[]> | undefined;
+        // [esim-patch] P96 a first password needs a sign-in from the last ten minutes
+        if (res.status === 403 && /sign in again/i.test(json?.error ?? "")) {
+          throw new Error(t("esim.password.signInAgain"));
+        }
         if (errors?.currentPassword?.[0]) {
+          setHasPassword(true); // [esim-patch] P96 one was set meanwhile, in another tab
           passwordForm.setError("oldPassword", {
             type: "server",
             message: errors.currentPassword[0],
@@ -114,7 +122,13 @@ export function ChangePasswordCard({
         );
       }
 
-      toast.success(json?.message || t("common.saved"));
+      // [esim-patch] P96 from now on there is an old password to ask for
+      toast.success(
+        hasPassword
+          ? json?.message || t("common.saved")
+          : t("auth.passwordSetSuccess"),
+      );
+      setHasPassword(true);
       passwordForm.reset();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("common.error"));
@@ -151,43 +165,50 @@ export function ChangePasswordCard({
               disabled={isDemoMode || isChangingPassword}
               className="space-y-6"
             >
-              <FormField
-                control={passwordForm.control}
-                name="oldPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="font-medium">
-                      {oldPasswordLabel}
-                    </FormLabel>
-                    <div className="relative">
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type={showOldPassword ? "text" : "password"}
-                          autoComplete="current-password"
-                          className="h-11 bg-background/50 pr-11 transition-colors focus:bg-background"
-                        />
-                      </FormControl>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-0 top-0 h-11 min-h-11 w-11 min-w-11 hover:bg-transparent"
-                        aria-label={passwordToggleLabel(oldPasswordLabel)}
-                        aria-pressed={showOldPassword}
-                        onClick={() => setShowOldPassword((shown) => !shown)}
-                      >
-                        {showOldPassword ? (
-                          <EyeOff className="h-4 w-4 text-muted-foreground" />
-                        ) : (
-                          <Eye className="h-4 w-4 text-muted-foreground" />
-                        )}
-                      </Button>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {/* [esim-patch] P96 no old password to ask for: say so instead */}
+              {hasPassword ? (
+                <FormField
+                  control={passwordForm.control}
+                  name="oldPassword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="font-medium">
+                        {oldPasswordLabel}
+                      </FormLabel>
+                      <div className="relative">
+                        <FormControl>
+                          <Input
+                            {...field}
+                            type={showOldPassword ? "text" : "password"}
+                            autoComplete="current-password"
+                            className="h-11 bg-background/50 pr-11 transition-colors focus:bg-background"
+                          />
+                        </FormControl>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-0 top-0 h-11 min-h-11 w-11 min-w-11 hover:bg-transparent"
+                          aria-label={passwordToggleLabel(oldPasswordLabel)}
+                          aria-pressed={showOldPassword}
+                          onClick={() => setShowOldPassword((shown) => !shown)}
+                        >
+                          {showOldPassword ? (
+                            <EyeOff className="h-4 w-4 text-muted-foreground" />
+                          ) : (
+                            <Eye className="h-4 w-4 text-muted-foreground" />
+                          )}
+                        </Button>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {t("esim.password.hint")}
+                </p>
+              )}
 
               <FormField
                 control={passwordForm.control}

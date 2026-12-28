@@ -1219,6 +1219,10 @@
       "changePlan": "Cambiar plan",
       "back": "Atrás"
     },
+    "password": {
+      "hint": "Esta cuenta aún no tiene contraseña, así que no necesitas la anterior. Crea una a continuación.",
+      "signInAgain": "Por la seguridad de tu cuenta, cierra sesión y vuelve a iniciarla, y luego crea tu contraseña en los diez minutos siguientes."
+    },
     "emailChange": {
       "button": "Cambiar",
       "title": "Cambiar correo",

@@ -1413,6 +1413,12 @@ export const EsimGiftPlans = z.object({
 });
 export type EsimGiftPlans = z.infer<typeof EsimGiftPlans>;
 
+/* ---------------- Password ---------------- */
+
+/** GET /me/esim-password: false for an account that only signs in another way (Google, Apple, an emailed code). */
+export const EsimPasswordStatus = z.object({ hasPassword: z.boolean() });
+export type EsimPasswordStatus = z.infer<typeof EsimPasswordStatus>;
+
 /* ---------------- Sign-in email change ---------------- */
 
 /** POST /me/esim-email/code: a code is mailed to the new address. */

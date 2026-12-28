@@ -1219,6 +1219,10 @@
       "changePlan": "Canza tsari",
       "back": "Koma"
     },
+    "password": {
+      "hint": "Wannan asusun ba shi da kalmar sirri tukuna, don haka ba a buƙatar tsohuwar. Saita ɗaya a ƙasa.",
+      "signInAgain": "Don tsaron asusunka, fita sannan ka sake shiga, sannan ka saita kalmar sirri cikin minti goma."
+    },
     "emailChange": {
       "button": "Canza",
       "title": "Canza imel",

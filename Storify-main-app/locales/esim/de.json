@@ -1219,6 +1219,10 @@
       "changePlan": "Tarif ändern",
       "back": "Zurück"
     },
+    "password": {
+      "hint": "Dieses Konto hat noch kein Passwort, daher ist kein altes nötig. Legen Sie unten eines fest.",
+      "signInAgain": "Melden Sie sich zur Sicherheit Ihres Kontos ab und wieder an, und legen Sie Ihr Passwort dann innerhalb von zehn Minuten fest."
+    },
     "emailChange": {
       "button": "Ändern",
       "title": "E-Mail-Adresse ändern",
