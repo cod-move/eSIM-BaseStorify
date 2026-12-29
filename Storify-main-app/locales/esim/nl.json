@@ -287,7 +287,7 @@
       "expiringTopup": "Waarvan opgewaardeerd tegoed: {amount} (verloopt op {date})",
       "expiringGift": "Waarvan cadeautegoed: {amount} (verloopt op {date})",
       "expiringRefund": "Waarvan terugbetaald tegoed: {amount} (verloopt op {date})",
-      "cashbackTip": "Betaal met je saldo en krijg {percent} terug",
+      "cashbackTip": "Betaal je eSIM met je saldo en krijg {percent} terug",
       "cashback": "Saldo-cashback",
       "cashbackTaken": "Cashback teruggenomen"
     },

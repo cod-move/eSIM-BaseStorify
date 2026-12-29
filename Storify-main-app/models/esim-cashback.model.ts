@@ -12,7 +12,10 @@ export interface IEsimCashback extends mongoose.Document {
   orderNumber: string;
   customer: mongoose.Types.ObjectId;
   currency: string;
-  /** What the balance paid that earned it, in minor units. */
+  /** The order's own-eSIM lines and all its lines, at their prices, in minor units: refunds recompute with this share. */
+  esimMinor: number;
+  linesMinor: number;
+  /** What the balance paid for the eSIMs, in minor units. */
   baseMinor: number;
   /** Basis points: 500 is 5%. Refunds recompute at this rate, whatever the setting is by then. */
   percentBp: number;
@@ -37,6 +40,8 @@ const EsimCashbackSchema = new Schema<IEsimCashback>(
     orderNumber: { type: String, required: true },
     customer: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     currency: { type: String, required: true, uppercase: true },
+    esimMinor: amount,
+    linesMinor: amount,
     baseMinor: amount,
     percentBp: amount,
     amountMinor: amount,

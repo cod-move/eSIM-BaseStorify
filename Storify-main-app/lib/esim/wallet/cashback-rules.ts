@@ -1,5 +1,5 @@
 import { orderCreditApplied, type OrderStoreCredit } from "@/lib/store-credit/order-credit";
-import { walletAttributesOf, walletCreditOfOrder } from "@/lib/esim/wallet/booking";
+import { walletAttributesOf } from "@/lib/esim/wallet/booking";
 import { toMinor } from "@/lib/esim/wallet/deduct-policy";
 
 /**
@@ -10,15 +10,19 @@ import { toMinor } from "@/lib/esim/wallet/deduct-policy";
  * What counts:
  * - Only the part the balance paid. With the rest paid another way, that rest
  *   earns nothing.
- * - Never money that is still the shopper's to spend: a wallet top-up, or a
- *   balance gift card. (A gift card bought with the balance and redeemed back
- *   into it would otherwise earn cashback round and round.) Both carry
- *   `lineAttributes.wallet`, as for the referral commission.
- * - Everything else in the order, whoever sells it: the offer is on the way of
- *   paying, and checkout shows it for the whole order.
+ * - Only the store's own eSIM lines (`lineEarnsCashback`): plans, eSIM top-ups,
+ *   phone number eSIMs, and gift cards for either. Never a seller's product or
+ *   any other goods, a number top-up, the payment fee, a wallet top-up or a
+ *   balance gift card (bought with the balance and redeemed back into it, that
+ *   one would earn cashback round and round).
+ * - In an order that also has other goods, the eSIMs' share is by the lines'
+ *   prices, of the total less shipping and duty. The share is kept with the
+ *   cashback, so a plan taken off the shelves later changes nothing.
  * - What was refunded no longer counts: the credit given back first (Storify
  *   refunds an order's credit before its card money), and never more than the
- *   order still keeps. A cancelled order earns nothing.
+ *   order still keeps. An order records what it refunded, not for which line,
+ *   so in a mixed order a refund counts against every line in proportion. A
+ *   cancelled order earns nothing.
  */
 
 /** 50%: a slip of the keyboard must not give the store away. */
@@ -46,51 +50,82 @@ export function parsePercentBp(text: string): number | null {
   return bp >= 1 && bp <= MAX_CASHBACK_BP ? bp : null;
 }
 
-/** a × b ÷ c for whole numbers, rounded down; exact however large the product. */
-function mulDiv(a: number, b: number, c: number): number {
-  if (!(a > 0) || !(b > 0) || !(c > 0)) return 0;
-  return Number((BigInt(a) * BigInt(b)) / BigInt(c));
+/** The product of `times` over the product of `over`, whole numbers, rounded down; exact however large the products. */
+function ratio(times: number[], over: number[]): number {
+  if (![...times, ...over].every((value) => value > 0)) return 0;
+  const product = (values: number[]) => values.reduce((all, value) => all * BigInt(value), BigInt(1));
+  return Number(product(times) / product(over));
 }
 
 /** The cashback on an amount, rounded down to the cent. */
 export function cashbackMinor(amountMinor: number, percentBp: number): number {
-  return mulDiv(amountMinor, percentBp, 10_000);
+  return ratio([amountMinor, percentBp], [10_000]);
 }
 
-export type CashbackOrder = Parameters<typeof walletCreditOfOrder>[0] & {
+type Line = { variantId?: unknown; price?: number | null; quantity?: number | null; lineAttributes?: unknown };
+
+/**
+ * Whether a cart or order line is one of the store's own eSIMs. The module's
+ * own products are told by the attributes the server settled on the line; a
+ * plan by its variant, which is one of the published eSIM variants
+ * (`EsimProductLink`; sellers have none).
+ */
+export function lineEarnsCashback(line: Line, esimVariants: ReadonlySet<string>): boolean {
+  if (walletAttributesOf(line)) return false;
+  const attributes = (line.lineAttributes && typeof line.lineAttributes === "object" ? line.lineAttributes : {}) as Record<string, unknown>;
+  if (attributes.numberTopup || attributes.paymentFee) return false;
+  if (attributes.topup || attributes.number || attributes.giftCard) return true;
+  return Boolean(line.variantId) && esimVariants.has(String(line.variantId));
+}
+
+/** The eSIM lines' part of an order's lines, by price. */
+export interface EsimShare {
+  esimMinor: number;
+  linesMinor: number;
+}
+
+export function esimShareOf(items: readonly Line[] | null | undefined, esimVariants: ReadonlySet<string>, exponent = 2): EsimShare {
+  const share = { esimMinor: 0, linesMinor: 0 };
+  for (const line of items ?? []) {
+    const gross = toMinor(Math.max(0, Number(line.price) || 0), exponent) * Math.max(1, Math.floor(Number(line.quantity) || 1));
+    share.linesMinor += gross;
+    if (lineEarnsCashback(line, esimVariants)) share.esimMinor += gross;
+  }
+  return share;
+}
+
+export type CashbackOrder = {
   status?: string | null;
+  total?: number | null;
+  shippingCost?: number | null;
+  customs?: { dutyAmount?: number | null } | null;
+  items?: readonly Line[] | null;
   refundedTotal?: number | null;
   storeCredit?: OrderStoreCredit | null;
 };
 
-/** What the balance paid on this order that still earns cashback, in minor units. */
-export function cashbackBaseMinor(order: CashbackOrder, exponent = 2): number {
+/** What the balance paid for this order's eSIMs that still earns cashback, in minor units. */
+export function cashbackBaseMinor(order: CashbackOrder, share: EsimShare, exponent = 2): number {
   if (order.status === "cancelled") return 0;
-  const total = toMinor(Number(order.total) || 0, exponent);
+  const minor = (value: unknown) => toMinor(Math.max(0, Number(value) || 0), exponent);
+  const total = minor(order.total);
+  const goods = total - minor(order.shippingCost) - minor(order.customs?.dutyAmount);
   const paid = Math.min(total, toMinor(orderCreditApplied(order), exponent));
-  const goods = Math.max(0, total - toMinor(walletCreditOfOrder(order), exponent));
-  const earning = mulDiv(paid, goods, total);
-  const givenBack = Math.min(paid, toMinor(Math.max(0, Number(order.storeCredit?.refunded) || 0), exponent));
-  const kept = goods - toMinor(Math.max(0, Number(order.refundedTotal) || 0), exponent);
-  return Math.max(0, Math.min(earning - givenBack, kept));
+  const esimsOf = (amount: number) => ratio([amount, goods, share.esimMinor], [total, share.linesMinor]);
+  return Math.min(esimsOf(paid - minor(order.storeCredit?.refunded)), esimsOf(total - minor(order.refundedTotal)));
 }
 
 /** What a refund still has to take back, given what was given and what earlier refunds dealt with. */
 export function cashbackOwedMinor(
-  given: { amountMinor: number; percentBp: number; takenMinor: number; shortMinor: number },
+  given: EsimShare & { amountMinor: number; percentBp: number; takenMinor: number; shortMinor: number },
   order: CashbackOrder,
   exponent = 2,
 ): number {
-  const earned = cashbackMinor(cashbackBaseMinor(order, exponent), given.percentBp);
+  const earned = cashbackMinor(cashbackBaseMinor(order, given, exponent), given.percentBp);
   return Math.max(0, given.amountMinor - earned - given.takenMinor - given.shortMinor);
 }
 
-/**
- * Whether a cart paid with the balance would earn anything: false when it is
- * only top-ups and balance gift cards. Another method's payment fee, a line of
- * the cart (patch P29) that the balance does not pay, says nothing either way.
- */
-export function cartEarnsCashback(items: ReadonlyArray<{ lineAttributes?: unknown }>): boolean {
-  const isFee = (item: { lineAttributes?: unknown }) => Boolean((item.lineAttributes as { paymentFee?: unknown } | null | undefined)?.paymentFee);
-  return items.some((item) => !walletAttributesOf(item) && !isFee(item));
+/** Whether a cart paid with the balance would earn anything: it has an eSIM line. */
+export function cartEarnsCashback(items: readonly Line[], esimVariants: ReadonlySet<string>): boolean {
+  return items.some((item) => lineEarnsCashback(item, esimVariants));
 }

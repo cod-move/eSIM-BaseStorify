@@ -5,7 +5,8 @@ import { validateBody } from "@/lib/api/validate";
 import { connectDB } from "@/lib/db";
 import { Cart } from "@/models";
 import { getEsimSettings } from "@/models/esim-pricing.model";
-import { cartEarnsCashback, offeredPercent } from "@/lib/esim/wallet/cashback-rules";
+import { cartQualifies } from "@/lib/esim/wallet/cashback";
+import { offeredPercent } from "@/lib/esim/wallet/cashback-rules";
 import { isWalletCart, parkCartForTopup, restoreParkedCart } from "@/lib/esim/wallet/park";
 
 const ActionSchema = z.object({ action: z.enum(["park", "restore"]) });
@@ -28,11 +29,12 @@ export const POST = withApi(
       getEsimSettings(),
       Cart.findOne({ userId }).select({ items: 1 }).lean<{ items: Array<{ variantId?: unknown; lineAttributes?: unknown }> } | null>(),
     ]);
+    const percent = offeredPercent(settings.cashback);
     return successResponse({
       moved,
       walletEnabled: Boolean(settings.wallet?.enabled),
       walletCart: await isWalletCart(cart?.items ?? []),
-      cashbackPercent: cartEarnsCashback(cart?.items ?? []) ? offeredPercent(settings.cashback) : null,
+      cashbackPercent: percent !== null && (await cartQualifies(cart?.items ?? [])) ? percent : null,
     });
   },
 );

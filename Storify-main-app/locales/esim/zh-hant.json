@@ -291,7 +291,7 @@
       "expiringTopup": "其中充值額度：{amount}（{date}過期）",
       "expiringGift": "其中贈送額度：{amount}（{date}過期）",
       "expiringRefund": "其中退款額度：{amount}（{date}過期）",
-      "cashbackTip": "餘額支付返現 {percent}",
+      "cashbackTip": "餘額購買 eSIM 返現 {percent}",
       "cashback": "餘額支付返現",
       "cashbackTaken": "返現收回"
     },
@@ -2351,7 +2351,7 @@
       "giftBalanceMax": "禮金卡最大金額",
       "giftKindBalanceHint": "禮金兌換後直接進入對方的錢包餘額。",
       "cashbackTitle": "餘額支付返現",
-      "cashbackHint": "用餘額支付的訂單按比例返到餘額，退款時按比例收回。",
+      "cashbackHint": "只返自營 eSIM（套餐、充值流量、號碼卡）用餘額支付的部分；子商戶商品和號碼充值不返。退款時按比例收回。",
       "cashbackEnabled": "開啟餘額支付返現",
       "cashbackPercent": "返現 %",
       "cashbackRange": "請輸入 0.01 至 50"

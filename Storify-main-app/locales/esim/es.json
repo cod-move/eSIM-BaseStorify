@@ -287,7 +287,7 @@
       "expiringTopup": "De ello, saldo recargado: {amount} (caduca el {date})",
       "expiringGift": "De ello, saldo de regalo: {amount} (caduca el {date})",
       "expiringRefund": "De ello, saldo de reembolso: {amount} (caduca el {date})",
-      "cashbackTip": "Paga con tu saldo y recupera un {percent}",
+      "cashbackTip": "Paga tu eSIM con saldo y recupera un {percent}",
       "cashback": "Reembolso por pagar con saldo",
       "cashbackTaken": "Reembolso por saldo retirado"
     },

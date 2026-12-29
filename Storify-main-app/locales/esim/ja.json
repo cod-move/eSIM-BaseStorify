@@ -287,7 +287,7 @@
       "expiringTopup": "うちチャージ分：{amount}（{date}に失効）",
       "expiringGift": "うちプレゼント分：{amount}（{date}に失効）",
       "expiringRefund": "うち返金分：{amount}（{date}に失効）",
-      "cashbackTip": "残高払いで{percent}還元",
+      "cashbackTip": "eSIMの残高払いで{percent}還元",
       "cashback": "残高払いキャッシュバック",
       "cashbackTaken": "キャッシュバックの取り消し"
     },

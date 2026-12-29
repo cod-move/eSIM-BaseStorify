@@ -6,7 +6,7 @@ import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { cn } from "@/lib/utils";
 
 /**
- * "Pay with balance, get 5% back": the balance cashback offer, wherever the
+ * "Pay for eSIMs with balance, get 5% back": the balance cashback offer, wherever the
  * balance is shown. `percent` is null while there is no offer, and then
  * nothing is shown. `inline` is the small one for a payment method's row; the
  * other is a line of its own on a page.
@@ -24,7 +24,7 @@ export function CashbackTip({ percent, inline = false }: { percent: number | nul
       )}
     >
       <BadgePercent className={cn("shrink-0", inline ? "h-3.5 w-3.5" : "h-4 w-4")} aria-hidden />
-      {t("esim.wallet.cashbackTip", "Pay with balance, get {percent} back", { percent: formatted })}
+      {t("esim.wallet.cashbackTip", "Pay for eSIMs with balance, get {percent} back", { percent: formatted })}
     </span>
   );
 }

@@ -291,7 +291,7 @@
       "expiringTopup": "Of which topped-up credit: {amount} (expires {date})",
       "expiringGift": "Of which gift credit: {amount} (expires {date})",
       "expiringRefund": "Of which refund credit: {amount} (expires {date})",
-      "cashbackTip": "Pay with balance, get {percent} back",
+      "cashbackTip": "Pay for eSIMs with balance, get {percent} back",
       "cashback": "Balance cashback",
       "cashbackTaken": "Cashback taken back"
     },
@@ -2351,7 +2351,7 @@
       "giftBalanceMax": "Largest gift money card",
       "giftKindBalanceHint": "Once redeemed, the gift money goes straight into the recipient's wallet balance.",
       "cashbackTitle": "Balance cashback",
-      "cashbackHint": "Orders paid with the balance give this share back to it. Refunds take it back in proportion.",
+      "cashbackHint": "What the balance pays for the store's own eSIMs earns this share back: plans, eSIM top-ups and number eSIMs. Sellers' products and number top-ups earn nothing.",
       "cashbackEnabled": "Enable balance cashback",
       "cashbackPercent": "Cashback %",
       "cashbackRange": "Enter 0.01 to 50"

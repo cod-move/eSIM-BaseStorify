@@ -287,7 +287,7 @@
       "expiringTopup": "N'ime ya, kredit etinyere: {amount} (ga-agwụ {date})",
       "expiringGift": "N'ime ya, kredit onyinye: {amount} (ga-agwụ {date})",
       "expiringRefund": "N'ime ya, kredit nkwụghachi: {amount} (ga-agwụ {date})",
-      "cashbackTip": "Jiri nguzozi gị kwụọ ụgwọ, nweta {percent} azụ",
+      "cashbackTip": "Jiri nguzozi gị kwụọ ụgwọ eSIM, nweta {percent} azụ",
       "cashback": "Ego nlọghachi nke nguzozi",
       "cashbackTaken": "Ewerela ego nlọghachi azụ"
     },

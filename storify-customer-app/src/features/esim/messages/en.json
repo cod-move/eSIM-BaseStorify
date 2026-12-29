@@ -105,7 +105,7 @@
     "amount": "Amount",
     "amountRange": "Between {min} and {max}",
     "walletFee": "A fee of {fixed} + {percent}% is added; the cart shows the total.",
-    "cashbackTip": "Pay with balance, get {percent}% back",
+    "cashbackTip": "Pay for eSIMs with balance, get {percent}% back",
     "walletOff": "Adding money to your balance is not available at the moment.",
     "walletNote": "Your balance pays for eSIMs and top-ups at checkout. Money added to it is not refunded to your card.",
     "inviteFriends": "Invite friends",

@@ -287,7 +287,7 @@
       "expiringTopup": "Kukho, ikhredithi efakiwe: {amount} (iphelelwa ngo-{date})",
       "expiringGift": "Kukho, ikhredithi yesipho: {amount} (iphelelwa ngo-{date})",
       "expiringRefund": "Kukho, ikhredithi yembuyiselo: {amount} (iphelelwa ngo-{date})",
-      "cashbackTip": "Khokha ngebhalansi, ubuyiselwe u-{percent}",
+      "cashbackTip": "Khokhela i-eSIM ngebhalansi, ubuyiselwe u-{percent}",
       "cashback": "Imali ebuyiswayo yebhalansi",
       "cashbackTaken": "Imali ebuyiswayo ithathiwe"
     },

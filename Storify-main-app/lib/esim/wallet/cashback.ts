@@ -3,6 +3,7 @@ import "server-only";
 import { mongoose } from "@/lib/db";
 import { ORDER_STATUS } from "@/config/app.config";
 import { Order, User } from "@/models";
+import { EsimProductLink } from "@/models/esim-product-link.model";
 import { EsimCashback, type IEsimCashback } from "@/models/esim-cashback.model";
 import { getEsimSettings } from "@/models/esim-pricing.model";
 import { NotificationType } from "@/models/notification.model";
@@ -16,7 +17,7 @@ import { createNotification, notifyAdminsPaymentAnomaly } from "@/lib/notificati
 import { systemActor } from "@/lib/orders/audit-order";
 import { SETTLED_PAYMENT_STATUSES } from "@/lib/orders/order-payment-status";
 import { isRefundInFlight } from "@/lib/orders/refund-in-flight";
-import { cashbackBaseMinor, cashbackMinor, cashbackOwedMinor, offeredPercent, type CashbackOrder } from "@/lib/esim/wallet/cashback-rules";
+import { cartEarnsCashback, cashbackBaseMinor, cashbackMinor, cashbackOwedMinor, esimShareOf, offeredPercent, type CashbackOrder } from "@/lib/esim/wallet/cashback-rules";
 import { planDeduction, toMajor, toMinor } from "@/lib/esim/wallet/deduct-policy";
 
 /**
@@ -80,6 +81,21 @@ export async function cashbackPercent(): Promise<number | null> {
   return offeredPercent((await getEsimSettings()).cashback);
 }
 
+/** Which of these lines' variants are the store's published eSIM plans. */
+async function esimVariantsOf(items: ReadonlyArray<{ variantId?: unknown }>): Promise<Set<string>> {
+  const asked = new Set(items.map((item) => String(item.variantId ?? "")).filter((id) => mongoose.isValidObjectId(id)));
+  if (!asked.size) return new Set();
+  const links = await EsimProductLink.find({ "variants.variantId": { $in: [...asked].map((id) => new mongoose.Types.ObjectId(id)) } })
+    .select({ "variants.variantId": 1 })
+    .lean<Array<{ variants: Array<{ variantId: unknown }> }>>();
+  return new Set(links.flatMap((link) => link.variants.map((variant) => String(variant.variantId))).filter((id) => asked.has(id)));
+}
+
+/** Whether paying this cart with the balance would earn anything. */
+export async function cartQualifies(items: ReadonlyArray<{ variantId?: unknown; lineAttributes?: unknown }>): Promise<boolean> {
+  return cartEarnsCashback(items, await esimVariantsOf(items));
+}
+
 /** Whether the balance paid for this order and its shopper can be given cashback. */
 function qualifies(order: OrderView | null): order is OrderView {
   return Boolean(
@@ -114,7 +130,9 @@ export async function giveCashback(orderId: unknown): Promise<number> {
   const currency = String(order.currency || "USD").toUpperCase();
   const exponent = currencyMinorUnitExponent(currency);
   const percentBp = settings!.percentBp;
-  const baseMinor = cashbackBaseMinor(order, exponent);
+  const items = order.items ?? [];
+  const share = esimShareOf(items, await esimVariantsOf(items), exponent);
+  const baseMinor = cashbackBaseMinor(order, share, exponent);
   const amountMinor = cashbackMinor(baseMinor, percentBp);
   if (!(amountMinor > 0)) return 0;
   const customerId = new mongoose.Types.ObjectId(String(order.customerId));
@@ -149,7 +167,7 @@ export async function giveCashback(orderId: unknown): Promise<number> {
       { session },
     );
     const [record] = await EsimCashback.create(
-      [{ order: order._id, orderNumber: order.orderNumber, customer: customerId, currency, baseMinor, percentBp, amountMinor, lot: lot!._id }],
+      [{ order: order._id, orderNumber: order.orderNumber, customer: customerId, currency, ...share, baseMinor, percentBp, amountMinor, lot: lot!._id }],
       { session },
     );
     const balanceMinor = (await liveLots(customerId, currency)).reduce((sum, entry) => sum + toMinor(entry.remaining, exponent), 0);

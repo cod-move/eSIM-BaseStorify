@@ -105,7 +105,7 @@
     "amount": "金額",
     "amountRange": "介於 {min} 和 {max} 之間",
     "walletFee": "需另付手續費 {fixed} + {percent}%，購物車會顯示總價。",
-    "cashbackTip": "餘額支付返現 {percent}%",
+    "cashbackTip": "餘額購買 eSIM 返現 {percent}%",
     "walletOff": "暫時無法充值餘額。",
     "walletNote": "餘額可在結賬時支付 eSIM 和充值包。充入餘額的錢不能退回到銀行卡。",
     "inviteFriends": "邀請好友",

@@ -105,6 +105,10 @@ const stub = (id: string, exports: Doc) => {
 };
 stub("server-only", {});
 stub("../../../../models/index", { Order: db.orders, User: db.users });
+const plan = new mongoose.Types.ObjectId();
+stub("../../../../models/esim-product-link.model", {
+  EsimProductLink: { find: (filter: Doc) => query(() => (filter["variants.variantId"].$in.some((id: unknown) => String(id) === String(plan)) ? [{ variants: [{ variantId: plan }] }] : [])) },
+});
 stub("../../../../models/esim-cashback.model", { EsimCashback: db.cashbacks });
 stub("../../../../models/esim-pricing.model", { getEsimSettings: async () => settings });
 stub("../../../../models/store-credit.model", { StoreCreditTransaction: db.credits, StoreCreditAccount: db.accounts });
@@ -156,7 +160,7 @@ const rows = (type: string) => db.credits.docs.filter((row) => row.type === type
 function placeOrder(over: Doc = {}): Doc {
   const order: Doc = {
     _id: id(), orderNumber: `ES-${db.orders.docs.length + 1}`, status: "processing", paymentStatus: "paid", channel: "online", currency: "USD", customerId: shopper,
-    total: 100, items: [{ price: 100, quantity: 1 }], storeCredit: { applied: 100, holdKey: "hold", state: "spent" }, createdAt: new Date(), paidAt: new Date(), updatedAt: new Date(), ...over,
+    total: 100, items: [{ variantId: plan, price: 100, quantity: 1 }], storeCredit: { applied: 100, holdKey: "hold", state: "spent" }, createdAt: new Date(), paidAt: new Date(), updatedAt: new Date(), ...over,
   };
   db.orders.docs.push(order);
   return order;
@@ -208,6 +212,12 @@ describe("giving", () => {
   it("on the balance's part of a mixed payment", async () => {
     assert.equal(await giveCashback(placeOrder({ storeCredit: { applied: 33.33, holdKey: "hold", state: "spent" } })._id), 166);
   });
+  it("on the eSIMs' part of an order with other goods, taken back in full with a full refund", async () => {
+    const order = placeOrder({ items: [{ variantId: plan, price: 40, quantity: 1 }, { variantId: id(), price: 60, quantity: 1 }] });
+    assert.equal(await giveCashback(order._id), 200);
+    refund(order, 100);
+    assert.equal(await takeBackCashback(order._id), 200);
+  });
   it("gives nothing where the offer does not reach", async () => {
     const cases: Array<[string, Doc]> = [
       ["paid another way", { storeCredit: undefined }],
@@ -217,6 +227,8 @@ describe("giving", () => {
       ["credit still held", { storeCredit: { applied: 100, holdKey: "hold", state: "held" } }],
       ["an exchange", { exchangeOf: { returnId: id() }, storeCredit: { applied: 100, state: "spent" } }],
       ["the till", { channel: "pos" }],
+      ["another product", { items: [{ variantId: id(), price: 100, quantity: 1 }] }],
+      ["a number top-up", { items: [{ variantId: id(), price: 100, quantity: 1, lineAttributes: { numberTopup: { kind: "credit" } } }] }],
       ["a wallet top-up", { items: [{ price: 100, quantity: 1, lineAttributes: { wallet: 10_000 } }] }],
     ];
     for (const [name, over] of cases) assert.equal(await giveCashback(placeOrder(over)._id), 0, name);
@@ -258,7 +270,7 @@ describe("giving", () => {
 
 describe("taking back", () => {
   it("each partial refund takes its share, asked again it takes nothing more", async () => {
-    const order = placeOrder({ total: 33.33, items: [{ price: 33.33, quantity: 1 }], storeCredit: { applied: 33.33, holdKey: "hold", state: "spent" } });
+    const order = placeOrder({ total: 33.33, items: [{ variantId: plan, price: 33.33, quantity: 1 }], storeCredit: { applied: 33.33, holdKey: "hold", state: "spent" } });
     assert.equal(await giveCashback(order._id), 166);
     refund(order, 11.11);
     assert.equal(await takeBackCashback(order._id), 55, "22.22 still earns 1.11");

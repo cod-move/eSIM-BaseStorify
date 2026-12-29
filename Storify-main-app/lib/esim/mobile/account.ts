@@ -7,8 +7,7 @@ import { connectDB } from "@/lib/db";
 import { referralCentre, referralFriends, type FriendRow } from "@/lib/esim/referral/centre";
 import { ReferralCodeError } from "@/lib/esim/referral/rules";
 import { setReferralCode } from "@/lib/esim/referral/service";
-import { cashbackPercent } from "@/lib/esim/wallet/cashback";
-import { cartEarnsCashback } from "@/lib/esim/wallet/cashback-rules";
+import { cartQualifies, cashbackPercent } from "@/lib/esim/wallet/cashback";
 import { findWalletProduct } from "@/lib/esim/wallet/product";
 import { getStoreCurrency } from "@/lib/intl/server-currency";
 import { storeCreditSummary } from "@/lib/store-credit/store-credit";
@@ -68,8 +67,8 @@ export const esimCashbackRoute = defineRoute({
     await connectDB();
     const percent = await cashbackPercent();
     if (percent === null) return {};
-    const cart = await Cart.findOne({ userId: session.user.id }).select({ items: 1 }).lean<{ items?: Array<{ lineAttributes?: unknown }> } | null>();
-    return { percent, cart: cartEarnsCashback(cart?.items ?? []) };
+    const cart = await Cart.findOne({ userId: session.user.id }).select({ items: 1 }).lean<{ items?: Array<{ variantId?: unknown; lineAttributes?: unknown }> } | null>();
+    return { percent, cart: await cartQualifies(cart?.items ?? []) };
   },
 });
 

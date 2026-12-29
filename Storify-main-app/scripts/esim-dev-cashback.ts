@@ -30,7 +30,7 @@ async function run() {
   await User.collection.insertOne({ _id: shopper, email: `${tag}@esim.test`, name: "E2E Shopper", role: "customer", emailVerified: true, createdAt: new Date(), updatedAt: new Date() });
   await Order.collection.insertOne({
     _id: orderId, orderNumber: tag, status: "processing", paymentStatus: "paid", channel: "online", currency: "USD", customerId: shopper,
-    total: 33.33, items: [{ price: 33.33, quantity: 1 }], storeCredit: { applied: 33.33, holdKey: tag, state: "spent" }, paidAt: new Date(), createdAt: new Date(), updatedAt: new Date(),
+    total: 33.33, items: [{ price: 33.33, quantity: 1, lineAttributes: { topup: tag } }], storeCredit: { applied: 33.33, holdKey: tag, state: "spent" }, paidAt: new Date(), createdAt: new Date(), updatedAt: new Date(),
   });
   await EsimSettings.updateOne({ key: "default" }, { $set: { cashback: { enabled: true, percentBp: 500, since: new Date() } } }, { upsert: true });
 

@@ -44,7 +44,7 @@ export function EsimCashbackSettingsCard({ settings, canManage }: { settings: Ca
         <div>
           <CardTitle className="text-base">{t("admin.esim.cashbackTitle", "Balance cashback")}</CardTitle>
           <p className="text-sm text-muted-foreground">
-            {t("admin.esim.cashbackHint", "Orders paid with the balance give this share back to it. Refunds take it back in proportion.")}
+            {t("admin.esim.cashbackHint", "What the balance pays for the store's own eSIMs earns this share back: plans, eSIM top-ups and number eSIMs. Sellers' products and number top-ups earn nothing.")}
           </p>
         </div>
         <Switch checked={enabled} disabled={!canManage} onCheckedChange={setEnabled} aria-label={t("admin.esim.cashbackEnabled", "Enable balance cashback")} />

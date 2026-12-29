@@ -287,7 +287,7 @@
       "expiringTopup": "Dont crédit rechargé : {amount} (expire le {date})",
       "expiringGift": "Dont crédit offert : {amount} (expire le {date})",
       "expiringRefund": "Dont crédit de remboursement : {amount} (expire le {date})",
-      "cashbackTip": "Payez avec votre solde : {percent} remboursés",
+      "cashbackTip": "Payez votre eSIM avec votre solde : {percent} remboursés",
       "cashback": "Cashback sur paiement par solde",
       "cashbackTaken": "Cashback repris"
     },

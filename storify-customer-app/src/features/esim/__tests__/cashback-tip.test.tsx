@@ -25,18 +25,18 @@ async function show(place: 'checkout' | 'wallet', offer: EsimCashbackOffer) {
 describe('the cashback tip', () => {
   it('shows the percentage at checkout and on the balance page', async () => {
     await show('checkout', { percent: 2.5, cart: true });
-    expect(await screen.findByText('Pay with balance, get 2.5% back')).toBeTruthy();
+    expect(await screen.findByText('Pay for eSIMs with balance, get 2.5% back')).toBeTruthy();
   });
 
   it('shows nothing while the store does not offer it', async () => {
     await show('wallet', {});
-    expect(screen.queryByText(/Pay with balance/)).toBeNull();
+    expect(screen.queryByText(/Pay for eSIMs with balance/)).toBeNull();
   });
 
   it('shows nothing at checkout for a cart that earns nothing, still on the balance page', async () => {
     await show('checkout', { percent: 5, cart: false });
-    expect(screen.queryByText(/Pay with balance/)).toBeNull();
+    expect(screen.queryByText(/Pay for eSIMs with balance/)).toBeNull();
     await show('wallet', { percent: 5, cart: false });
-    expect(await screen.findByText('Pay with balance, get 5% back')).toBeTruthy();
+    expect(await screen.findByText('Pay for eSIMs with balance, get 5% back')).toBeTruthy();
   });
 });

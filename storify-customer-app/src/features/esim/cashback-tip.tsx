@@ -5,7 +5,7 @@ import { Text } from '@/components/ui/text';
 import { useEsimCashback } from './use-account';
 
 /**
- * "Pay with balance, get 5% back": the store's cashback for paying with the
+ * "Pay for eSIMs with balance, get 5% back": the store's cashback for paying with the
  * balance (the website's components/esim/cashback-tip.tsx). Nothing while the
  * store does not offer it; at checkout, nothing either for a cart that would
  * not earn it.

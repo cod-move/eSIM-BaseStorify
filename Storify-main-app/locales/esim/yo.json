@@ -287,7 +287,7 @@
       "expiringTopup": "Nínú rẹ̀, owó tí o fi kún: {amount} (yóò parí ní {date})",
       "expiringGift": "Nínú rẹ̀, owó ẹ̀bùn: {amount} (yóò parí ní {date})",
       "expiringRefund": "Nínú rẹ̀, owó àsanpadà: {amount} (yóò parí ní {date})",
-      "cashbackTip": "Fi ìyókù owó rẹ sanwó, gba {percent} padà",
+      "cashbackTip": "Fi ìyókù owó rẹ sanwó eSIM, gba {percent} padà",
       "cashback": "Owó ìdápadà ìyókù owó",
       "cashbackTaken": "A ti gba owó ìdápadà padà"
     },

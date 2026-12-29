@@ -287,7 +287,7 @@
       "expiringTopup": "এর মধ্যে টপ আপ ক্রেডিট: {amount} (মেয়াদ শেষ {date})",
       "expiringGift": "এর মধ্যে উপহার ক্রেডিট: {amount} (মেয়াদ শেষ {date})",
       "expiringRefund": "এর মধ্যে রিফান্ড ক্রেডিট: {amount} (মেয়াদ শেষ {date})",
-      "cashbackTip": "ব্যালেন্স দিয়ে পেমেন্ট করলে {percent} ক্যাশব্যাক",
+      "cashbackTip": "ব্যালেন্স দিয়ে eSIM কিনলে {percent} ক্যাশব্যাক",
       "cashback": "ব্যালেন্স ক্যাশব্যাক",
       "cashbackTaken": "ক্যাশব্যাক ফেরত নেওয়া হয়েছে"
     },

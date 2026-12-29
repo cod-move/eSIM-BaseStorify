@@ -287,7 +287,7 @@
       "expiringTopup": "Daga ciki, kuɗin cajin da ka yi: {amount} (zai ƙare {date})",
       "expiringGift": "Daga ciki, kuɗin kyauta: {amount} (zai ƙare {date})",
       "expiringRefund": "Daga ciki, kuɗin maidowa: {amount} (zai ƙare {date})",
-      "cashbackTip": "Biya da ma'auninka, a mayar maka da {percent}",
+      "cashbackTip": "Biya eSIM da ma'auninka, a mayar maka da {percent}",
       "cashback": "Ladan biya da ma'auni",
       "cashbackTaken": "An karɓe ladan biya"
     },

@@ -287,7 +287,7 @@
       "expiringTopup": "Davon aufgeladenes Guthaben: {amount} (verfällt am {date})",
       "expiringGift": "Davon geschenktes Guthaben: {amount} (verfällt am {date})",
       "expiringRefund": "Davon Erstattungsguthaben: {amount} (verfällt am {date})",
-      "cashbackTip": "Mit Guthaben zahlen, {percent} zurück",
+      "cashbackTip": "eSIM mit Guthaben zahlen, {percent} zurück",
       "cashback": "Guthaben-Cashback",
       "cashbackTaken": "Cashback zurückgebucht"
     },
