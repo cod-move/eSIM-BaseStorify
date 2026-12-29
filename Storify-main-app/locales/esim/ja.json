@@ -286,7 +286,10 @@
       "partRefund": "返金",
       "expiringTopup": "うちチャージ分：{amount}（{date}に失効）",
       "expiringGift": "うちプレゼント分：{amount}（{date}に失効）",
-      "expiringRefund": "うち返金分：{amount}（{date}に失効）"
+      "expiringRefund": "うち返金分：{amount}（{date}に失効）",
+      "cashbackTip": "残高払いで{percent}還元",
+      "cashback": "残高払いキャッシュバック",
+      "cashbackTaken": "キャッシュバックの取り消し"
     },
     "referral": {
       "title": "友だちを招待",
@@ -721,7 +724,8 @@
         "walletAdded": "残高に入金しました",
         "referralAdded": "紹介報酬が追加されました",
         "qrReady": "新しいQRコードの準備ができました",
-        "qrDeclined": "新しいQRコードのリクエストは承認されませんでした"
+        "qrDeclined": "新しいQRコードのリクエストは承認されませんでした",
+        "cashbackAdded": "キャッシュバックが追加されました"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "手数料{fee}は番号に戻されます。",
         "numberCredit": "クレジット{amount}",
         "dataPackage": "データパッケージ",
-        "qrDeclinedFee": "{number}：リクエストは承認されませんでした。手数料{fee}は番号に戻されます。"
+        "qrDeclinedFee": "{number}：リクエストは承認されませんでした。手数料{fee}は番号に戻されます。",
+        "cashbackAdded": "残高でのお支払いにより、{amount}のキャッシュバックが残高に追加されました。"
       },
       "drawer": {
         "subtitle": "最近のお知らせとブラウザ通知の設定",

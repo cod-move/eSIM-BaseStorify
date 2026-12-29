@@ -286,7 +286,10 @@
       "partRefund": "İade",
       "expiringTopup": "Bunun yüklenen kredisi: {amount} ({date} tarihinde sona erer)",
       "expiringGift": "Bunun hediye kredisi: {amount} ({date} tarihinde sona erer)",
-      "expiringRefund": "Bunun iade kredisi: {amount} ({date} tarihinde sona erer)"
+      "expiringRefund": "Bunun iade kredisi: {amount} ({date} tarihinde sona erer)",
+      "cashbackTip": "Bakiyeyle öde, {percent} geri kazan",
+      "cashback": "Bakiye para iadesi",
+      "cashbackTaken": "Para iadesi geri alındı"
     },
     "referral": {
       "title": "Arkadaşlarını davet et",
@@ -721,7 +724,8 @@
         "walletAdded": "Bakiyenize para eklendi",
         "referralAdded": "Davet ödülü eklendi",
         "qrReady": "Yeni QR kodunuz hazır",
-        "qrDeclined": "Yeni QR kodu talebiniz reddedildi"
+        "qrDeclined": "Yeni QR kodu talebiniz reddedildi",
+        "cashbackAdded": "Para iadesi eklendi"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "{fee} ücret numaraya iade edilir.",
         "numberCredit": "{amount} bakiye",
         "dataPackage": "Veri paketi",
-        "qrDeclinedFee": "{number}: talep reddedildi. {fee} ücret numaraya iade edilir."
+        "qrDeclinedFee": "{number}: talep reddedildi. {fee} ücret numaraya iade edilir.",
+        "cashbackAdded": "Bakiyenizle ödediğiniz için bakiyenize {amount} para iadesi eklendi."
       },
       "drawer": {
         "subtitle": "Son bildirimler ve tarayıcı bildirimi ayarları",

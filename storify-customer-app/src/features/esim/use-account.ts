@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
+  getEsimCashback,
   getEsimKyc,
   getEsimReferralFriends,
   getEsimReferrals,
@@ -25,6 +26,17 @@ export function useEsimWallet() {
     queryKey: queryKeys.esimWallet(locale),
     queryFn: ({ signal }) => getEsimWallet(locale, signal),
     staleTime: STALE.private,
+  });
+}
+
+/** The cashback for paying with the balance, asked again wherever it is shown: it depends on the cart too. */
+export function useEsimCashback() {
+  const locale = useLocale();
+  return useQuery({
+    queryKey: queryKeys.esimCashback(locale),
+    queryFn: ({ signal }) => getEsimCashback(locale, signal),
+    staleTime: STALE.private,
+    refetchOnMount: 'always',
   });
 }
 

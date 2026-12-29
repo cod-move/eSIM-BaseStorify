@@ -5,6 +5,7 @@ import { validateBody } from "@/lib/api/validate";
 import { connectDB } from "@/lib/db";
 import { Cart } from "@/models";
 import { getEsimSettings } from "@/models/esim-pricing.model";
+import { cartEarnsCashback, offeredPercent } from "@/lib/esim/wallet/cashback-rules";
 import { isWalletCart, parkCartForTopup, restoreParkedCart } from "@/lib/esim/wallet/park";
 
 const ActionSchema = z.object({ action: z.enum(["park", "restore"]) });
@@ -13,7 +14,8 @@ const ActionSchema = z.object({ action: z.enum(["park", "restore"]) });
  * Topping up in the middle of a checkout (WAL-01). `park` sets the cart's
  * other lines aside before the top-up goes in; `restore` puts them back
  * unless the top-up is still in the cart. Both answer what checkout needs:
- * whether adding money is on, and whether the cart is a top-up.
+ * whether adding money is on, whether the cart is a top-up, and the
+ * cashback paying it with the balance earns (null: none).
  */
 export const POST = withApi(
   { auth: "user", rateLimit: { action: "esim:wallet:park", preset: "moderate" } },
@@ -24,12 +26,13 @@ export const POST = withApi(
     const moved = action === "park" ? await parkCartForTopup(userId) : await restoreParkedCart(userId);
     const [settings, cart] = await Promise.all([
       getEsimSettings(),
-      Cart.findOne({ userId }).select({ items: 1 }).lean<{ items: Array<{ variantId?: unknown }> } | null>(),
+      Cart.findOne({ userId }).select({ items: 1 }).lean<{ items: Array<{ variantId?: unknown; lineAttributes?: unknown }> } | null>(),
     ]);
     return successResponse({
       moved,
       walletEnabled: Boolean(settings.wallet?.enabled),
       walletCart: await isWalletCart(cart?.items ?? []),
+      cashbackPercent: cartEarnsCashback(cart?.items ?? []) ? offeredPercent(settings.cashback) : null,
     });
   },
 );

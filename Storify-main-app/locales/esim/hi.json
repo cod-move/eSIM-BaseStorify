@@ -286,7 +286,10 @@
       "partRefund": "रिफ़ंड",
       "expiringTopup": "इसमें से टॉप-अप क्रेडिट: {amount} ({date} को समाप्त)",
       "expiringGift": "इसमें से उपहार क्रेडिट: {amount} ({date} को समाप्त)",
-      "expiringRefund": "इसमें से रिफ़ंड क्रेडिट: {amount} ({date} को समाप्त)"
+      "expiringRefund": "इसमें से रिफ़ंड क्रेडिट: {amount} ({date} को समाप्त)",
+      "cashbackTip": "बैलेंस से भुगतान पर {percent} कैशबैक",
+      "cashback": "बैलेंस कैशबैक",
+      "cashbackTaken": "कैशबैक वापस लिया गया"
     },
     "referral": {
       "title": "दोस्तों को आमंत्रित करें",
@@ -721,7 +724,8 @@
         "walletAdded": "आपके बैलेंस में पैसे जोड़े गए",
         "referralAdded": "रेफ़रल इनाम जोड़ा गया",
         "qrReady": "आपका नया QR कोड तैयार है",
-        "qrDeclined": "आपका नया QR कोड अनुरोध अस्वीकार कर दिया गया"
+        "qrDeclined": "आपका नया QR कोड अनुरोध अस्वीकार कर दिया गया",
+        "cashbackAdded": "कैशबैक जोड़ा गया"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "{fee} शुल्क नंबर पर वापस जोड़ दिया जाएगा।",
         "numberCredit": "{amount} क्रेडिट",
         "dataPackage": "डेटा पैकेज",
-        "qrDeclinedFee": "{number}: अनुरोध अस्वीकार कर दिया गया। {fee} शुल्क नंबर पर वापस जोड़ दिया जाएगा।"
+        "qrDeclinedFee": "{number}: अनुरोध अस्वीकार कर दिया गया। {fee} शुल्क नंबर पर वापस जोड़ दिया जाएगा।",
+        "cashbackAdded": "बैलेंस से भुगतान करने पर आपके बैलेंस में {amount} कैशबैक जोड़ा गया।"
       },
       "drawer": {
         "subtitle": "हाल की सूचनाएँ और ब्राउज़र पुश सेटिंग्स",

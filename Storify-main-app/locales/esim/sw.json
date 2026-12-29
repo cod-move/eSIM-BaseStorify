@@ -286,7 +286,10 @@
       "partRefund": "Marejesho",
       "expiringTopup": "Kati yake, salio lililoongezwa: {amount} (linaisha {date})",
       "expiringGift": "Kati yake, salio la zawadi: {amount} (linaisha {date})",
-      "expiringRefund": "Kati yake, salio la marejesho: {amount} (linaisha {date})"
+      "expiringRefund": "Kati yake, salio la marejesho: {amount} (linaisha {date})",
+      "cashbackTip": "Lipa kwa salio, urudishiwe {percent}",
+      "cashback": "Marejesho ya kulipa kwa salio",
+      "cashbackTaken": "Pesa iliyorudishwa imechukuliwa"
     },
     "referral": {
       "title": "Alika marafiki",
@@ -721,7 +724,8 @@
         "walletAdded": "Pesa zimeongezwa kwenye salio lako",
         "referralAdded": "Zawadi ya rufaa imeongezwa",
         "qrReady": "Msimbo wako mpya wa QR uko tayari",
-        "qrDeclined": "Ombi lako la msimbo mpya wa QR limekataliwa"
+        "qrDeclined": "Ombi lako la msimbo mpya wa QR limekataliwa",
+        "cashbackAdded": "Pesa ya kurudishiwa imeongezwa"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "Ada ya {fee} inarudishwa kwenye nambari.",
         "numberCredit": "Salio la {amount}",
         "dataPackage": "Kifurushi cha data",
-        "qrDeclinedFee": "{number}: ombi limekataliwa. Ada ya {fee} inarudishwa kwenye nambari."
+        "qrDeclinedFee": "{number}: ombi limekataliwa. Ada ya {fee} inarudishwa kwenye nambari.",
+        "cashbackAdded": "{amount} zimeongezwa kwenye salio lako kwa kulipa kwa salio."
       },
       "drawer": {
         "subtitle": "Arifa za hivi karibuni na mipangilio ya arifa za kivinjari",

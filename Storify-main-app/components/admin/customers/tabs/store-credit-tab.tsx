@@ -47,6 +47,7 @@ const SOURCE_LABELS: Record<string, string> = {
   order_refund: "Refund given as credit",
   order_refund_restore: "Credit given back from a refunded order",
   goodwill: "Given by the store",
+  wallet_cashback: "Balance cashback", // [esim-patch] P97
 };
 
 function money(amount: number, currencyCode: string) {
@@ -147,6 +148,7 @@ export function StoreCreditTab({ customerId }: { customerId: string }) {
     if (row.type === "expire") return "Expired";
     if (row.type === "redeem") {
       if (row.source === "admin_deduction") return "Deducted by the store"; // [esim-patch] P62
+      if (row.source === "wallet_cashback") return "Balance cashback taken back"; // [esim-patch] P97
       return row.status === "held" ? "Held for a checkout" : "Spent on an order";
     }
     return SOURCE_LABELS[row.source] || "Credit";

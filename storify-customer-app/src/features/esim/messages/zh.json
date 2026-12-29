@@ -105,6 +105,7 @@
     "amount": "金额",
     "amountRange": "介于 {min} 和 {max} 之间",
     "walletFee": "需另付手续费 {fixed} + {percent}%，购物车会显示总价。",
+    "cashbackTip": "余额支付返现 {percent}%",
     "walletOff": "暂时无法充值余额。",
     "walletNote": "余额可在结账时支付 eSIM 和充值包。充入余额的钱不能退回到银行卡。",
     "inviteFriends": "邀请好友",

@@ -17,6 +17,8 @@ export interface EsimCheckoutBalance {
   walletEnabled: boolean;
   /** The cart is a wallet top-up, which the balance never pays. */
   walletCart: boolean;
+  /** Percent of what the balance pays that goes back to it; null when nothing does (lib/esim/wallet/cashback-rules.ts). */
+  cashbackPercent: number | null;
 }
 
 /**
@@ -25,7 +27,7 @@ export interface EsimCheckoutBalance {
  */
 export function useEsimCheckoutBalance(signedIn: boolean, itemCount: number): EsimCheckoutBalance {
   const { refreshCart } = useCartActions();
-  const [state, setState] = useState<EsimCheckoutBalance>({ walletEnabled: false, walletCart: false });
+  const [state, setState] = useState<EsimCheckoutBalance>({ walletEnabled: false, walletCart: false, cashbackPercent: null });
   useEffect(() => {
     if (!signedIn) return;
     let cancelled = false;
@@ -33,7 +35,7 @@ export function useEsimCheckoutBalance(signedIn: boolean, itemCount: number): Es
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data?.success) return;
-        setState({ walletEnabled: Boolean(data.data.walletEnabled), walletCart: Boolean(data.data.walletCart) });
+        setState({ walletEnabled: Boolean(data.data.walletEnabled), walletCart: Boolean(data.data.walletCart), cashbackPercent: Number(data.data.cashbackPercent) || null });
         if (data.data.moved > 0) void refreshCart(true);
       })
       .catch(() => undefined);

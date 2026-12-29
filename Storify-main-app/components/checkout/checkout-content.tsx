@@ -179,6 +179,7 @@ import {
   type ShipmentItemSummary,
 } from "@/components/checkout/shipping-method-selector";
 import { EsimBalanceTopupLink, useEsimBalanceText, useEsimCheckoutBalance, useEsimOnlyCart, useEsimPaymentFee } from "@/components/esim/checkout-balance"; // [esim-patch] P27 P28 P29
+import { CashbackTip } from "@/components/esim/cashback-tip"; // [esim-patch] P97
 import { EsimPaymentFeeLabel } from "@/components/esim/payment-fee-label"; // [esim-patch] P30
 import { esimBaseMethod, esimExtensionRows, esimPaymentFields, isExtensionChoice, type ExtensionChoice, type ExtensionOption } from "@/components/esim/checkout-methods"; // [esim-patch] P15
 import { esimArrangeMethods, useEsimDefaultPaymentMethod, type CheckoutDisplay } from "@/components/esim/checkout-methods"; // [esim-patch] P34
@@ -4519,6 +4520,8 @@ function CheckoutForm({
                                             {esimBalanceText.available(formatPrice(storeCreditAvailable))}
                                           </span>
                                         ) : null}
+                                        {/* [esim-patch] P97 the cashback offer, in the balance's row */}
+                                        {method.value === "store_credit" ? <CashbackTip percent={esimBalance.cashbackPercent} inline /> : null}
                                       </span>
                                       {/* [esim-patch] P27 */}
                                       {method.value === "store_credit" && blocked && esimBalance.walletEnabled ? (

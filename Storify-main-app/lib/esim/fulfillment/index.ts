@@ -12,6 +12,8 @@ import { enqueueOrderTopups, processTopupJobs } from "@/lib/esim/topup/service";
 import { findTopupProduct } from "@/lib/esim/topup/product";
 import { findWalletProduct } from "@/lib/esim/wallet/product";
 import { creditWalletTopups, walletTopupsDue } from "@/lib/esim/wallet/credit";
+import { giveCashback, runCashbackSweep } from "@/lib/esim/wallet/cashback";
+import { afterResponse } from "@/lib/after-response";
 import { EsimNumberOrder } from "@/models/esim-number-order.model";
 import { enqueueOrderNumbers, processNumberJobs } from "@/lib/esim/numbers/fulfil";
 import { findNumberProduct } from "@/lib/esim/numbers/product";
@@ -41,8 +43,13 @@ import { giftCardsDue, issueOrderGiftCards, runGiftCardHousekeeping } from "@/li
  * Queue the paid order's eSIMs and top-ups. Cheap and durable: only writes
  * jobs. A wallet top-up waiting to be credited counts too, so the caller runs
  * `esimFulfilOrder`, which credits it after the response.
+ *
+ * Any order just paid passes here, so its balance cashback is given from here
+ * too, on its own after the response: it has nothing to do with fulfilment,
+ * and an order without eSIMs earns it as well. The cron gives one missed.
  */
 export async function esimQueueOrder(orderId: string): Promise<number> {
+  afterResponse(() => giveCashback(orderId));
   return (await enqueueOrderFulfillment(orderId)) + (await enqueueOrderTopups(orderId)) + (await enqueueOrderNumbers(orderId)) + (await enqueueOrderNumberTopups(orderId)) + (await enqueueOrderCodes(orderId)) + (await walletTopupsDue(orderId)) + (await giftCardsDue(orderId));
 }
 
@@ -157,9 +164,14 @@ export async function runFulfilmentCron() {
     console.error("Telegram message deletion failed:", error);
     return { deleted: 0, failed: 0 };
   });
+  // Balance cashback missed at payment, or still to be taken back after a refund.
+  const cashback = await runCashbackSweep().catch((error) => {
+    console.error("Balance cashback sweep failed:", error);
+    return { given: 0, takenBack: 0 };
+  });
   const deliveries: Record<string, string> = {};
   for (const orderId of new Set([...result.orders, ...topups.orders, ...numbers.orders, ...numberOps.orders, ...codes.orders, ...(await unrefundedOrders())])) {
     deliveries[orderId] = await settleOrderDelivery(orderId);
   }
-  return { swept, ...result, topups, codes, giftCards, numbers: { ...numbers, released, ops: numberOps, transfers: cardTransfers, adjustments: cardAdjustments, requests: numberRequests }, telegramDeleted, deliveries };
+  return { swept, ...result, topups, codes, giftCards, numbers: { ...numbers, released, ops: numberOps, transfers: cardTransfers, adjustments: cardAdjustments, requests: numberRequests }, telegramDeleted, cashback, deliveries };
 }

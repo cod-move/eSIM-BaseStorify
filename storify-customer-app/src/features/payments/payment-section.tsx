@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'; // [esim-patch] P97
 import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -9,6 +10,7 @@ import type { CheckoutPaymentMethod } from '@/contracts/mobile/shop/v1';
 import { cn } from '@/lib/cn';
 
 import { useResumePayment } from './use-place-order';
+import { CashbackTip } from '@/features/esim/cashback-tip'; // [esim-patch] P97
 import { useResumeRedirectPayment } from '@/features/esim/redirect-pending'; // [esim-patch] P24
 import { esimMethodRows, useEsimMethodChoice, useInAppNotes } from '@/features/esim/extension-rows'; // [esim-patch] P24 one row per eSIM method
 
@@ -53,6 +55,8 @@ export type MethodRowProps = {
   noteText?: string;
   /** [esim-patch] P27 the account balance's wallet instead of its flow's icon. */
   iconName?: IconName;
+  /** [esim-patch] P97 an offer shown under the name: the balance's cashback. */
+  tip?: ReactNode;
   selected: boolean;
   locked: boolean;
   onSelect: () => void;
@@ -69,6 +73,7 @@ export function MethodRow({
   image,
   noteText,
   iconName,
+  tip,
 }: MethodRowProps) {
   const name = method.name;
   const reason = unavailableText(method, t);
@@ -110,6 +115,7 @@ export function MethodRow({
               {reason}
             </Text>
           ) : null}
+          {tip /* [esim-patch] P97 */}
         </View>
         <Radio selected={selected} />
       </Pressable>
@@ -158,7 +164,11 @@ export function PaymentSection({ methods, value, onChange, busy }: PaymentSectio
             key={method.id}
             // [esim-patch] P27 the account balance: its own icon and note.
             {...(method.id === 'store_credit'
-              ? { iconName: 'wallet' as const, noteText: inAppNotes.balanceNote(method.message) }
+              ? {
+                  iconName: 'wallet' as const,
+                  noteText: inAppNotes.balanceNote(method.message),
+                  tip: <CashbackTip place="checkout" />, // [esim-patch] P97
+                }
               : {})}
             method={method}
             selected={method.id === value}

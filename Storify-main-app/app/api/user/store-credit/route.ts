@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { storeCreditHistory, storeCreditSummary } from "@/lib/store-credit/store-credit";
 import { withCreditKinds, withCreditParts, withOrderNumbers } from "@/lib/esim/wallet/credit-history"; // [esim-patch] P38
 import { getEsimSettings } from "@/models/esim-pricing.model"; // [esim-patch] P38
+import { offeredPercent } from "@/lib/esim/wallet/cashback-rules"; // [esim-patch] P97
 
 /**
  * The shopper's own store credit (R8): what they can spend in each currency,
@@ -19,6 +20,11 @@ export const GET = withApi(
       storeCreditHistory(session.user.id, { limit: 50 }).then(withOrderNumbers).then(withCreditKinds),
       getEsimSettings(),
     ]);
-    return successResponse({ balances, history, walletTopup: Boolean(esimSettings.wallet?.enabled) });
+    return successResponse({
+      balances,
+      history,
+      walletTopup: Boolean(esimSettings.wallet?.enabled),
+      cashbackPercent: offeredPercent(esimSettings.cashback), // [esim-patch] P97
+    });
   },
 );

@@ -16,6 +16,7 @@ import {
   EsimReferrals,
   EsimRewards,
   EsimRewardsHistory,
+  EsimCashbackOffer,
   EsimRewardsRedeemResult,
   EsimRewardsTelegramLink,
   EsimWallet,
@@ -141,6 +142,11 @@ export function quoteEsimTopup(locale: string, id: string, topupPlanId: string, 
 /** Phones that take an eSIM, by brand. The same for everybody. */
 export function getEsimDevices(locale: string, signal: AbortSignal) {
   return api.data({ locale, path: '/esim/devices', signal }, EsimDevices);
+}
+
+/** What paying with the balance gives back; empty while the store does not offer it. */
+export function getEsimCashback(locale: string, signal: AbortSignal) {
+  return api.data({ locale, path: '/me/esim-cashback', auth: 'user', signal }, EsimCashbackOffer);
 }
 
 /** The shopper's balance and how to add to it. */

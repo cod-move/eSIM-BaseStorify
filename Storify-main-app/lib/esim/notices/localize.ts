@@ -96,6 +96,7 @@ const TITLES: Rule[] = [
   fixed(/^Identity check not passed$/, "title.kycRejected"),
   fixed(/^Money added to your balance$/, "title.walletAdded"),
   fixed(/^Referral reward added$/, "title.referralAdded"),
+  fixed(/^Cashback added$/, "title.cashbackAdded"),
 ];
 
 /** Two sentences, the second optional: both must translate, or neither is used. */
@@ -201,6 +202,7 @@ function messageRules(locale: string): Rule[] {
       re: /^(\S+) was added to your balance for an order by someone you invited\.$/,
       render: (m, t) => t("message.referralAdded", { amount: m[1] }),
     },
+    { re: /^(\S+) cashback was added to your balance for paying with it\.$/, render: (m, t) => t("message.cashbackAdded", { amount: m[1] }) },
   ];
 }
 

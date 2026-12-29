@@ -286,7 +286,10 @@
       "partRefund": "Terugbetaling",
       "expiringTopup": "Waarvan opgewaardeerd tegoed: {amount} (verloopt op {date})",
       "expiringGift": "Waarvan cadeautegoed: {amount} (verloopt op {date})",
-      "expiringRefund": "Waarvan terugbetaald tegoed: {amount} (verloopt op {date})"
+      "expiringRefund": "Waarvan terugbetaald tegoed: {amount} (verloopt op {date})",
+      "cashbackTip": "Betaal met je saldo en krijg {percent} terug",
+      "cashback": "Saldo-cashback",
+      "cashbackTaken": "Cashback teruggenomen"
     },
     "referral": {
       "title": "Vrienden uitnodigen",
@@ -721,7 +724,8 @@
         "walletAdded": "Geld toegevoegd aan je saldo",
         "referralAdded": "Verwijzingsbeloning toegevoegd",
         "qrReady": "Je nieuwe QR-code is klaar",
-        "qrDeclined": "Je aanvraag voor een nieuwe QR-code is afgewezen"
+        "qrDeclined": "Je aanvraag voor een nieuwe QR-code is afgewezen",
+        "cashbackAdded": "Cashback toegevoegd"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "De kosten van {fee} worden teruggezet op het nummer.",
         "numberCredit": "{amount} beltegoed",
         "dataPackage": "Databundel",
-        "qrDeclinedFee": "{number}: de aanvraag is afgewezen. De kosten van {fee} worden teruggezet op het nummer."
+        "qrDeclinedFee": "{number}: de aanvraag is afgewezen. De kosten van {fee} worden teruggezet op het nummer.",
+        "cashbackAdded": "{amount} cashback is aan je saldo toegevoegd omdat je ermee hebt betaald."
       },
       "drawer": {
         "subtitle": "Recente meldingen en instellingen voor browsermeldingen",

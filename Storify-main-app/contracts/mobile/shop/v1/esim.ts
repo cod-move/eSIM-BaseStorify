@@ -513,6 +513,18 @@ export const EsimWallet = z.object({
 });
 export type EsimWallet = z.infer<typeof EsimWallet>;
 
+/**
+ * GET /me/esim-cashback: the share of an order paid with the balance that goes
+ * back to it. Empty while the store does not offer it.
+ */
+export const EsimCashbackOffer = z.object({
+  /** In percent: 5, 2.5. Left out: no offer, show nothing. */
+  percent: z.number().positive().optional(),
+  /** The shopper's cart would earn it; false for top-ups and balance gift cards alone. */
+  cart: z.boolean().optional(),
+});
+export type EsimCashbackOffer = z.infer<typeof EsimCashbackOffer>;
+
 /** What a reward stands at (`EsimReferralReward.status`). */
 export const ESIM_REWARD_STATUSES = ["pending", "credited", "cancelled"] as const;
 

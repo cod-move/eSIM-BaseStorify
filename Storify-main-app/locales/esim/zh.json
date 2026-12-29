@@ -290,7 +290,10 @@
       "partRefund": "退款",
       "expiringTopup": "其中充值额度：{amount}（{date}过期）",
       "expiringGift": "其中赠送额度：{amount}（{date}过期）",
-      "expiringRefund": "其中退款额度：{amount}（{date}过期）"
+      "expiringRefund": "其中退款额度：{amount}（{date}过期）",
+      "cashbackTip": "余额支付返现 {percent}",
+      "cashback": "余额支付返现",
+      "cashbackTaken": "返现收回"
     },
     "referral": {
       "title": "邀请好友",
@@ -725,7 +728,8 @@
         "walletAdded": "已充值到余额",
         "referralAdded": "推荐奖励已到账",
         "qrReady": "新的二维码已就绪",
-        "qrDeclined": "新二维码申请未通过"
+        "qrDeclined": "新二维码申请未通过",
+        "cashbackAdded": "返现已到账"
       },
       "kind": {
         "esim": "eSIM",
@@ -769,7 +773,8 @@
         "qrFeeBack": "{fee} 手续费已退回到该号码。",
         "numberCredit": "{amount} 话费",
         "dataPackage": "流量包",
-        "qrDeclinedFee": "{number}：申请未通过。{fee} 手续费已退回到该号码。"
+        "qrDeclinedFee": "{number}：申请未通过。{fee} 手续费已退回到该号码。",
+        "cashbackAdded": "余额支付返现 {amount} 已加到你的余额。"
       },
       "drawer": {
         "subtitle": "最近的通知和浏览器推送设置",
@@ -2344,7 +2349,12 @@
       "giftExpiryDays": "有效天数",
       "giftBalanceMin": "礼金卡最小金额",
       "giftBalanceMax": "礼金卡最大金额",
-      "giftKindBalanceHint": "礼金兑换后直接进入对方的钱包余额。"
+      "giftKindBalanceHint": "礼金兑换后直接进入对方的钱包余额。",
+      "cashbackTitle": "余额支付返现",
+      "cashbackHint": "用余额支付的订单按比例返到余额，退款时按比例收回。",
+      "cashbackEnabled": "开启余额支付返现",
+      "cashbackPercent": "返现 %",
+      "cashbackRange": "请输入 0.01 至 50"
     },
     "sidebar": {
       "esim": "eSIM",

@@ -286,7 +286,10 @@
       "partRefund": "Nkwụghachi",
       "expiringTopup": "N'ime ya, kredit etinyere: {amount} (ga-agwụ {date})",
       "expiringGift": "N'ime ya, kredit onyinye: {amount} (ga-agwụ {date})",
-      "expiringRefund": "N'ime ya, kredit nkwụghachi: {amount} (ga-agwụ {date})"
+      "expiringRefund": "N'ime ya, kredit nkwụghachi: {amount} (ga-agwụ {date})",
+      "cashbackTip": "Jiri nguzozi gị kwụọ ụgwọ, nweta {percent} azụ",
+      "cashback": "Ego nlọghachi nke nguzozi",
+      "cashbackTaken": "Ewerela ego nlọghachi azụ"
     },
     "referral": {
       "title": "Kpọọ ndị enyi",
@@ -721,7 +724,8 @@
         "walletAdded": "Etinyela ego na nguzozi gị",
         "referralAdded": "Etinyela ụgwọ ọrụ ntụaka",
         "qrReady": "Koodu QR ọhụrụ gị adịla njikere",
-        "qrDeclined": "A jụrụ arịrịọ gị maka koodu QR ọhụrụ"
+        "qrDeclined": "A jụrụ arịrịọ gị maka koodu QR ọhụrụ",
+        "cashbackAdded": "Etinyela ego nlọghachi"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "A ga-eweghachi ụgwọ {fee} na nọmba ahụ.",
         "numberCredit": "Kredit {amount}",
         "dataPackage": "Ngwugwu data",
-        "qrDeclinedFee": "{number}: a jụrụ arịrịọ ahụ. A ga-eweghachi ụgwọ {fee} na nọmba ahụ."
+        "qrDeclinedFee": "{number}: a jụrụ arịrịọ ahụ. A ga-eweghachi ụgwọ {fee} na nọmba ahụ.",
+        "cashbackAdded": "Etinyela ego nlọghachi {amount} na nguzozi gị maka iji ya kwụọ ụgwọ."
       },
       "drawer": {
         "subtitle": "Ọkwa ọhụrụ na ntọala ọkwa ihe nchọgharị",

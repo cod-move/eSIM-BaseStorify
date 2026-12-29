@@ -1,4 +1,4 @@
-import { EsimReferralCode, EsimReferralCodeRequest, EsimReferralFriends, EsimReferralFriendsQuery, EsimReferrals, EsimWallet } from "@/contracts/mobile/shop/v1/esim";
+import { EsimCashbackOffer, EsimReferralCode, EsimReferralCodeRequest, EsimReferralFriends, EsimReferralFriendsQuery, EsimReferrals, EsimWallet } from "@/contracts/mobile/shop/v1/esim";
 import { MobileApiError } from "@/lib/api-core/errors";
 import { defineRoute } from "@/lib/api-core/registry";
 import { toMoney } from "@/lib/api-core/shop/money";
@@ -7,9 +7,12 @@ import { connectDB } from "@/lib/db";
 import { referralCentre, referralFriends, type FriendRow } from "@/lib/esim/referral/centre";
 import { ReferralCodeError } from "@/lib/esim/referral/rules";
 import { setReferralCode } from "@/lib/esim/referral/service";
+import { cashbackPercent } from "@/lib/esim/wallet/cashback";
+import { cartEarnsCashback } from "@/lib/esim/wallet/cashback-rules";
 import { findWalletProduct } from "@/lib/esim/wallet/product";
 import { getStoreCurrency } from "@/lib/intl/server-currency";
 import { storeCreditSummary } from "@/lib/store-credit/store-credit";
+import { Cart } from "@/models";
 import { getEsimSettings } from "@/models/esim-pricing.model";
 import { dataAmount } from "./rewards";
 
@@ -50,6 +53,23 @@ export const esimWalletRoute = defineRoute({
       fee: { fixed: money(wallet?.feeFixedMinor ?? 0), percent: wallet?.feePercent ?? 0 },
       ...(enabled && product ? { product } : {}),
     };
+  },
+});
+
+/** GET /me/esim-cashback: what paying with the balance gives back; nothing while the offer is off. */
+export const esimCashbackRoute = defineRoute({
+  id: "me.esimCashback.get",
+  method: "GET",
+  path: "/me/esim-cashback",
+  auth: "user",
+  cache: { kind: "private" },
+  output: EsimCashbackOffer,
+  handler: async ({ session }) => {
+    await connectDB();
+    const percent = await cashbackPercent();
+    if (percent === null) return {};
+    const cart = await Cart.findOne({ userId: session.user.id }).select({ items: 1 }).lean<{ items?: Array<{ lineAttributes?: unknown }> } | null>();
+    return { percent, cart: cartEarnsCashback(cart?.items ?? []) };
   },
 });
 

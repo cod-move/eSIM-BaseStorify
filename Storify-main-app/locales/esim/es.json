@@ -286,7 +286,10 @@
       "partRefund": "Reembolso",
       "expiringTopup": "De ello, saldo recargado: {amount} (caduca el {date})",
       "expiringGift": "De ello, saldo de regalo: {amount} (caduca el {date})",
-      "expiringRefund": "De ello, saldo de reembolso: {amount} (caduca el {date})"
+      "expiringRefund": "De ello, saldo de reembolso: {amount} (caduca el {date})",
+      "cashbackTip": "Paga con tu saldo y recupera un {percent}",
+      "cashback": "Reembolso por pagar con saldo",
+      "cashbackTaken": "Reembolso por saldo retirado"
     },
     "referral": {
       "title": "Invita a tus amigos",
@@ -721,7 +724,8 @@
         "walletAdded": "Dinero añadido a tu saldo",
         "referralAdded": "Recompensa por recomendación añadida",
         "qrReady": "Tu nuevo código QR está listo",
-        "qrDeclined": "Tu solicitud de un nuevo código QR fue rechazada"
+        "qrDeclined": "Tu solicitud de un nuevo código QR fue rechazada",
+        "cashbackAdded": "Reembolso por saldo añadido"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "La tarifa de {fee} se devuelve al número.",
         "numberCredit": "{amount} de saldo",
         "dataPackage": "Paquete de datos",
-        "qrDeclinedFee": "{number}: la solicitud fue rechazada. La tarifa de {fee} se devuelve al número."
+        "qrDeclinedFee": "{number}: la solicitud fue rechazada. La tarifa de {fee} se devuelve al número.",
+        "cashbackAdded": "Se añadieron {amount} a tu saldo por pagar con él."
       },
       "drawer": {
         "subtitle": "Notificaciones recientes y ajustes de notificaciones del navegador",

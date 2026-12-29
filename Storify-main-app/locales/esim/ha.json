@@ -286,7 +286,10 @@
       "partRefund": "Maidowa",
       "expiringTopup": "Daga ciki, kuɗin cajin da ka yi: {amount} (zai ƙare {date})",
       "expiringGift": "Daga ciki, kuɗin kyauta: {amount} (zai ƙare {date})",
-      "expiringRefund": "Daga ciki, kuɗin maidowa: {amount} (zai ƙare {date})"
+      "expiringRefund": "Daga ciki, kuɗin maidowa: {amount} (zai ƙare {date})",
+      "cashbackTip": "Biya da ma'auninka, a mayar maka da {percent}",
+      "cashback": "Ladan biya da ma'auni",
+      "cashbackTaken": "An karɓe ladan biya"
     },
     "referral": {
       "title": "Gayyaci abokai",
@@ -721,7 +724,8 @@
         "walletAdded": "An ƙara kuɗi a ma'auninka",
         "referralAdded": "An ƙara ladan gayyata",
         "qrReady": "Sabon lambar QR ɗinka ya shirya",
-        "qrDeclined": "An ƙi buƙatarka ta sabon lambar QR"
+        "qrDeclined": "An ƙi buƙatarka ta sabon lambar QR",
+        "cashbackAdded": "An ƙara ladan biya"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "Za a mayar da kuɗin {fee} a lambar.",
         "numberCredit": "Kuɗi {amount}",
         "dataPackage": "Fakitin data",
-        "qrDeclinedFee": "{number}: an ƙi buƙatar. Za a mayar da kuɗin {fee} a lambar."
+        "qrDeclinedFee": "{number}: an ƙi buƙatar. Za a mayar da kuɗin {fee} a lambar.",
+        "cashbackAdded": "An ƙara ladan {amount} a ma'auninka saboda ka biya da shi."
       },
       "drawer": {
         "subtitle": "Sabbin sanarwa da saitunan sanarwar mai bincike",

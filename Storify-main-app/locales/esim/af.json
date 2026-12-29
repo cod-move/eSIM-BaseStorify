@@ -286,7 +286,10 @@
       "partRefund": "Terugbetaling",
       "expiringTopup": "Waarvan aangevulde krediet: {amount} (verval op {date})",
       "expiringGift": "Waarvan geskenkkrediet: {amount} (verval op {date})",
-      "expiringRefund": "Waarvan terugbetalingskrediet: {amount} (verval op {date})"
+      "expiringRefund": "Waarvan terugbetalingskrediet: {amount} (verval op {date})",
+      "cashbackTip": "Betaal met jou saldo en kry {percent} terug",
+      "cashback": "Saldo-kontantteruggawe",
+      "cashbackTaken": "Kontantteruggawe teruggeneem"
     },
     "referral": {
       "title": "Nooi vriende",
@@ -721,7 +724,8 @@
         "walletAdded": "Geld by jou saldo gevoeg",
         "referralAdded": "Verwysingsbeloning bygevoeg",
         "qrReady": "Jou nuwe QR-kode is gereed",
-        "qrDeclined": "Jou versoek vir ’n nuwe QR-kode is afgekeur"
+        "qrDeclined": "Jou versoek vir ’n nuwe QR-kode is afgekeur",
+        "cashbackAdded": "Kontantteruggawe bygevoeg"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "Die fooi van {fee} gaan terug op die nommer.",
         "numberCredit": "{amount} krediet",
         "dataPackage": "Datapakket",
-        "qrDeclinedFee": "{number}: die versoek is afgekeur. Die fooi van {fee} gaan terug op die nommer."
+        "qrDeclinedFee": "{number}: die versoek is afgekeur. Die fooi van {fee} gaan terug op die nommer.",
+        "cashbackAdded": "{amount} kontantteruggawe is by jou saldo gevoeg omdat jy daarmee betaal het."
       },
       "drawer": {
         "subtitle": "Onlangse kennisgewings en blaaierkennisgewing-instellings",

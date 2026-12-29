@@ -286,7 +286,10 @@
       "partRefund": "Remboursement",
       "expiringTopup": "Dont crédit rechargé : {amount} (expire le {date})",
       "expiringGift": "Dont crédit offert : {amount} (expire le {date})",
-      "expiringRefund": "Dont crédit de remboursement : {amount} (expire le {date})"
+      "expiringRefund": "Dont crédit de remboursement : {amount} (expire le {date})",
+      "cashbackTip": "Payez avec votre solde : {percent} remboursés",
+      "cashback": "Cashback sur paiement par solde",
+      "cashbackTaken": "Cashback repris"
     },
     "referral": {
       "title": "Inviter des amis",
@@ -721,7 +724,8 @@
         "walletAdded": "Argent ajouté à votre solde",
         "referralAdded": "Récompense de parrainage ajoutée",
         "qrReady": "Votre nouveau code QR est prêt",
-        "qrDeclined": "Votre demande de nouveau code QR a été refusée"
+        "qrDeclined": "Votre demande de nouveau code QR a été refusée",
+        "cashbackAdded": "Cashback ajouté"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "Les frais de {fee} sont recrédités sur le numéro.",
         "numberCredit": "{amount} de crédit",
         "dataPackage": "Forfait de données",
-        "qrDeclinedFee": "{number} : la demande a été refusée. Les frais de {fee} sont recrédités sur le numéro."
+        "qrDeclinedFee": "{number} : la demande a été refusée. Les frais de {fee} sont recrédités sur le numéro.",
+        "cashbackAdded": "{amount} de cashback ont été ajoutés à votre solde pour l'avoir utilisé au paiement."
       },
       "drawer": {
         "subtitle": "Notifications récentes et réglages des notifications du navigateur",

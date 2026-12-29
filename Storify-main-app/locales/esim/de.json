@@ -286,7 +286,10 @@
       "partRefund": "Erstattung",
       "expiringTopup": "Davon aufgeladenes Guthaben: {amount} (verfällt am {date})",
       "expiringGift": "Davon geschenktes Guthaben: {amount} (verfällt am {date})",
-      "expiringRefund": "Davon Erstattungsguthaben: {amount} (verfällt am {date})"
+      "expiringRefund": "Davon Erstattungsguthaben: {amount} (verfällt am {date})",
+      "cashbackTip": "Mit Guthaben zahlen, {percent} zurück",
+      "cashback": "Guthaben-Cashback",
+      "cashbackTaken": "Cashback zurückgebucht"
     },
     "referral": {
       "title": "Freunde einladen",
@@ -721,7 +724,8 @@
         "walletAdded": "Geld deinem Guthaben gutgeschrieben",
         "referralAdded": "Empfehlungsprämie gutgeschrieben",
         "qrReady": "Dein neuer QR-Code ist bereit",
-        "qrDeclined": "Deine Anfrage für einen neuen QR-Code wurde abgelehnt"
+        "qrDeclined": "Deine Anfrage für einen neuen QR-Code wurde abgelehnt",
+        "cashbackAdded": "Cashback gutgeschrieben"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "Die Gebühr von {fee} wird der Nummer wieder gutgeschrieben.",
         "numberCredit": "{amount} Guthaben",
         "dataPackage": "Datenpaket",
-        "qrDeclinedFee": "{number}: Die Anfrage wurde abgelehnt. Die Gebühr von {fee} wird der Nummer wieder gutgeschrieben."
+        "qrDeclinedFee": "{number}: Die Anfrage wurde abgelehnt. Die Gebühr von {fee} wird der Nummer wieder gutgeschrieben.",
+        "cashbackAdded": "{amount} Cashback wurden deinem Guthaben gutgeschrieben, weil du damit bezahlt hast."
       },
       "drawer": {
         "subtitle": "Neueste Benachrichtigungen und Browser-Push-Einstellungen",

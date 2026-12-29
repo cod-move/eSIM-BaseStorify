@@ -13,6 +13,8 @@ import { WalletTopupForm } from "@/components/esim/wallet-topup-form";
 import { parkedLineCount } from "@/lib/esim/wallet/park";
 import { creditParts } from "@/lib/esim/wallet/credit-history";
 import { CreditPartsLine } from "@/components/esim/credit-parts";
+import { CashbackTip } from "@/components/esim/cashback-tip";
+import { offeredPercent } from "@/lib/esim/wallet/cashback-rules";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -61,6 +63,7 @@ export default async function AccountBalancePage({ params, searchParams }: PageP
           {tr("esim.wallet.history", "See every change")}
         </Link>
       </div>
+      <CashbackTip percent={offeredPercent(settings.cashback)} />
       <Card>
         <CardHeader>
           <CardTitle className="text-base">{tr("esim.wallet.add", "Add money")}</CardTitle>

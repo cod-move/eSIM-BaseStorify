@@ -55,6 +55,7 @@ const TITLES = [
   "Identity check not passed",
   "Money added to your balance",
   "Referral reward added",
+  "Cashback added",
 ];
 
 const MESSAGES = [
@@ -93,6 +94,7 @@ const MESSAGES = [
   "We could not verify your identity: the photo is blurry. You can send your details again.",
   "$10.00 was added to your balance. Use it at checkout.",
   "$1.20 was added to your balance for an order by someone you invited.",
+  "$5.00 cashback was added to your balance for paying with it.",
 ];
 
 describe("localizeNotice", () => {

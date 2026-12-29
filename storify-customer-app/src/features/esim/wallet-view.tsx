@@ -13,6 +13,8 @@ import type { EsimWallet } from '@/contracts/mobile/shop/v1/esim';
 import { useSetCartLine } from '@/features/cart/use-cart';
 import { useErrorMessage } from '@/i18n/use-error-message';
 
+import { CashbackTip } from './cashback-tip';
+
 /** What the shopper typed, in cents; `null` when it is not an amount. */
 export function centsOf(text: string): number | null {
   const normalized = text.trim().replace(',', '.');
@@ -59,6 +61,7 @@ export function WalletView({ wallet }: { wallet: EsimWallet }) {
       <View className="gap-1 rounded-xl bg-surface p-4">
         <Text variant="caption">{t('balance')}</Text>
         <Text variant="price-large">{wallet.balance.formatted}</Text>
+        <CashbackTip place="wallet" />
       </View>
       {wallet.enabled ? (
         <View className="gap-3 rounded-xl bg-surface p-4">

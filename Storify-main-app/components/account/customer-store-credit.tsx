@@ -5,6 +5,7 @@ import Link from "@/components/language/link"; // [esim-patch] P38
 import { Plus } from "lucide-react"; // [esim-patch] P38
 import { Button } from "@/components/ui/button"; // [esim-patch] P38
 import { CreditKindTags, CreditPartsLine } from "@/components/esim/credit-parts"; // [esim-patch] P38
+import { CashbackTip } from "@/components/esim/cashback-tip"; // [esim-patch] P97
 import type { CreditKind, CreditPart } from "@/lib/esim/wallet/credit-parts"; // [esim-patch] P38
 import { Card, CardContent } from "@/components/ui/card";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
@@ -55,6 +56,7 @@ export function CustomerStoreCredit() {
     balances?: Balance[];
     history?: HistoryRow[];
     walletTopup?: boolean; // [esim-patch] P38
+    cashbackPercent?: number | null; // [esim-patch] P97
   }>("/api/user/store-credit");
   const balances = data?.balances ?? [];
   const history = data?.history ?? [];
@@ -80,6 +82,7 @@ export function CustomerStoreCredit() {
     if (row.type === "expire") return tr("account.storeCreditExpired", "Expired");
     if (row.type === "redeem") {
       if (row.source === "admin_deduction") return tr("esim.wallet.deducted", "Deducted by the store"); // [esim-patch] P62
+      if (row.source === "wallet_cashback") return tr("esim.wallet.cashbackTaken", "Cashback taken back"); // [esim-patch] P97
       return row.status === "held"
         ? tr("account.storeCreditHeld", "Held for an order being paid")
         : tr("account.storeCreditSpent", "Spent on an order");
@@ -90,11 +93,13 @@ export function CustomerStoreCredit() {
       return tr("account.storeCreditRestored", "Given back from a refunded order");
     }
     if (row.source === "wallet_topup") return tr("esim.wallet.lineName", "Wallet top-up"); // [esim-patch] P38
+    if (row.source === "wallet_cashback") return tr("esim.wallet.cashback", "Balance cashback"); // [esim-patch] P97
     return tr("account.storeCreditFromStore", "From the store");
   };
 
   return (
     <div className="space-y-6">
+      <CashbackTip percent={data?.cashbackPercent ?? null} />{/* [esim-patch] P97 */}
       {balances.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-8 text-center text-sm text-muted-foreground">

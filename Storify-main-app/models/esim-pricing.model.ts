@@ -76,6 +76,8 @@ export interface IEsimSettings extends mongoose.Document {
   checkoutDisplay: { order: string[]; defaultMethod: string | null; icons: Array<{ method: string; url: string }>; webHidden: string[]; appHidden: string[] };
   /** Wallet top-ups (WAL-01): on/off, the amounts allowed and the fee, in cents and percent. */
   wallet: { enabled: boolean; minMinor: number; maxMinor: number; feeFixedMinor: number; feePercent: number };
+  /** Cashback for paying with the balance (lib/esim/wallet/cashback.ts): on/off, basis points (500 is 5%), and when it was switched on. */
+  cashback?: { enabled: boolean; percentBp: number; since: Date | null } | null;
   /** Gift cards (lib/esim/gift-cards): whether shoppers may buy them, the kinds offered, how long they last, the balance amounts. */
   giftCards?: { enabled: boolean; kinds: string[]; expiryDays: number; balanceMinMinor: number; balanceMaxMinor: number } | null;
   /** Paying in another currency (lib/esim/payments/pay-currency.ts): offered currencies, the default and the markup. */
@@ -186,6 +188,11 @@ const EsimSettingsSchema = new Schema<IEsimSettings>(
       maxMinor: { type: Number, default: 100_000, min: 100 },
       feeFixedMinor: { type: Number, default: 0, min: 0 },
       feePercent: { type: Number, default: 0, min: 0, max: 50 },
+    },
+    cashback: {
+      enabled: { type: Boolean, default: false },
+      percentBp: { type: Number, default: 500, min: 1, max: 5000, validate: Number.isInteger },
+      since: { type: Date, default: null },
     },
     giftCards: {
       enabled: { type: Boolean, default: true },

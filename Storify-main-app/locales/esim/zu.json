@@ -286,7 +286,10 @@
       "partRefund": "Imbuyiselo",
       "expiringTopup": "Kukho, ikhredithi efakiwe: {amount} (iphelelwa ngo-{date})",
       "expiringGift": "Kukho, ikhredithi yesipho: {amount} (iphelelwa ngo-{date})",
-      "expiringRefund": "Kukho, ikhredithi yembuyiselo: {amount} (iphelelwa ngo-{date})"
+      "expiringRefund": "Kukho, ikhredithi yembuyiselo: {amount} (iphelelwa ngo-{date})",
+      "cashbackTip": "Khokha ngebhalansi, ubuyiselwe u-{percent}",
+      "cashback": "Imali ebuyiswayo yebhalansi",
+      "cashbackTaken": "Imali ebuyiswayo ithathiwe"
     },
     "referral": {
       "title": "Mema abangane",
@@ -721,7 +724,8 @@
         "walletAdded": "Imali yengezwe ebhalansini yakho",
         "referralAdded": "Umklomelo wokudlulisela wengeziwe",
         "qrReady": "Ikhodi yakho entsha ye-QR isilungile",
-        "qrDeclined": "Isicelo sakho sekhodi entsha ye-QR senqatshiwe"
+        "qrDeclined": "Isicelo sakho sekhodi entsha ye-QR senqatshiwe",
+        "cashbackAdded": "Imali ebuyiswayo yengeziwe"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "Imali engu-{fee} ibuyiselwa kunombolo.",
         "numberCredit": "Ikhredithi engu-{amount}",
         "dataPackage": "Iphakheji yedatha",
-        "qrDeclinedFee": "{number}: isicelo senqatshiwe. Imali engu-{fee} ibuyiselwa kunombolo."
+        "qrDeclinedFee": "{number}: isicelo senqatshiwe. Imali engu-{fee} ibuyiselwa kunombolo.",
+        "cashbackAdded": "U-{amount} wemali ebuyiswayo wengezwe ebhalansini yakho ngokukhokha ngayo."
       },
       "drawer": {
         "subtitle": "Izaziso zakamuva nezilungiselelo zezaziso zesiphequluli",

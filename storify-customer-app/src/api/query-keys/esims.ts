@@ -11,6 +11,7 @@ export const esimsKeys = {
     ['public', locale, 'esims', 'destination', scope, slug] as const,
   /** The balance and the referral centre (APP-07). */
   esimWallet: (locale: string) => ['private', locale, 'esims', 'wallet'] as const,
+  esimCashback: (locale: string) => ['private', locale, 'esims', 'cashback'] as const,
   esimReferrals: (locale: string) => ['private', locale, 'esims', 'referrals'] as const,
   /** The rewards centre (福利中心): data balance, Telegram link, items, entries. */
   esimRewards: (locale: string) => ['private', locale, 'esims', 'rewards'] as const,

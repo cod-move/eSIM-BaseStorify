@@ -290,7 +290,10 @@
       "partRefund": "Refund",
       "expiringTopup": "Of which topped-up credit: {amount} (expires {date})",
       "expiringGift": "Of which gift credit: {amount} (expires {date})",
-      "expiringRefund": "Of which refund credit: {amount} (expires {date})"
+      "expiringRefund": "Of which refund credit: {amount} (expires {date})",
+      "cashbackTip": "Pay with balance, get {percent} back",
+      "cashback": "Balance cashback",
+      "cashbackTaken": "Cashback taken back"
     },
     "referral": {
       "title": "Invite friends",
@@ -725,7 +728,8 @@
         "walletAdded": "Money added to your balance",
         "referralAdded": "Referral reward added",
         "qrReady": "Your new QR code is ready",
-        "qrDeclined": "Your new QR code request was declined"
+        "qrDeclined": "Your new QR code request was declined",
+        "cashbackAdded": "Cashback added"
       },
       "kind": {
         "esim": "eSIM",
@@ -769,7 +773,8 @@
         "qrFeeBack": "The {fee} fee goes back on the number.",
         "numberCredit": "{amount} credit",
         "dataPackage": "Data package",
-        "qrDeclinedFee": "{number}: the request was declined. The {fee} fee goes back on the number."
+        "qrDeclinedFee": "{number}: the request was declined. The {fee} fee goes back on the number.",
+        "cashbackAdded": "{amount} cashback was added to your balance for paying with it."
       },
       "drawer": {
         "subtitle": "Recent notifications and browser push settings",
@@ -2344,7 +2349,12 @@
       "giftExpiryDays": "Days a card lasts",
       "giftBalanceMin": "Smallest gift money card",
       "giftBalanceMax": "Largest gift money card",
-      "giftKindBalanceHint": "Once redeemed, the gift money goes straight into the recipient's wallet balance."
+      "giftKindBalanceHint": "Once redeemed, the gift money goes straight into the recipient's wallet balance.",
+      "cashbackTitle": "Balance cashback",
+      "cashbackHint": "Orders paid with the balance give this share back to it. Refunds take it back in proportion.",
+      "cashbackEnabled": "Enable balance cashback",
+      "cashbackPercent": "Cashback %",
+      "cashbackRange": "Enter 0.01 to 50"
     },
     "sidebar": {
       "esim": "eSIM",

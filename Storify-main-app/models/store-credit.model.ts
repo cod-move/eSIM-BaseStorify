@@ -45,6 +45,9 @@ export const STORE_CREDIT_SOURCES = [
   // [esim-patch] P62 taken off the balance by an admin (a `redeem` row, spent;
   // lib/esim/wallet/admin-deduct.ts books it as the reverse of goodwill).
   "admin_deduction",
+  // [esim-patch] P97 cashback for paying with the balance (an `issue` row), and what a
+  // refund took back of it (a `redeem` row, spent); lib/esim/wallet/cashback.ts books both.
+  "wallet_cashback",
 ] as const;
 export type StoreCreditSource = (typeof STORE_CREDIT_SOURCES)[number];
 

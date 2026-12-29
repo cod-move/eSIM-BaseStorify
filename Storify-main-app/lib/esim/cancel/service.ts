@@ -14,6 +14,7 @@ import { adapterFor } from "@/lib/esim/provider-service";
 import { withProviderLog } from "@/lib/esim/provider-log";
 import { findOwnedEsim } from "@/lib/esim/account/esims";
 import { refundUnitsToBalance } from "@/lib/esim/fulfillment/refund";
+import { takeBackCashback } from "@/lib/esim/wallet/cashback";
 
 /**
  * Calling an issued eSIM off (USR-07/08).
@@ -153,14 +154,17 @@ const TOPUP_NOT_BOUGHT = { state: "queued" } as const;
 /**
  * A refund recorded in Storify (patch P4, from `createRefundTransaction`).
  * Only a whole order refunded, or one cancelled, calls its eSIMs off; a
- * partial refund only tells the admins which eSIMs the order has. Never
- * throws.
+ * partial refund only tells the admins which eSIMs the order has. Any refund,
+ * the eSIM module's own included, takes back its share of the order's balance
+ * cashback (the fulfilment cron does when the refund is still being recorded).
+ * Never throws.
  */
 export async function esimOnOrderRefunded(input: { orderId: unknown; metadata?: Record<string, unknown> | null }) {
   try {
+    await connectDB();
+    await takeBackCashback(input.orderId).catch((error) => console.error("Taking back balance cashback failed:", error));
     // The eSIM module's own refunds (a failed eSIM, a cancellation) are already handled.
     if (input.metadata?.esim === true) return;
-    await connectDB();
     const orderId = String(input.orderId ?? "");
     if (!mongoose.isValidObjectId(orderId)) return;
     const order = await Order.findById(orderId).select({ orderNumber: 1, paymentStatus: 1, status: 1 }).lean<{ orderNumber: string; paymentStatus?: string; status?: string } | null>();

@@ -286,7 +286,10 @@
       "partRefund": "استرداد",
       "expiringTopup": "منها رصيد مشحون: {amount} (ينتهي في {date})",
       "expiringGift": "منها رصيد هدية: {amount} (ينتهي في {date})",
-      "expiringRefund": "منها رصيد مسترد: {amount} (ينتهي في {date})"
+      "expiringRefund": "منها رصيد مسترد: {amount} (ينتهي في {date})",
+      "cashbackTip": "ادفع من رصيدك واسترد {percent}",
+      "cashback": "استرداد نقدي للدفع بالرصيد",
+      "cashbackTaken": "سُحب الاسترداد النقدي"
     },
     "referral": {
       "title": "ادعُ أصدقاءك",
@@ -721,7 +724,8 @@
         "walletAdded": "أُضيفت أموال إلى رصيدك",
         "referralAdded": "أُضيفت مكافأة الإحالة",
         "qrReady": "رمز QR الجديد جاهز",
-        "qrDeclined": "تم رفض طلب رمز QR الجديد"
+        "qrDeclined": "تم رفض طلب رمز QR الجديد",
+        "cashbackAdded": "أُضيف الاسترداد النقدي"
       },
       "kind": {
         "esim": "eSIM",
@@ -765,7 +769,8 @@
         "qrFeeBack": "تُعاد رسوم {fee} إلى الرقم.",
         "numberCredit": "رصيد {amount}",
         "dataPackage": "باقة بيانات",
-        "qrDeclinedFee": "{number}: تم رفض الطلب. تُعاد رسوم {fee} إلى الرقم."
+        "qrDeclinedFee": "{number}: تم رفض الطلب. تُعاد رسوم {fee} إلى الرقم.",
+        "cashbackAdded": "أُضيف استرداد نقدي بقيمة {amount} إلى رصيدك لأنك دفعت به."
       },
       "drawer": {
         "subtitle": "أحدث الإشعارات وإعدادات إشعارات المتصفح",
