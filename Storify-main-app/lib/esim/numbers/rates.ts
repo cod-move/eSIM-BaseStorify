@@ -63,6 +63,12 @@ export function outgoingCall(stay: NumberRateCountry, surcharge?: NumberRateSurc
   return stay.voice.outgoing + (surcharge?.add ?? 0);
 }
 
+/**
+ * Receiving a text costs nothing in any country: TopConnect's price list has
+ * only the price of sending one. undefined where texts are not listed at all.
+ */
+export const incomingSms = (country: NumberRateCountry): number | undefined => (country.sms ? 0 : undefined);
+
 export const rateContinent = (country: NumberRateCountry): Continent => continentOf(country.code);
 
 /** A key for a country that stays the same across languages and regenerations. */

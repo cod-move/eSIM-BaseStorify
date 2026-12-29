@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDownLeft, ArrowUpRight, Globe, MessageSquare, Satellite, Search, Wifi } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Globe, MessageSquare, MessageSquareReply, Satellite, Search, Wifi } from "lucide-react";
 import Link from "@/components/language/link";
 import { Badge } from "@/components/ui/badge";
 import { FlagIcon } from "@/components/ui/flag-icon";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { formatAmount } from "@/lib/esim/numbers/line";
 import {
   cheapestData,
+  incomingSms,
   outgoingCall,
   perGb,
   rateKey,
@@ -70,9 +71,7 @@ export function NumberRates({
 }) {
   const t = useFallbackTranslator(useTranslations());
   const money = (cents: number) => formatAmount(cents, currency);
-  const [selectedKey, setSelectedKey] = useState<string | undefined>(
-    initial && countries.some((country) => country.key === initial) ? initial : undefined,
-  );
+  const [selectedKey, setSelectedKey] = useState<string | undefined>(initial && countries.some((country) => country.key === initial) ? initial : undefined);
   const [destinationKey, setDestinationKey] = useState<string | undefined>();
   const [continent, setContinent] = useState<Continent | "all">("all");
   const [search, setSearch] = useState("");
@@ -133,10 +132,12 @@ export function NumberRates({
         (!needle || country.label.toLowerCase().includes(needle) || country.name.toLowerCase().includes(needle)),
     );
     const value = (country: RateCountryView): number =>
-      sort === "outgoing" ? (country.voice?.outgoing ?? Infinity) : sort === "sms" ? (country.sms?.any ?? Infinity) : (cheapestData(country)?.perMb ?? Infinity);
-    return sort === "name"
-      ? filtered
-      : [...filtered].sort((a, b) => value(a) - value(b) || a.label.localeCompare(b.label));
+      sort === "outgoing"
+        ? (country.voice?.outgoing ?? Infinity)
+        : sort === "sms"
+          ? (country.sms?.any ?? Infinity)
+          : (cheapestData(country)?.perMb ?? Infinity);
+    return sort === "name" ? filtered : [...filtered].sort((a, b) => value(a) - value(b) || a.label.localeCompare(b.label));
   }, [countries, continent, search, sort]);
 
   const sortLabels: Record<Sort, string> = {
@@ -195,7 +196,7 @@ export function NumberRates({
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               <Tile
                 icon={<ArrowDownLeft className="size-4" />}
                 title={t("esim.numberRates.incoming", "Answering a call")}
@@ -216,9 +217,22 @@ export function NumberRates({
                 missing={t("esim.numberRates.notListed", "Not available here")}
                 lines={
                   selected.voice
-                    ? [t("esim.numberRates.toTravelSim", "To our other numbers and voicemail: {price}", { price: perMinute(t, money(selected.voice.travelSim)) })]
+                    ? [
+                        t("esim.numberRates.toTravelSim", "To our other numbers and voicemail: {price}", {
+                          price: perMinute(t, money(selected.voice.travelSim)),
+                        }),
+                      ]
                     : []
                 }
+              />
+              <Tile
+                icon={<MessageSquareReply className="size-4" />}
+                title={t("esim.numberRates.receiveText", "Receiving a text")}
+                kind="sms"
+                cents={incomingSms(selected)}
+                price={selected.sms ? tierLabel("free") : null}
+                tierLabel={tierLabel}
+                missing={t("esim.numberRates.notListed", "Not available here")}
               />
               <Tile
                 icon={<MessageSquare className="size-4" />}
@@ -263,9 +277,7 @@ export function NumberRates({
                   <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
                     <span className="text-muted-foreground">{money(selected.voice.outgoing)}</span>
                     <span className="text-muted-foreground">+</span>
-                    <span className="text-muted-foreground">
-                      {t("esim.numberRates.surcharge", "{price} surcharge", { price: money(destination.add) })}
-                    </span>
+                    <span className="text-muted-foreground">{t("esim.numberRates.surcharge", "{price} surcharge", { price: money(destination.add) })}</span>
                     <span className="text-muted-foreground">=</span>
                     <span className="text-lg font-semibold">{perMinute(t, money(outgoingCall(selected, destination) ?? 0))}</span>
                   </div>
@@ -327,13 +339,14 @@ export function NumberRates({
         <Legend t={t} tierLabel={tierLabel} />
 
         <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full min-w-[560px] text-sm">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 text-left font-medium">{t("esim.numberRates.colCountry", "Country")}</th>
                 <th className="px-3 py-2 text-right font-medium">{t("esim.numberRates.colIncoming", "Answer /min")}</th>
                 <th className="px-3 py-2 text-right font-medium">{t("esim.numberRates.colOutgoing", "Call /min")}</th>
-                <th className="px-3 py-2 text-right font-medium">{t("esim.numberRates.colText", "Text")}</th>
+                <th className="px-3 py-2 text-right font-medium">{t("esim.numberRates.receiveText", "Receiving a text")}</th>
+                <th className="px-3 py-2 text-right font-medium">{t("esim.numberRates.texts", "Sending a text")}</th>
                 <th className="px-3 py-2 text-right font-medium">{t("esim.numberRates.colData", "Data /MB")}</th>
               </tr>
             </thead>
@@ -354,6 +367,7 @@ export function NumberRates({
                     </td>
                     <Cell kind="call" cents={country.voice?.incoming} money={money} freeLabel={tierLabel("free")} />
                     <Cell kind="call" cents={country.voice?.outgoing} money={money} freeLabel={tierLabel("free")} />
+                    <Cell kind="sms" cents={incomingSms(country)} money={money} freeLabel={tierLabel("free")} />
                     <Cell kind="sms" cents={country.sms?.any} money={money} freeLabel={tierLabel("free")} />
                     <Cell kind="data" cents={data?.perMb} money={money} freeLabel={tierLabel("free")} />
                   </tr>
@@ -361,7 +375,7 @@ export function NumberRates({
               })}
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
+                  <td colSpan={6} className="px-3 py-8 text-center text-muted-foreground">
                     {t("esim.numberRates.noCountry", "No country found")}
                   </td>
                 </tr>
@@ -441,7 +455,17 @@ function Tile({
   );
 }
 
-function DataTile({ country, money, t, tierLabel }: { country: RateCountryView; money: (cents: number) => string; t: T; tierLabel: (tier: RateTier) => string }) {
+function DataTile({
+  country,
+  money,
+  t,
+  tierLabel,
+}: {
+  country: RateCountryView;
+  money: (cents: number) => string;
+  t: T;
+  tierLabel: (tier: RateTier) => string;
+}) {
   const best = cheapestData(country);
   const [open, setOpen] = useState(false);
   const tier = best ? rateTier("data", best.perMb) : null;

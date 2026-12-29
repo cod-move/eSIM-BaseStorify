@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { cheapestData, outgoingCall, perGb, rateKey, rateTier } from "@/lib/esim/numbers/rates";
+import { cheapestData, incomingSms, outgoingCall, perGb, rateKey, rateTier } from "@/lib/esim/numbers/rates";
 import { NUMBER_RATE_COUNTRIES, NUMBER_RATE_SURCHARGES } from "@/lib/esim/numbers/rates-data";
 
 const byCode = (code: string) => NUMBER_RATE_COUNTRIES.find((country) => country.code === code)!;
@@ -34,6 +34,11 @@ describe("phone number eSIM rates", () => {
     assert.equal(outgoingCall(byCode("DE")), 35);
     assert.equal(outgoingCall({ code: "XX", name: "Nowhere" }, cuba), null);
     assert.ok(NUMBER_RATE_SURCHARGES.filter((entry) => entry.part === "satellite").length > 40);
+  });
+
+  it("makes receiving a text free wherever texts are listed", () => {
+    assert.equal(incomingSms(byCode("GB")), 0);
+    assert.equal(incomingSms({ code: "XX", name: "Nowhere" }), undefined);
   });
 
   it("colours a rate by how dear it is", () => {
