@@ -213,6 +213,7 @@
       "perGb": "{price}/GB",
       "riskTitle": "Before you buy — service and account risks",
       "riskAgree": "I have read and accept these risks",
+      "riskRates": "See rates and available features by country",
       "riskContinue": "Continue",
       "cancel": "Cancel",
       "holdHint": "The number is held for you for {minutes} minutes once you start paying. Install details are in My eSIMs after payment.",

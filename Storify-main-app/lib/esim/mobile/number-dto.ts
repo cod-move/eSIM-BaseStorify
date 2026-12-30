@@ -73,6 +73,7 @@ export function rechargeView(recharge: NumberShop["recharge"]): EsimNumberRechar
 export function numberRisks(t: Translate): string[] {
   return [
     t("esim.numbers.risk1", "Because of the war and EU sanctions, this eSIM does not work in Russia or Iran. Do not buy it for use there."),
+    t("esim.numbers.risk9", "Calls are not supported in mainland China."),
     t("esim.numbers.risk2", "Text messages and one-time codes from third parties (banks, apps, social networks) are not guaranteed; some codes may never be sent to +372 numbers at all."),
     t("esim.numbers.risk3", "Failed verification codes are not refunded. A third party refusing to send to your number is not a reason for a refund."),
     t("esim.numbers.risk4", "Emergency calls are not guaranteed. Do not rely on this eSIM as your only way to reach emergency services; keep another local means of communication."),

@@ -58,7 +58,7 @@ describe('the password sheet', () => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Save' })));
 
     await waitFor(() => expect(changePassword).toHaveBeenCalledTimes(1));
-    expect(jest.mocked(changePassword).mock.calls[0][1]).toEqual({
+    expect(jest.mocked(changePassword).mock.calls[0]?.[1]).toEqual({
       currentPassword: undefined,
       newPassword: 'Abcd1234',
     });

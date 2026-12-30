@@ -213,6 +213,7 @@
       "perGb": "{price}/GB",
       "riskTitle": "購買前請閱讀 — 服務與賬號風險",
       "riskAgree": "我已閱讀並接受以上風險",
+      "riskRates": "查看各國資費和適用功能",
       "riskContinue": "繼續",
       "cancel": "取消",
       "holdHint": "開始付款後，號碼會為你保留 {minutes} 分鐘。付款後可在「我的 eSIM」裡查看安裝資料。",

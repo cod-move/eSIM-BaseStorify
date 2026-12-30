@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
+import { openBrowserAsync } from 'expo-web-browser';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { useTranslations } from 'use-intl';
+import { useLocale, useTranslations } from 'use-intl';
 
 import { Button } from '@/components/ui/button';
 import { CheckRow, RowGroup } from '@/components/ui/rows';
@@ -10,6 +11,8 @@ import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import type { EsimNumberOnSale, EsimNumberShop } from '@/contracts/mobile/shop/v1/esim';
 import { useSession } from '@/features/auth/use-session';
+import { useConfig } from '@/features/config/use-config';
+import { joinWebsiteUrl } from '@/lib/links';
 
 import { rechargeValid, useNumberError } from './number-money';
 import { chosenRecharge, PacketPicker, RechargePicker } from './number-pickers';
@@ -34,6 +37,8 @@ export function NumberBuySheet({
   onClose: () => void;
 }) {
   const t = useTranslations('esim.numbers');
+  const locale = useLocale();
+  const website = useConfig().data?.store.websiteUrl;
   const router = useRouter();
   const toast = useToast();
   const describe = useNumberError();
@@ -126,6 +131,20 @@ export function NumberBuySheet({
               <Text className="flex-1 text-muted">{risk}</Text>
             </View>
           ))}
+          {website ? (
+            <View className="flex-row gap-2">
+              <Text className="text-muted">•</Text>
+              {/* In a browser over the sheet, so the shopper comes back to this number. */}
+              <Text
+                accessibilityRole="link"
+                className="flex-1 text-primary underline"
+                onPress={() =>
+                  void openBrowserAsync(joinWebsiteUrl(website, `${locale}/esim/numbers/rates`))
+                }>
+                {t('riskRates')}
+              </Text>
+            </View>
+          ) : null}
           <RowGroup>
             <CheckRow title={t('riskAgree')} checked={ticked} onCheckedChange={setTicked} />
           </RowGroup>

@@ -2,7 +2,8 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, Loader2, Phone, Search, ShieldAlert, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Loader2, Phone, Search, ShieldAlert, Sparkles } from "lucide-react";
+import Link from "@/components/language/link";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -190,6 +191,7 @@ function volumeLabel(packet: ShopPacket, unlimited: string) {
 /** What a buyer must read first, in order (the keys under esim.numbers, and the English). */
 const RISK_ITEMS: Array<[string, string]> = [
   ["risk1", "Because of the war and EU sanctions, this eSIM does not work in Russia or Iran. Do not buy it for use there."],
+  ["risk9", "Calls are not supported in mainland China."],
   ["risk2", "Text messages and one-time codes from third parties (banks, apps, social networks) are not guaranteed; some codes may never be sent to +372 numbers at all."],
   ["risk3", "Failed verification codes are not refunded. A third party refusing to send to your number is not a reason for a refund."],
   ["risk4", "Emergency calls are not guaranteed. Do not rely on this eSIM as your only way to reach emergency services; keep another local means of communication."],
@@ -289,6 +291,17 @@ function NumberDialog({ shop, number, locale, onClose }: { shop: NumberShop; num
               {RISK_ITEMS.map(([key, fallback]) => (
                 <li key={key}>{t(`esim.numbers.${key}`, fallback)}</li>
               ))}
+              <li>
+                <Link
+                  href="/esim/numbers/rates"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                >
+                  {t("esim.numbers.riskRates", "See rates and available features by country")}
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
+                </Link>
+              </li>
             </ul>
             <label className="flex items-start gap-2 text-sm font-medium">
               <Checkbox checked={ticked} onCheckedChange={(value) => setTicked(value === true)} className="mt-0.5" />
