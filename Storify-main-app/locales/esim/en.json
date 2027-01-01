@@ -550,7 +550,7 @@
       "risk6": "Call forwarding can send calls to a number in any country; forwarded calls are charged to the number's credit.",
       "risk7": "Some devices and services (including iMessage and FaceTime) may send activation texts automatically when the eSIM is installed or turned on. These are charged as standard outgoing texts; to avoid them, turn off outgoing texts in the line settings before installing.",
       "risk8": "To keep the number, it needs at least one qualifying activity (data, text, call or recharge) every 365 days; otherwise the number may be reclaimed.",
-      "risk9": "Calls are not supported in mainland China.",
+      "risk9": "Calls are not supported in mainland China. Mobile data and full text messaging work there (texts to and from +86 numbers may not arrive).",
       "riskRates": "See rates and available features by country",
       "riskAgree": "I have read and accept these risks",
       "riskContinue": "Continue",

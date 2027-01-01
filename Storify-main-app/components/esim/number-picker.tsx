@@ -191,7 +191,7 @@ function volumeLabel(packet: ShopPacket, unlimited: string) {
 /** What a buyer must read first, in order (the keys under esim.numbers, and the English). */
 const RISK_ITEMS: Array<[string, string]> = [
   ["risk1", "Because of the war and EU sanctions, this eSIM does not work in Russia or Iran. Do not buy it for use there."],
-  ["risk9", "Calls are not supported in mainland China."],
+  ["risk9", "Calls are not supported in mainland China. Mobile data and full text messaging work there (texts to and from +86 numbers may not arrive)."],
   ["risk2", "Text messages and one-time codes from third parties (banks, apps, social networks) are not guaranteed; some codes may never be sent to +372 numbers at all."],
   ["risk3", "Failed verification codes are not refunded. A third party refusing to send to your number is not a reason for a refund."],
   ["risk4", "Emergency calls are not guaranteed. Do not rely on this eSIM as your only way to reach emergency services; keep another local means of communication."],
