@@ -13,6 +13,7 @@ import { NumberDiagnoseTab } from './number-diagnose';
 import { NumberHistoryTab } from './number-history';
 import { NumberInstallTab } from './number-install';
 import { NumberManageTab } from './number-manage';
+import { NumberQrRequest } from './number-qr-request';
 import { NumberServicesTab } from './number-services-tab';
 import { Pill } from './number-ui';
 
@@ -34,7 +35,9 @@ export function NumberDetailView({ number }: { number: EsimNumberDetail }) {
 
   const tabs: { value: Tab; label: string }[] = [
     { value: 'balance', label: t('tabBalance') },
-    ...(number.install ? [{ value: 'install' as const, label: t('tabInstall') }] : []),
+    ...(number.install || number.qr.enabled
+      ? [{ value: 'install' as const, label: t('tabInstall') }]
+      : []),
     { value: 'services', label: t('tabServices') },
     { value: 'usage', label: t('tabUsage') },
     { value: 'diagnose', label: t('tabDiagnose') },
@@ -92,6 +95,7 @@ export function NumberDetailView({ number }: { number: EsimNumberDetail }) {
 
       {tab === 'balance' ? <NumberBalanceTab number={number} /> : null}
       {tab === 'install' && number.install ? <NumberInstallTab install={number.install} /> : null}
+      {tab === 'install' && number.qr.enabled ? <NumberQrRequest number={number} /> : null}
       {tab === 'services' ? <NumberServicesTab number={number} /> : null}
       {tab === 'usage' ? <NumberHistoryTab number={number} /> : null}
       {tab === 'diagnose' ? <NumberDiagnoseTab number={number} /> : null}

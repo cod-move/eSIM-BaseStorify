@@ -18,6 +18,7 @@ import { CancelPacketButton, NumberTopupActions } from "@/components/esim/number
 import { SendSmsButton, TransferCreditButton } from "@/components/esim/number-card-tools";
 import { NumberHistoryCard, NumberServicesCard } from "@/components/esim/number-services";
 import { NumberDiagnosticsCard, NumberManageCard } from "@/components/esim/number-manage";
+import { NumberQrRequestCard } from "@/components/esim/number-qr-request";
 import { NumberTabs } from "@/components/esim/number-tabs";
 import { latestQrRequest } from "@/lib/esim/numbers/requests";
 import { getNumberSettings } from "@/lib/esim/numbers/settings";
@@ -225,12 +226,14 @@ export default async function AccountNumberPage({ params }: PageProps) {
               </>
             ),
           },
-          ...(lpa
+          ...(lpa || numberSettings.qrEnabled
             ? [
                 {
                   value: "install",
                   label: tr("esim.number.tabInstall", "Install"),
                   content: (
+                    <>
+        {lpa ? (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">{tr("esim.account.install", "Install")}</CardTitle>
@@ -260,7 +263,7 @@ export default async function AccountNumberPage({ params }: PageProps) {
                 ) : null}
                 {number.install.smdpAddress ? <CopyValue label={tr("esim.account.smdp", "SM-DP+ address")} value={number.install.smdpAddress} /> : null}
                 {number.install.matchingId ? <CopyValue label={tr("esim.account.activationCode", "Activation code")} value={number.install.matchingId} /> : null}
-                {lpa ? <CopyValue label={tr("esim.account.lpaCode", "Full LPA code")} value={lpa} /> : null}
+                <CopyValue label={tr("esim.account.lpaCode", "Full LPA code")} value={lpa} />
               </div>
             </div>
             {number.install.pin1 || number.install.puk1 || number.install.pin2 || number.install.puk2 ? (
@@ -276,6 +279,22 @@ export default async function AccountNumberPage({ params }: PageProps) {
             </p>
           </CardContent>
         </Card>
+        ) : null}
+        {numberSettings.qrEnabled ? (
+          <NumberQrRequestCard
+            numberId={number.id}
+            title={title}
+            blocked={card?.blocked === true}
+            qr={{
+              feeMinor: numberSettings.qrFeeMinor,
+              currency: card?.currency ?? "EUR",
+              latest: qrRequest
+                ? { state: qrRequest.state, createdAt: qrRequest.createdAt.toISOString(), note: qrRequest.resolution?.note ?? qrRequest.lastError?.message ?? null }
+                : null,
+            }}
+          />
+        ) : null}
+                    </>
                   ),
                 },
               ]
@@ -292,14 +311,6 @@ export default async function AccountNumberPage({ params }: PageProps) {
         msisdn={number.msisdn}
         title={title}
         blocked={card?.blocked === true}
-        qr={{
-          enabled: numberSettings.qrEnabled,
-          feeMinor: numberSettings.qrFeeMinor,
-          currency: card?.currency ?? "EUR",
-          latest: qrRequest
-            ? { state: qrRequest.state, createdAt: qrRequest.createdAt.toISOString(), note: qrRequest.resolution?.note ?? qrRequest.lastError?.message ?? null }
-            : null,
-        }}
       />
             ),
           },

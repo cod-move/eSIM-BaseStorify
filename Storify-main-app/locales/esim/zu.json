@@ -922,7 +922,7 @@
       "qr": "New QR code",
       "free": "Free",
       "qrRequest": "Request a new QR code",
-      "qrHint": "For a QR code that is lost or will not scan. To move to another phone you do not need one: delete the eSIM on the old phone while on Wi-Fi, wait 10 minutes, then scan the same code.",
+      "qrHint": "Yekhodi ye-QR elahlekile noma engaskeneki. Ukushintsha ifoni kuphela akuyidingi: susa i-eSIM efonini endala ngenkathi iku-Wi-Fi, linda imizuzu engu-10, bese uskena yona leyo khodi. (Ikhodi ye-QR ngayinye ingasetshenziswa izikhathi ezingu-10 kuphela sezizonke.)",
       "qrWarning": "The current QR code stops working once the new one is made. Ask only if scanning the old one failed.",
       "qrFee": "{fee} comes off this number's credit; it must keep more than nothing after it.",
       "qrRequested": "Requested. The new QR code usually takes about an hour.",

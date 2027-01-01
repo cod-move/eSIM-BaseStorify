@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Activity, AlertTriangle, FileText, Loader2, MapPin, QrCode, RefreshCw, RotateCcw, Ticket, Trash2, UserRoundPlus, Wifi } from "lucide-react";
+import { Activity, FileText, Loader2, MapPin, RefreshCw, RotateCcw, Ticket, Trash2, UserRoundPlus, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -21,9 +21,8 @@ import { cn } from "@/lib/utils";
 /**
  * A number's "Diagnose" and "Manage" cards on its page. Diagnose: what the
  * network last saw (calls, texts, data, registrations), a check list for a
- * line that does not connect, and a reconnect. Manage: a new QR code (fee
- * off the number's credit, made by a person within about an hour), moving
- * the number to another account, and giving it up.
+ * line that does not connect, and a reconnect. Manage: a recharge voucher,
+ * the phone bill, moving the number to another account, and giving it up.
  */
 
 const errorMessage = (error: unknown, fallback: string) => (error instanceof Error && error.message ? error.message : fallback);
@@ -247,42 +246,28 @@ export function NumberDiagnosticsCard({ numberId, testSms }: { numberId: string;
   );
 }
 
-export interface QrRequestView {
-  enabled: boolean;
-  feeMinor: number;
-  currency: string;
-  /** The latest request: its state and when. */
-  latest: { state: string; createdAt: string; note: string | null } | null;
-}
-
-export function NumberManageCard({ numberId, msisdn, title, qr, blocked }: { numberId: string; msisdn: string; title: string; qr: QrRequestView; blocked: boolean }) {
+export function NumberManageCard({ numberId, msisdn, title, blocked }: { numberId: string; msisdn: string; title: string; blocked: boolean }) {
   const t = useFallbackTranslator(useTranslations());
   const router = useRouter();
-  const [dialog, setDialog] = useState<"qr" | "owner" | "release" | null>(null);
+  const [dialog, setDialog] = useState<"owner" | "release" | null>(null);
   const [key, setKey] = useState(newKey);
   const [email, setEmail] = useState("");
   const [confirm, setConfirm] = useState("");
   const [understood, setUnderstood] = useState(false);
   const [busy, setBusy] = useState(false);
-  const open = (next: "qr" | "owner" | "release") => {
+  const open = (next: "owner" | "release") => {
     setKey(newKey());
     setEmail("");
     setConfirm("");
     setUnderstood(false);
     setDialog(next);
   };
-  const openQr = qr.latest && ["queued", "charging", "pending", "refunding", "manual"].includes(qr.latest.state);
 
   async function submit() {
     if (!dialog) return;
     setBusy(true);
     try {
-      if (dialog === "qr") {
-        const answer = await apiClient.post<{ message: string | null }>(`/api/esim/me/numbers/${numberId}/qr`, { key });
-        toast.success(answer.message ?? t("esim.manage.qrRequested", "Requested. The new QR code usually takes about an hour."));
-        setDialog(null);
-        router.refresh();
-      } else if (dialog === "owner") {
+      if (dialog === "owner") {
         await apiClient.post(`/api/esim/me/numbers/${numberId}/owner`, { email, key });
         toast.success(t("esim.manage.ownerDone", "The number is now on the other account"));
         router.push("/account/esims");
@@ -298,46 +283,12 @@ export function NumberManageCard({ numberId, msisdn, title, qr, blocked }: { num
     }
   }
 
-  const stateText = (state: string) =>
-    ({
-      queued: t("esim.manage.qrCharging", "Taking the fee…"),
-      charging: t("esim.manage.qrCharging", "Taking the fee…"),
-      pending: t("esim.manage.qrPending", "Being made; usually about an hour"),
-      refunding: t("esim.manage.qrRefunding", "Declined; the fee is going back on the number"),
-      manual: t("esim.manage.qrManual", "We are checking this request"),
-      completed: t("esim.manage.qrCompleted", "Done: the QR code above is the new one"),
-      rejected: t("esim.manage.qrRejected", "Declined; the fee went back on the number"),
-      failed: t("esim.manage.qrFailed", "Not made: the fee could not be taken"),
-    })[state] ?? state;
-
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-base">{t("esim.manage.title", "Manage")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {qr.enabled ? (
-          <div className="space-y-2 rounded-lg border p-3">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <QrCode className="h-4 w-4 text-muted-foreground" />
-              {t("esim.manage.qr", "New QR code")}
-              <span className="ms-auto text-xs text-muted-foreground">{qr.feeMinor > 0 ? formatAmount(qr.feeMinor, qr.currency) : t("esim.manage.free", "Free")}</span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {t("esim.manage.qrHint", "For a QR code that is lost or will not scan. To move to another phone you do not need one: delete the eSIM on the old phone while on Wi-Fi, wait 10 minutes, then scan the same code.")}
-            </p>
-            {qr.latest ? (
-              <p className={cn("text-xs", openQr ? "text-primary" : "text-muted-foreground")}>
-                {stateText(qr.latest.state)}
-                {qr.latest.note ? ` — ${qr.latest.note}` : ""}
-              </p>
-            ) : null}
-            <Button size="sm" variant="outline" onClick={() => open("qr")} disabled={blocked || Boolean(openQr)}>
-              {t("esim.manage.qrRequest", "Request a new QR code")}
-            </Button>
-          </div>
-        ) : null}
-
         <VoucherSection numberId={numberId} blocked={blocked} />
         <BillSection numberId={numberId} />
 
@@ -368,23 +319,11 @@ export function NumberManageCard({ numberId, msisdn, title, qr, blocked }: { num
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {dialog === "qr" ? t("esim.manage.qrRequest", "Request a new QR code") : dialog === "owner" ? t("esim.manage.ownerButton", "Move to another account") : t("esim.manage.releaseButton", "Give up this number")}
+              {dialog === "owner" ? t("esim.manage.ownerButton", "Move to another account") : t("esim.manage.releaseButton", "Give up this number")}
             </DialogTitle>
             <DialogDescription>{title}</DialogDescription>
           </DialogHeader>
-          {dialog === "qr" ? (
-            <div className="space-y-2 text-sm">
-              <div className="flex items-start gap-2 rounded-md bg-amber-50 p-3 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{t("esim.manage.qrWarning", "The current QR code stops working once the new one is made. Ask only if scanning the old one failed.")}</span>
-              </div>
-              {qr.feeMinor > 0 ? (
-                <p className="text-muted-foreground">
-                  {t("esim.manage.qrFee", "{fee} comes off this number's credit; it must keep more than nothing after it.", { fee: formatAmount(qr.feeMinor, qr.currency) })}
-                </p>
-              ) : null}
-            </div>
-          ) : dialog === "owner" ? (
+          {dialog === "owner" ? (
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <Label htmlFor="number-owner-email">{t("esim.manage.ownerEmail", "Email of the other account")}</Label>
@@ -415,7 +354,7 @@ export function NumberManageCard({ numberId, msisdn, title, qr, blocked }: { num
               }
             >
               {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
-              {dialog === "qr" ? t("esim.manage.qrRequest", "Request a new QR code") : dialog === "owner" ? t("esim.manage.ownerSubmit", "Move the number") : t("esim.manage.releaseSubmit", "Give it up")}
+              {dialog === "owner" ? t("esim.manage.ownerSubmit", "Move the number") : t("esim.manage.releaseSubmit", "Give it up")}
             </Button>
           </DialogFooter>
         </DialogContent>

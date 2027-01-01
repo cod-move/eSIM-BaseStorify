@@ -431,7 +431,7 @@
       "remarkSaved": "Name saved",
       "qr": "New QR code",
       "free": "Free",
-      "qrHint": "For a QR code that is lost or will not scan. To move to another phone you do not need one: delete the eSIM on the old phone while on Wi-Fi, wait 10 minutes, then scan the same code.",
+      "qrHint": "For a QR code that is lost or will not scan. To move to another phone you do not need one: delete the eSIM on the old phone while on Wi-Fi, wait 10 minutes, then scan the same code. (Each QR code can be used up to 10 times in total.)",
       "qrRequest": "Request a new QR code",
       "qrWarning": "The current QR code stops working once the new one is made. Ask only if scanning the old one failed.",
       "qrFee": "{fee} comes off this number's credit; it must keep more than nothing after it.",
@@ -442,7 +442,7 @@
         "pending": "Being made; usually about an hour",
         "refunding": "Declined; the fee is going back on the number",
         "manual": "We are checking this request",
-        "completed": "Done: the QR code under Install is the new one",
+        "completed": "Done: the QR code above is the new one",
         "rejected": "Declined; the fee went back on the number",
         "failed": "Not made: the fee could not be taken"
       },

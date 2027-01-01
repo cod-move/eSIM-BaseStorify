@@ -922,7 +922,7 @@
       "qr": "Nuevo código QR",
       "free": "Gratis",
       "qrRequest": "Pedir un nuevo código QR",
-      "qrHint": "Para un código QR perdido o que no se puede escanear. Para cambiar de teléfono no hace falta: borra la eSIM del teléfono antiguo con Wi-Fi, espera 10 minutos y escanea el mismo código.",
+      "qrHint": "Para un código QR perdido o que no se puede escanear. Para cambiar de teléfono no hace falta: borra la eSIM del teléfono antiguo con Wi-Fi, espera 10 minutos y escanea el mismo código. (Cada código QR se puede usar 10 veces como máximo en total.)",
       "qrWarning": "El código QR actual deja de funcionar cuando se crea el nuevo. Pídelo solo si falló el escaneo del anterior.",
       "qrFee": "Se descuentan {fee} del saldo de este número; debe quedar algo de saldo después.",
       "qrRequested": "Solicitado. El nuevo código QR suele tardar alrededor de una hora.",

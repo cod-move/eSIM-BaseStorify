@@ -17,27 +17,10 @@ import { pastMonths } from './number-statement';
 import { Panel, Section } from './number-ui';
 import { useEsimNumberAction, useEsimNumberStatement, useSetEsimNumberRemark } from './use-numbers';
 
-type Dialog = 'qr' | 'owner' | 'release';
-
-/** A new-QR-code request still being worked on. */
-const OPEN_QR = new Set(['queued', 'charging', 'pending', 'refunding', 'manual']);
-const QR_STATES = [
-  'queued',
-  'charging',
-  'pending',
-  'refunding',
-  'manual',
-  'completed',
-  'rejected',
-  'failed',
-] as const;
-type QrState = (typeof QR_STATES)[number];
-const isQrState = (state: string): state is QrState =>
-  (QR_STATES as readonly string[]).includes(state);
+type Dialog = 'owner' | 'release';
 
 /**
- * Managing a number (the website's Manage tab): its name, a new QR code (the
- * fee off its credit, made by a person within about an hour), a recharge
+ * Managing a number (the website's Manage tab): its name, a recharge
  * voucher, the phone bill, moving it to another account and giving it up.
  * The last two are permanent and asked twice.
  */
@@ -52,9 +35,6 @@ export function NumberManageTab({ number }: { number: EsimNumberDetail }) {
   const [email, setEmail] = useState('');
   const [confirm, setConfirm] = useState('');
   const [understood, setUnderstood] = useState(false);
-  const blocked = number.blocked === true;
-  const latest = number.qr.latest;
-  const qrOpen = latest ? OPEN_QR.has(latest.state) : false;
 
   const open = (next: Dialog) => {
     setKey(actionKey());
@@ -65,21 +45,12 @@ export function NumberManageTab({ number }: { number: EsimNumberDetail }) {
   };
   const submit = () => {
     if (!dialog) return;
-    const body =
-      dialog === 'qr'
-        ? { key }
-        : dialog === 'owner'
-          ? { email: email.trim(), key }
-          : { confirm, key };
+    const body = dialog === 'owner' ? { email: email.trim(), key } : { confirm, key };
     action.mutate(
       { action: dialog, body },
       {
         onSuccess: () => {
           setDialog(null);
-          if (dialog === 'qr') {
-            toast.show({ message: t('qrRequested') });
-            return;
-          }
           toast.show({ message: dialog === 'owner' ? t('ownerDone') : t('releaseDone') });
           router.replace('/account/esims');
         },
@@ -88,37 +59,12 @@ export function NumberManageTab({ number }: { number: EsimNumberDetail }) {
     );
   };
   const ready =
-    dialog === 'qr' ||
     (dialog === 'owner' && understood && /^\S+@\S+\.\S+$/.test(email.trim())) ||
     (dialog === 'release' && confirm.replace(/\D/g, '') === number.msisdn);
 
   return (
     <Panel title={t('title')}>
       <RemarkSection number={number} />
-      {number.qr.enabled ? (
-        <Section
-          title={t('qr')}
-          aside={
-            <Text variant="caption">
-              {number.qr.fee.amount > 0 ? number.qr.fee.formatted : t('free')}
-            </Text>
-          }>
-          <Text variant="caption">{t('qrHint')}</Text>
-          {latest ? (
-            <Text variant="caption" className={qrOpen ? 'text-link' : undefined}>
-              {isQrState(latest.state) ? t(`qrState.${latest.state}`) : latest.state}
-              {latest.note ? ` — ${latest.note}` : ''}
-            </Text>
-          ) : null}
-          <Button
-            label={t('qrRequest')}
-            size="sm"
-            variant="outline"
-            disabled={blocked || qrOpen}
-            onPress={() => open('qr')}
-          />
-        </Section>
-      ) : null}
       <VoucherSection number={number} />
       <BillSection number={number} />
       <Section title={t('owner')}>
@@ -132,18 +78,12 @@ export function NumberManageTab({ number }: { number: EsimNumberDetail }) {
 
       <Sheet
         visible={dialog !== null}
-        title={dialog === 'qr' ? t('qrRequest') : dialog === 'owner' ? t('owner') : t('release')}
+        title={dialog === 'owner' ? t('owner') : t('release')}
         onClose={() => setDialog(null)}
         footer={
           <View className="gap-3">
             <Button
-              label={
-                dialog === 'qr'
-                  ? t('qrRequest')
-                  : dialog === 'owner'
-                    ? t('ownerSubmit')
-                    : t('releaseSubmit')
-              }
+              label={dialog === 'owner' ? t('ownerSubmit') : t('releaseSubmit')}
               variant={dialog === 'release' ? 'danger' : 'primary'}
               loading={action.isPending}
               disabled={!ready}
@@ -154,14 +94,7 @@ export function NumberManageTab({ number }: { number: EsimNumberDetail }) {
         }>
         <View className="gap-3">
           <Text variant="label">{number.display}</Text>
-          {dialog === 'qr' ? (
-            <>
-              <Text className="text-warning">{t('qrWarning')}</Text>
-              {number.qr.fee.amount > 0 ? (
-                <Text className="text-muted">{t('qrFee', { fee: number.qr.fee.formatted })}</Text>
-              ) : null}
-            </>
-          ) : dialog === 'owner' ? (
+          {dialog === 'owner' ? (
             <>
               <TextField
                 label={t('ownerEmail')}
